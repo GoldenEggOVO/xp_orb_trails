@@ -9,8 +9,6 @@
 
 <p align="center">
   <a href="https://modrinth.com/mod/xporbtrails"><img src="docs/images/modrinth.png" alt="Download on Modrinth"></a>
-  <a href="https://github.com/GoldenEggOVO/xp_orb_trails"><img src="docs/images/github.png" alt="XP Orb Trails on GitHub"></a>
-  <a href="https://github.com/GoldenEggOVO/xp_orb_trails/releases"><img src="docs/images/releases.png" alt="Browse GitHub releases"></a>
   <a href="CHANGELOG.md"><img src="docs/images/changelog.png" alt="Read the changelog"></a>
   <a href="https://goldeneggovo.github.io/xp_orb_trails/wiki/"><img src="docs/images/player_guide.png" alt="Read the player guide"></a>
   <a href="examples/"><img src="docs/images/examples.png" alt="Browse example profiles and sprite sheets"></a>
