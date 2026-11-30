@@ -65,11 +65,20 @@
             <p class="cover-intro">设计经验球的外观、飞行尾迹和拾取效果。从第一份方案开始，也可以直接查找 JSON 参数。</p>
             <div class="cover-actions"><a class="primary" href="#make-your-first-file-profile">制作第一个方案 <span aria-hidden="true">→</span></a><a href="#advanced-parameters">查阅参数 <span aria-hidden="true">↗</span></a></div>
           </div>
-          <figure class="plate" data-active="body">
-            <div class="plate-head"><figcaption>效果标本</figcaption><span data-size-label>24 × 20 px</span></div>
-            <div class="plate-stage"><div class="stage-fallback" aria-hidden="true"></div><canvas width="368" height="144" aria-hidden="true"></canvas></div>
-            <div class="plate-caption"><span class="plate-name">月蛾</span><a class="plate-link" href="#orb-body">查看设置 ↗</a></div>
-            <div class="plate-switch" role="group" aria-label="选择标本" hidden><button type="button" data-specimen="body" data-title="月蛾" data-caption="Luna Moth" data-chapter="orb-body" data-size="24 × 20 px" aria-pressed="true">经验球本体</button><button type="button" data-specimen="trail" data-title="彗尾飘带" data-caption="Comet Pennant" data-chapter="choose-how-a-trail-is-drawn" data-size="56 × 14 px" aria-pressed="false">尾迹</button><button type="button" data-specimen="pickup" data-title="纸牡丹" data-caption="Paper Peony" data-chapter="write-a-pickup-effect" data-size="32 × 32 px" aria-pressed="false">拾取</button></div>
+          <figure class="plate">
+            <div class="plate-toolbar" hidden>
+              <div class="plate-switch" role="group" aria-label="选择预览效果">
+                <button type="button" data-specimen="body" data-settings="本体参数" data-title="月蛾" data-description="月蛾在飞行中振翅。" data-chapter="orb-body" aria-pressed="true">经验球本体</button>
+                <button type="button" data-specimen="trail" data-settings="尾迹参数" data-title="彗尾飘带" data-description="一条连续的飘带沿飞行路径展开。" data-chapter="choose-how-a-trail-is-drawn" aria-pressed="false">尾迹</button>
+                <button type="button" data-specimen="pickup" data-settings="拾取参数" data-title="纸牡丹" data-description="经验球被拾取时，纸牡丹在原处绽开。" data-chapter="write-a-pickup-effect" aria-pressed="false">拾取</button>
+              </div>
+              <button class="plate-replay" type="button"><span aria-hidden="true">↻</span> 重播</button>
+            </div>
+            <div class="plate-stage"><canvas width="360" height="116" aria-hidden="true"></canvas><span class="stage-fallback" aria-hidden="true"></span></div>
+            <figcaption class="plate-caption">
+              <div aria-live="polite"><strong class="plate-name">月蛾</strong><span class="plate-description">月蛾在飞行中振翅。</span></div>
+              <a class="plate-link" href="#orb-body"><span class="plate-link-label">本体参数</span> <span aria-hidden="true">→</span></a>
+            </figcaption>
           </figure>
         </div>
         <div class="catalogue"><h2>浏览指南</h2><div class="catalogue-grid"><section><h3>开始使用</h3><a href="#make-your-first-file-profile">制作第一个方案<span aria-hidden="true">↗</span></a><a href="#where-your-files-go">文件与目录<span aria-hidden="true">↗</span></a><a href="#effect-packs">安装效果包<span aria-hidden="true">↗</span></a><a href="#test-and-share-your-look">测试与分享<span aria-hidden="true">↗</span></a></section><section><h3>按效果查参数</h3><a href="#orb-body">经验球本体<span aria-hidden="true">↗</span></a><a href="#choose-how-a-trail-is-drawn">飞行尾迹<span aria-hidden="true">↗</span></a><a href="#write-a-pickup-effect">拾取效果<span aria-hidden="true">↗</span></a><a href="#advanced-parameters">参数索引<span aria-hidden="true">↗</span></a></section><section><h3>制作素材</h3><a href="#bring-your-own-sprite">PNG 与精灵图集<span aria-hidden="true">↗</span></a><a href="#animate-a-shape">形状与关键帧<span aria-hidden="true">↗</span></a><a href="#tune-the-emitter">粒子发射器<span aria-hidden="true">↗</span></a></section></div></div>
