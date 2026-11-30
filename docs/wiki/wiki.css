@@ -72,24 +72,24 @@ h1,h2,h3 { line-height:1.16; text-wrap:balance; }
 .cover-actions .primary { background:#214c3c; color:#f4f8e6; padding:10px 17px; border-radius:3px; }
 .cover-actions a:hover { text-decoration:underline; }
 .cover-actions span { margin-left:6px; }
-.plate { overflow:hidden; color:#eaf4da; background:#16292d; border:1px solid #304749; border-radius:5px; }
-.plate-head,.plate-caption { display:flex; justify-content:space-between; align-items:baseline; gap:15px; padding:14px 20px 0; }
-.plate-head { color:#b6cac4; font:.75rem/1.4 var(--mono); letter-spacing:.04em; }
-.plate-head figcaption { font-weight:650; }
-.plate-stage { position:relative; background:radial-gradient(ellipse at 66% 48%,#25444360,transparent 62%); }
-.plate-stage canvas { position:relative; display:block; width:100%; height:auto; image-rendering:pixelated; }
-.stage-fallback { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:96px; height:80px; background:url("art/luna-moth.png") 0 -160px/96px 640px; image-rendering:pixelated; }
-.plate.drawn .stage-fallback { display:none; }
-.plate-caption { padding:0 20px 16px; }
-.plate-name { font:500 1.55rem/1.2 var(--display); }
-.plate-link { color:#c7e2c3; font-size:.8rem; }
-.plate-switch { display:flex; border-top:1px solid #435456; }
-.plate-switch button { position:relative; flex:1; padding:12px 5px; background:#16282a; color:#b6c8bf; border:0; border-radius:0; font-size:.85rem; }
-.plate-switch button + button { border-left:1px solid #35494a; }
-.plate-switch button[aria-pressed=true] { color:#e2f6b4; background:#263d3b; }
-.plate-switch button[aria-pressed=true]::after { content:""; position:absolute; bottom:0; left:0; right:0; height:3px; background:#c3e890; }
-.plate-switch button:hover { color:white; }
-.plate-switch button:focus-visible { outline-offset:-4px; outline-color:#d6f29e; }
+.plate { min-width:0; }
+.plate-toolbar { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.plate-switch { display:flex; gap:clamp(10px,2vw,28px); }
+.plate-toolbar button { font:600 .88rem/1.3 var(--sans); border:0; border-radius:0; background:transparent; color:var(--muted); }
+.plate-switch button { position:relative; min-width:44px; min-height:44px; padding:5px 2px; }
+.plate-switch button[aria-pressed=true] { color:var(--ink); }
+.plate-switch button[aria-pressed=true]::after { position:absolute; content:""; bottom:0; right:0; left:0; height:3px; background:var(--accent); }
+.plate-toolbar button:hover { color:var(--accent); }
+.plate-replay { display:inline-flex; align-items:center; gap:5px; min-height:44px; padding:6px; }
+.plate-replay span { font:500 1.25rem/1 var(--sans); }
+.plate-stage { position:relative; isolation:isolate; overflow:hidden; border-radius:5px; background:#152335 url("art/night-sky.png") center bottom / cover no-repeat; image-rendering:pixelated; }
+.plate-stage canvas { display:block; width:100%; height:auto; }
+.stage-fallback { position:absolute; left:54%; top:45%; transform:translate(-50%,-50%); width:72px; height:60px; background:url("art/luna-moth.png") 0 0/72px 480px; image-rendering:pixelated; }
+.plate-caption { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:13px 0 3px; }
+.plate-name { display:block; color:var(--ink); font:500 clamp(1.35rem,2.2vw,1.9rem)/1.2 var(--display); }
+.plate-description { display:block; margin-top:3px; color:var(--muted); font-size:.9rem; }
+.plate-link { display:inline-flex; align-items:center; gap:6px; flex:none; min-height:40px; font-size:.86rem; font-weight:600; text-decoration:none; }
+.plate-link:hover { text-decoration:underline; }
 .catalogue { border-top:2px solid var(--ink); padding:24px 0 14px; }
 .catalogue h2 { font:500 2.05rem/1.25 var(--display); letter-spacing:-.04em; margin:0 0 19px; }
 .catalogue-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4.5%; }
@@ -195,10 +195,8 @@ footer { display: flex; gap: 16px; flex-wrap: wrap; justify-content: space-betwe
   :lang(en) .cover h1 em::before { content:" "; }
   .cover-intro { font-size:.98rem; line-height:1.65; margin:12px 0 15px; }
   .cover-actions .primary { padding:8px 13px; }
-  .plate-head { padding:12px 14px 0; }
-  .plate-caption { padding:0 14px 12px; }
-  .plate-name { font-size:1.25rem; }
-  .plate-switch button { padding:10px 4px; }
+  .plate-caption { gap:12px; padding-top:10px; }
+  .plate-toolbar button { font-size:.83rem; }
   .catalogue { padding-top:18px; }
   .catalogue h2 { font-size:1.7rem; margin-bottom:12px; }
   .catalogue-grid { grid-template-columns:1fr; gap:20px; }
@@ -234,7 +232,7 @@ footer { display: flex; gap: 16px; flex-wrap: wrap; justify-content: space-betwe
 .group-path { color:var(--muted); font:400 .78rem var(--mono); background:transparent; }
 .group-content > p:first-child { margin-top:0; }
 .group-content > .table-wrap { margin-top:0; }
-.plate-switch button:disabled { opacity:.5; }
+.plate-toolbar button:disabled { opacity:.5; cursor:default; }
 @media(max-width:650px) {
   .subject-index { grid-template-columns:1fr; }
   .group-toggle { grid-template-columns:minmax(0,1fr) 18px; gap:3px 10px; }
