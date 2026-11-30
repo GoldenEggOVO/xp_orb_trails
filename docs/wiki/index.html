@@ -65,11 +65,20 @@
             <p class="cover-intro">Build an orb, draw its trail, and choose what happens at pickup. Explore the artwork or look up a JSON field.</p>
             <div class="cover-actions"><a class="primary" href="#make-your-first-file-profile">Create a profile <span aria-hidden="true">→</span></a><a href="#advanced-parameters">Find a parameter <span aria-hidden="true">↗</span></a></div>
           </div>
-          <figure class="plate" data-active="body">
-            <div class="plate-head"><figcaption>Specimen viewer</figcaption><span data-size-label>24 × 20 px</span></div>
-            <div class="plate-stage"><div class="stage-fallback" aria-hidden="true"></div><canvas width="368" height="144" aria-hidden="true"></canvas></div>
-            <div class="plate-caption"><span class="plate-name">Luna Moth</span><a class="plate-link" href="#orb-body">View settings ↗</a></div>
-            <div class="plate-switch" role="group" aria-label="Select a specimen" hidden><button type="button" data-specimen="body" data-title="Luna Moth" data-caption="Luna Moth" data-chapter="orb-body" data-size="24 × 20 px" aria-pressed="true">Orb body</button><button type="button" data-specimen="trail" data-title="Comet Pennant" data-caption="Comet Pennant" data-chapter="choose-how-a-trail-is-drawn" data-size="56 × 14 px" aria-pressed="false">Trail</button><button type="button" data-specimen="pickup" data-title="Paper Peony" data-caption="Paper Peony" data-chapter="write-a-pickup-effect" data-size="32 × 32 px" aria-pressed="false">Pickup</button></div>
+          <figure class="plate">
+            <div class="plate-toolbar" hidden>
+              <div class="plate-switch" role="group" aria-label="Preview an effect">
+                <button type="button" data-specimen="body" data-settings="Orb settings" data-title="Luna Moth" data-description="Its wings beat as the orb flies." data-chapter="orb-body" aria-pressed="true">Orb body</button>
+                <button type="button" data-specimen="trail" data-settings="Trail settings" data-title="Comet Pennant" data-description="A single ribbon follows the orb’s path." data-chapter="choose-how-a-trail-is-drawn" aria-pressed="false">Trail</button>
+                <button type="button" data-specimen="pickup" data-settings="Pickup settings" data-title="Paper Peony" data-description="The flower opens where the orb is collected." data-chapter="write-a-pickup-effect" aria-pressed="false">Pickup</button>
+              </div>
+              <button class="plate-replay" type="button"><span aria-hidden="true">↻</span> Replay</button>
+            </div>
+            <div class="plate-stage"><canvas width="360" height="116" aria-hidden="true"></canvas><span class="stage-fallback" aria-hidden="true"></span></div>
+            <figcaption class="plate-caption">
+              <div aria-live="polite"><strong class="plate-name">Luna Moth</strong><span class="plate-description">Its wings beat as the orb flies.</span></div>
+              <a class="plate-link" href="#orb-body"><span class="plate-link-label">Orb settings</span> <span aria-hidden="true">→</span></a>
+            </figcaption>
           </figure>
         </div>
         <div class="catalogue"><h2>Explore the guide</h2><div class="catalogue-grid"><section><h3>Get started</h3><a href="#make-your-first-file-profile">Create your first profile<span aria-hidden="true">↗</span></a><a href="#where-your-files-go">Files &amp; folders<span aria-hidden="true">↗</span></a><a href="#effect-packs">Install an effect pack<span aria-hidden="true">↗</span></a><a href="#test-and-share-your-look">Test &amp; share<span aria-hidden="true">↗</span></a></section><section><h3>Customize an effect</h3><a href="#orb-body">Orb body<span aria-hidden="true">↗</span></a><a href="#choose-how-a-trail-is-drawn">Trails<span aria-hidden="true">↗</span></a><a href="#write-a-pickup-effect">Pickup effects<span aria-hidden="true">↗</span></a><a href="#advanced-parameters">Parameter index<span aria-hidden="true">↗</span></a></section><section><h3>Make your own assets</h3><a href="#bring-your-own-sprite">PNGs &amp; sprite sheets<span aria-hidden="true">↗</span></a><a href="#animate-a-shape">Shapes &amp; keyframes<span aria-hidden="true">↗</span></a><a href="#tune-the-emitter">Particle emitters<span aria-hidden="true">↗</span></a></section></div></div>
