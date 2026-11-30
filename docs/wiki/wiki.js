@@ -11,17 +11,22 @@ const entries = [];
 const chinese = document.documentElement.lang === 'zh-CN';
 const languageLink = document.querySelector('.language-link');
 const alternatePage = languageLink.getAttribute('href');
+const home = document.querySelector('.atlas-home');
+const articleNav = document.querySelector('.article-nav');
 
 function addEntry(node, label, description, section) {
   const entry = { id: node.id, label, description, section };
   entry.key = (label + ' ' + section + ' ' + description).toLowerCase();
+  if (node.closest('.parameter-group')?.querySelector('h3')?.id.startsWith('ws-')) {
+    entry.key += ' workshop 工坊';
+  }
   entries.push(entry);
 }
 
 for (const chapter of sections) {
   const title = chapter.querySelector('h2').textContent;
   addEntry(chapter, title, chapter.querySelector('.intro').textContent, '');
-  for (const heading of chapter.querySelectorAll('h3')) {
+  for (const heading of chapter.querySelectorAll('h3[id], h4[id]')) {
     addEntry(heading, heading.textContent, '', title);
   }
   for (const row of chapter.querySelectorAll('tr[id]')) {
@@ -39,6 +44,7 @@ function showResults() {
   const words = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
   reading.hidden = words.length > 0;
   results.hidden = !reading.hidden;
+  document.body.classList.toggle('is-searching', !results.hidden);
   hits.replaceChildren();
   if (results.hidden) return;
   const matches = entries.filter(entry => words.every(word => entry.key.includes(word)));
@@ -63,18 +69,64 @@ function clearSearch() {
   showResults();
 }
 
-function markChapter() {
-  const offset = compact.matches
-    ? contents.querySelector('summary').getBoundingClientRect().bottom + 40
-    : document.querySelector('.top').getBoundingClientRect().bottom + 40;
-  const chapter = reading.hidden ? null : sections.findLast(section => section.getBoundingClientRect().top <= offset);
-  const anchor = document.getElementById(location.hash.slice(1));
-  const target = chapter && anchor?.closest('.chapter') === chapter ? anchor : chapter;
-  languageLink.href = alternatePage + (target ? '#' + target.id : '');
-  mobileChapter.textContent = chapter?.querySelector('h2').textContent || '';
-  for (const link of chapterLinks) {
-    if (chapter && link.hash === '#' + chapter.id) link.setAttribute('aria-current', 'location');
+function expandGroup(group, open) {
+  group.classList.toggle('collapsed', !open);
+  group.querySelector('.group-toggle').setAttribute('aria-expanded', String(open));
+  group.querySelector('.group-content').hidden = !open;
+}
+
+for (const group of document.querySelectorAll('.parameter-group')) {
+  const heading = group.querySelector('h3');
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'group-toggle';
+  button.append(...heading.childNodes);
+  const panel = document.createElement('div');
+  panel.className = 'group-content';
+  panel.id = heading.id + '-panel';
+  while (heading.nextSibling) panel.append(heading.nextSibling);
+  group.append(panel);
+  button.setAttribute('aria-controls', panel.id);
+  heading.replaceChildren(button);
+  group.classList.add('enhanced');
+  const chapter = group.closest('.chapter');
+  expandGroup(group, group === chapter.querySelector('.parameter-group'));
+  button.addEventListener('click', () => expandGroup(group, group.classList.contains('collapsed')));
+}
+
+function showLocation(focus = false) {
+  const target = document.getElementById(location.hash.slice(1));
+  const chapter = target?.closest('.chapter');
+  for (const section of sections) section.hidden = section !== chapter;
+  home.hidden = Boolean(chapter);
+  document.body.classList.toggle('is-home', !chapter);
+  articleNav.hidden = !chapter;
+  const currentLink = chapterLinks.find(link => link.hash === '#' + chapter?.id);
+  chapterLinks.forEach(link => {
+    if (link === currentLink) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
+  });
+  articleNav.querySelector('.article-category').textContent = currentLink?.closest('.nav-group').querySelector('p').textContent || '';
+  mobileChapter.textContent = currentLink?.textContent || '';
+  languageLink.href = alternatePage + (chapter ? location.hash : '');
+  if (compact.matches) contents.open = false;
+  const group = target?.closest('.parameter-group');
+  if (group) expandGroup(group, true);
+  if (chapter && target !== chapter) {
+    if (group && target.matches('tr')) {
+      const distance = target.getBoundingClientRect().top - group.getBoundingClientRect().top;
+      const context = distance < innerHeight * 0.4 ? Math.ceil(distance) : 0;
+      target.style.scrollMarginTop = 'calc(var(--anchor) + ' + context + 'px)';
+    }
+    target.scrollIntoView({block: 'start'});
+  } else {
+    window.scrollTo(0, 0);
+  }
+  if (focus) {
+    const destination = !chapter ? document.querySelector('#guide')
+      : target === chapter ? chapter.querySelector('h2') : target;
+    destination.setAttribute('tabindex', '-1');
+    destination.focus({preventScroll: true});
   }
 }
 
@@ -130,7 +182,6 @@ input.addEventListener('input', () => {
     if (compact.matches) contents.open = false;
     document.documentElement.scrollTop = 0;
   }
-  markChapter();
 });
 input.addEventListener('keydown', event => {
   if (event.key === 'Escape') clearSearch();
@@ -142,14 +193,9 @@ document.querySelector('#clear').addEventListener('click', () => {
 document.addEventListener('click', event => {
   const link = event.target.closest('a[href^="#"]');
   if (!link) return;
-  const fromSearch = hits.contains(link);
   if (!results.hidden) clearSearch();
   if (compact.matches) contents.open = false;
-  if (fromSearch) {
-    const target = document.getElementById(link.hash.slice(1));
-    target.setAttribute('tabindex', '-1');
-    target.focus({ preventScroll: true });
-  }
+  if (link.hash === location.hash) showLocation(true);
 });
 document.addEventListener('keydown', event => {
   if (event.key === '/' && !event.altKey && !event.ctrlKey && !event.metaKey
@@ -158,14 +204,5 @@ document.addEventListener('keydown', event => {
     input.focus();
   }
 });
-let scrollFrame = 0;
-function queueChapterUpdate() {
-  if (!scrollFrame) scrollFrame = requestAnimationFrame(() => {
-    scrollFrame = 0;
-    markChapter();
-  });
-}
-window.addEventListener('scroll', queueChapterUpdate, { passive: true });
-window.addEventListener('resize', queueChapterUpdate);
-window.addEventListener('hashchange', () => { clearSearch(); queueChapterUpdate(); });
-queueChapterUpdate();
+window.addEventListener('hashchange', () => { clearSearch(); showLocation(true); });
+showLocation();
