@@ -8,15 +8,16 @@
   <link rel="icon" href="art/orb-icon.png" type="image/png">
   <link rel="stylesheet" href="wiki.css">
   <script defer src="wiki.js"></script>
+  <script defer src="specimens.js"></script>
 </head>
 <body>
 <a class="skip" href="#guide">Skip to guide</a>
 <header class="top">
   <div class="top-inner">
-    <a class="brand" href="#guide"><img src="art/orb-icon.png" width="36" height="36" alt="">XP Orb Trails</a>
+    <a class="brand" href="#guide"><img src="art/orb-icon.png" width="36" height="36" alt=""><span class="brand-name">XP Orb Trails</span><span class="brand-wiki">Wiki</span></a>
     <div class="search" hidden>
       <label class="sr-only" for="find">Search the wiki</label>
-      <div class="search-box"><span class="lens" aria-hidden="true"></span><input id="find" type="search" placeholder="Search the wiki" autocomplete="off" aria-keyshortcuts="/"><kbd aria-hidden="true">/</kbd></div>
+      <div class="search-box"><span class="lens" aria-hidden="true"></span><input id="find" type="search" placeholder="Search fields or effects" autocomplete="off" aria-keyshortcuts="/"><kbd aria-hidden="true">/</kbd></div>
     </div>
     <a class="language-link" href="zh-cn.html" hreflang="zh-CN" lang="zh-CN">简体中文</a>
     <div class="out-links"><a href="https://github.com/GoldenEggOVO/xp_orb_trails/tree/26.3/examples">Examples ↗</a><a href="https://github.com/GoldenEggOVO/xp_orb_trails">GitHub ↗</a></div>
@@ -28,38 +29,26 @@
       <details id="contents" open>
         <summary>Contents <span id="mobile-chapter"></span></summary>
         <nav aria-label="Contents">
-          <div class="nav-group">
-        <p>Start here</p>
-            <a href="#make-your-first-file-profile">Your first profile</a>
-            <a href="#where-your-files-go">Files & profiles</a>
+          <a class="rail-home" href="#guide">← Field guide</a>
+          <div class="nav-group"><p>Get started</p>
+            <a href="#make-your-first-file-profile">Create your first profile</a>
+            <a href="#where-your-files-go">Files &amp; folders</a>
+            <a href="#effect-packs">Install an effect pack</a>
+            <a href="#test-and-share-your-look">Test &amp; share</a>
           </div>
-          <div class="nav-group">
-        <p>Customize</p>
-            <a href="#general">General & shared colors</a>
+          <div class="nav-group"><p>Customize an effect</p>
+            <a href="#advanced-parameters">Parameter index</a>
+            <a href="#general">Settings &amp; color</a>
             <a href="#orb-body">Orb body</a>
-            <a href="#choose-how-a-trail-is-drawn">Trails & ribbons</a>
+            <a href="#choose-how-a-trail-is-drawn">Trails</a>
             <a href="#write-a-pickup-effect">Pickup effects</a>
-          </div>
-          <div class="nav-group">
-        <p>Asset reference</p>
-            <a href="#bring-your-own-sprite">PNG & sprite sheets</a>
-            <a href="#animate-a-shape">Shapes & keyframes</a>
-            <a href="#tune-the-emitter">Particle emitters</a>
-          </div>
-          <div class="nav-group">
-        <p>Resources</p>
-            <a href="#effect-packs">Packs &amp; advanced effects</a>
-            <a href="#test-and-share-your-look">Test & share</a>
-          </div>
-          <div class="nav-group">
-            <p>2.1.0 effect parameters</p>
-            <a href="#advanced-parameters">Where to start</a>
-            <a href="#advanced-body">Orb body</a>
-            <a href="#advanced-trail">Trail geometry</a>
-            <a href="#advanced-pickup">Pickup effects</a>
-            <a href="#advanced-scene">Scene rules</a>
+            <a href="#advanced-scene">World interactions</a>
             <a href="#advanced-optics">Light &amp; heat</a>
-            <a href="#advanced-workshop">Workshop modules</a>
+          </div>
+          <div class="nav-group"><p>Make your own assets</p>
+            <a href="#bring-your-own-sprite">PNGs &amp; sprite sheets</a>
+            <a href="#animate-a-shape">Shapes &amp; keyframes</a>
+            <a href="#tune-the-emitter">Particle emitters</a>
           </div>
           <div class="mobile-links"><a href="https://github.com/GoldenEggOVO/xp_orb_trails/tree/26.3/examples">Examples ↗</a><a href="https://github.com/GoldenEggOVO/xp_orb_trails">GitHub ↗</a></div>
         </nav>
@@ -68,25 +57,26 @@
   </aside>
   <main id="guide" tabindex="-1">
     <div id="reading">
-      <div class="hero">
-        <div class="hero-copy">
-        <p class="version">XP ORB TRAILS <span>/</span> 2.1.0</p>
-          <h1>Player wiki</h1>
-          <p>Design an orb, trace its flight and choose what happens at pickup. Start with a working profile or look up a JSON field.</p>
-          <div class="hero-actions">
-            <a class="primary" href="#make-your-first-file-profile">Make your first profile <span aria-hidden="true">→</span></a>
-            <a href="#general">Browse settings <span aria-hidden="true">↓</span></a>
+      <div class="atlas-home">
+        <div class="cover">
+          <div class="cover-copy">
+            <p class="edition"><span class="edition-mark" aria-hidden="true"></span>Player Wiki</p>
+            <h1>Orb effects<br><em>field guide</em></h1>
+            <p class="cover-intro">Build an orb, draw its trail, and choose what happens at pickup. Explore the artwork or look up a JSON field.</p>
+            <div class="cover-actions"><a class="primary" href="#make-your-first-file-profile">Create a profile <span aria-hidden="true">→</span></a><a href="#advanced-parameters">Find a parameter <span aria-hidden="true">↗</span></a></div>
           </div>
+          <figure class="plate" data-active="body">
+            <div class="plate-head"><figcaption>Specimen viewer</figcaption><span data-size-label>24 × 20 px</span></div>
+            <div class="plate-stage"><div class="stage-fallback" aria-hidden="true"></div><canvas width="368" height="144" aria-hidden="true"></canvas></div>
+            <div class="plate-caption"><span class="plate-name">Luna Moth</span><a class="plate-link" href="#orb-body">View settings ↗</a></div>
+            <div class="plate-switch" role="group" aria-label="Select a specimen" hidden><button type="button" data-specimen="body" data-title="Luna Moth" data-caption="Luna Moth" data-chapter="orb-body" data-size="24 × 20 px" aria-pressed="true">Orb body</button><button type="button" data-specimen="trail" data-title="Comet Pennant" data-caption="Comet Pennant" data-chapter="choose-how-a-trail-is-drawn" data-size="56 × 14 px" aria-pressed="false">Trail</button><button type="button" data-specimen="pickup" data-title="Paper Peony" data-caption="Paper Peony" data-chapter="write-a-pickup-effect" data-size="32 × 32 px" aria-pressed="false">Pickup</button></div>
+          </figure>
         </div>
-        <div class="hero-art" aria-hidden="true"></div>
+        <div class="catalogue"><h2>Explore the guide</h2><div class="catalogue-grid"><section><h3>Get started</h3><a href="#make-your-first-file-profile">Create your first profile<span aria-hidden="true">↗</span></a><a href="#where-your-files-go">Files &amp; folders<span aria-hidden="true">↗</span></a><a href="#effect-packs">Install an effect pack<span aria-hidden="true">↗</span></a><a href="#test-and-share-your-look">Test &amp; share<span aria-hidden="true">↗</span></a></section><section><h3>Customize an effect</h3><a href="#orb-body">Orb body<span aria-hidden="true">↗</span></a><a href="#choose-how-a-trail-is-drawn">Trails<span aria-hidden="true">↗</span></a><a href="#write-a-pickup-effect">Pickup effects<span aria-hidden="true">↗</span></a><a href="#advanced-parameters">Parameter index<span aria-hidden="true">↗</span></a></section><section><h3>Make your own assets</h3><a href="#bring-your-own-sprite">PNGs &amp; sprite sheets<span aria-hidden="true">↗</span></a><a href="#animate-a-shape">Shapes &amp; keyframes<span aria-hidden="true">↗</span></a><a href="#tune-the-emitter">Particle emitters<span aria-hidden="true">↗</span></a></section></div></div>
       </div>
-      <nav class="specimens" aria-label="Explore effects">
-        <a href="#orb-body"><span class="swatch moth" aria-hidden="true"><i></i></span><span class="specimen-name"><strong>Orb body</strong><small>Luna Moth</small></span><span class="arrow" aria-hidden="true">→</span></a>
-        <a href="#choose-how-a-trail-is-drawn"><span class="swatch pennant" aria-hidden="true"><i></i></span><span class="specimen-name"><strong>Trails &amp; ribbons</strong><small>Comet Pennant</small></span><span class="arrow" aria-hidden="true">→</span></a>
-        <a href="#write-a-pickup-effect"><span class="swatch peony" aria-hidden="true"><i></i></span><span class="specimen-name"><strong>Pickup effects</strong><small>Paper Peony</small></span><span class="arrow" aria-hidden="true">→</span></a>
-      </nav>
+      <nav class="article-nav" aria-label="Reading location" hidden><a href="#guide">Field guide</a><span aria-hidden="true"> / </span><span class="article-category"></span></nav>
       <section class="chapter" id="make-your-first-file-profile" aria-labelledby="title-make-your-first-file-profile">
-        <h2 id="title-make-your-first-file-profile">Your first profile</h2>
+        <h2 id="title-make-your-first-file-profile">Create your first profile</h2>
         <p class="intro">Make a moth leave a blue-to-mint trail and an expanding ring at pickup. Everything this recipe needs ships with the mod.</p>
         <div class="recipe">
         <ol class="steps"><li>Press the key assigned to <strong>Open Trail Settings</strong>, or use Mod Menu on Fabric or the Mods screen on Forge and NeoForge.</li><li>Choose <strong>General → Open Config Folder</strong>. Create <code>profiles/moonwake.json</code> inside that folder and paste the example below.</li><li>Choose <strong>Profiles → File Profiles → Reload Files</strong>, then select <strong>Moonwake</strong> to apply it.</li><li>Open <strong>Effect Preview → Replay Animation</strong>. Collect an orb in your world to see the star-shaped trail from another angle.</li></ol>
@@ -110,7 +100,7 @@
         <p>Each short radius makes a groove between two points. Change all five <code>0.32</code> values to <code>0.7</code>, then reload and select Moonwake again to see a softer outline.</p>
       </section>
       <section class="chapter" id="where-your-files-go" aria-labelledby="title-where-your-files-go">
-        <h2 id="title-where-your-files-go">Files &amp; profiles</h2>
+        <h2 id="title-where-your-files-go">Files &amp; folders</h2>
         <p class="intro">Open the config folder from the footer on the General page. The folders below are inside config/xp_orb_trails/ in your Minecraft instance.</p>
         <pre class="tree"><code>xp_orb_trails/
 ├── defaults.json
@@ -130,15 +120,62 @@
         <thead><tr><th scope="col">Field</th><th scope="col">Accepted values</th><th scope="col">What it changes</th></tr></thead>
         <tbody>
 <tr id="profile-version"><th scope="row"><code>version</code></th><td>1</td><td>Required JSON format version. Use a number.</td></tr>
-<tr id="profile-advanced"><th scope="row"><code>advanced</code></th><td>Optional object</td><td>See the <a href="#advanced-parameters">advanced reference</a> for body, trail, pickup, scene, optics and workshop fields.</td></tr>
+<tr id="profile-advanced"><th scope="row"><code>advanced</code></th><td>Optional object</td><td>See the <a href="#advanced-parameters">Parameter index</a> for body, trail, pickup, scene, optics and workshop fields.</td></tr>
 <tr id="profile-name"><th scope="row"><code>name</code><br><code>nameKey</code></th><td>Text / translation key</td><td>Use name for a fixed label, or nameKey for a translated label. The filename supplies a fallback.</td></tr>
 </tbody></table></div>
         <p>A file profile starts with your <code>defaults.json</code> values, then applies the visual fields it supplies. Personal settings live one level up in <code>config/xp_orb_trails.json</code>. File profiles preserve the active master switch, render range and trail limit. An in-game saved profile captures all three. The raw settings and defaults use integer RGB colors. File profiles use quoted <code>#RRGGBB</code> values.</p>
         <h3 id="editable-templates">Editable starting points</h3>
         <p>Browse the installed JSON and PNG files for working examples. Try <code>profiles/comet-pennant.json</code> for a textured ribbon, <code>orb/effects/twin-orbit.json</code> for orbital motion, or <code>pickup/effects/soft.json</code>, <code>ring.json</code> and <code>star.json</code> in the same pickup folder for simple flashes. The Starfall profile connects a five-point trail with two particle emitters. Copy a template under a new filename and give it a name to compare both looks in game.</p>
       </section>
+      <section class="chapter" id="effect-packs" aria-labelledby="title-effect-packs">
+        <h2 id="title-effect-packs">Install an effect pack</h2>
+        <p class="intro">A pack combines one or more profiles with the artwork they use. The optional Effect Collection for 2.1.0 has 24 profiles, including Butterfly Homecoming, River Procession and Surface Prints.</p>
+        <h3 id="install-a-pack">Install or update a ZIP</h3>
+        <ol class="steps"><li>Download the ZIP from the <a href="https://github.com/GoldenEggOVO/xp_orb_trails/tree/26.3/examples">examples page</a>.</li><li>Choose <strong>Profiles → Open Packs Folder</strong> and place the ZIP in <code>config/xp_orb_trails/packs/</code> while it is still compressed.</li><li>Choose <strong>File Profiles → Reload Files</strong> and select a profile marked with the ZIP filename. To update it, replace the ZIP under the same name, reload, and apply the profile again.</li></ol>
+        <h3 id="advanced-effects">Build on a working effect</h3>
+        <p>Start with a profile whose trigger matches what you want to draw. Copy its JSON and artwork, then change one value and try it in your world. The <a href="https://github.com/GoldenEggOVO/xp_orb_trails/tree/26.3/examples/2.1.0example">Effect Collection guide</a> lists all 24 triggers.</p>
+        <dl><dt id="topic-orb-body-and-pickup">Orb body and pickup</dt><dd>Use <code>advanced.body</code> for a moving body and <code>advanced.pickup</code> for its response to collection. Spring Flight combines a bird that hovers or glides with a burst of falling petals.</dd>
+        <dt id="topic-trails-and-scene-conditions">Trails and scene conditions</dt><dd>Use <code>advanced.trail</code> for trail geometry and <code>advanced.scene</code> for reactions to nearby orbs, blocks, water or sound. The Tideglass profile shows how to set up water ripples.</dd>
+        <dt id="topic-workshop-and-optics">Workshop and optics</dt><dd>Use <code>advanced.workshop</code> for effects such as decals, sprite fragments and crossing trails. Surface Prints leaves ink on solid ground and rings on water. For light or heat distortion, look at <code>advanced.optics</code> in Glowstone Beacon or Ember Mirage.</dd></dl>
+        <p><a href="#advanced-parameters">Parameter index</a> for field ranges, defaults and per-effect settings.</p>
+        <h3 id="localize-names">Give a profile a translated name</h3>
+        <p>Use a <code>nameKey</code> shared by your profile and your Minecraft resource pack. For example, use <code>my_pack.profile.moonwake</code> in the profile, then give it an English value in <code>assets/my_pack/lang/en_us.json</code> and a Chinese value in <code>assets/my_pack/lang/zh_cn.json</code>. Put the resource pack in Minecraft’s resource packs folder and enable it. The player can then switch languages in Minecraft. A fixed <code>name</code> lets you keep a single label across languages.</p>
+        <p>Orb, trail and pickup sprites can also have translated names. Use <code>nameKey</code> at the root of a grid descriptor or in <code>meta.pixelfx</code> for a packed atlas. A PNG-only sprite looks up <code>sprite.xporbtrails.&lt;folder-name&gt;</code>. Version 2.1 recognizes original English labels in older built-in files and official examples. A label you have edited keeps your spelling.</p>
+      </section>
+      <section class="chapter" id="test-and-share-your-look" aria-labelledby="title-test-and-share-your-look">
+        <h2 id="title-test-and-share-your-look">Test &amp; share</h2>
+        <p class="intro">Reload edited files, apply the profile again, then replay the preview and collect an orb in a world.</p>
+        <dl class="help">
+        <dt id="topic-my-file-is-missing-from-the-menu">My file is missing from the menu.</dt><dd>Check the reload result and <code>logs/latest.log</code>. File profiles and drawn effects require strict JSON with <code>"version": 1</code>. Check the role, duplicate or unknown keys, and hex color spelling. An invalid edit to an existing effect or sprite can leave its last working version visible.</dd>
+        <dt id="topic-the-original-orb-is-still-visible">The original orb is still visible.</dt><dd>Check <strong>Show Vanilla Orb</strong> and the artwork ID. An orb outside the tracking range or count limit can use the vanilla body. Turning the vanilla body off and deliberately selecting no artwork hides it.</dd>
+        <dt id="topic-the-sheet-is-rejected">The sheet is rejected.</dt><dd>Check frame dimensions, the filename, and atlas trim information. Each sheet supports up to 1,024 frames, 4,096 pixels per side and 4,194,304 pixels total. Use at most one descriptor per folder. The library supports 64 atlases and 16,777,216 pixels combined.</dd>
+        <dt id="topic-some-particles-disappear-in-a-large-burst">Some particles disappear in a large burst.</dt><dd>Each effect has a geometry budget of 96 pieces across up to eight layers. Rings, arcs and radial shapes spend several pieces per copy. An emitter keeps at most 64 live particles with a 384-quad budget. Reduce copies or segments to keep more particles visible.</dd>
+        <dt id="topic-how-do-i-send-my-look-to-another-player">How do I send my look to another player?</dt><dd>Put your JSON files in <code>profiles/</code> and your custom artwork under <code>orb/</code>, <code>pickup/</code> or <code>trail/</code>. Zip those folders together at the top level. One ZIP can include multiple profiles. Keep the filename when sharing an update.</dd>
+        <dt id="topic-how-do-i-use-a-zip-pack">How do I use a ZIP pack?</dt><dd>Choose <strong>Profiles → Open Packs Folder</strong> in the footer and put the ZIP there. Click <strong>Reload Files</strong> and select a profile labeled with the pack filename. Replace the ZIP to update it, or remove it to uninstall, then reload and select a profile.</dd></dl>
+        <p><a href="https://github.com/GoldenEggOVO/xp_orb_trails/tree/26.3/examples">Browse example packs</a> · <a href="https://github.com/GoldenEggOVO/xp_orb_trails/raw/refs/heads/26.3/examples/2.0.0example/2.0.0example.zip">Download four sprite profiles (.zip)</a></p>
+      </section>
+      <section class="chapter" id="advanced-parameters" aria-labelledby="title-advanced-parameters">
+        <h2 id="title-advanced-parameters">Parameter index</h2>
+        <p class="intro">Start with the part you want to change. Each chapter lists the JSON location, accepted values and defaults next to the effect.</p><div class="subject-index"><a href="#general"><strong>Settings &amp; color</strong><span>Render limits, gradients and brightness</span><b aria-hidden="true">→</b></a><a href="#orb-body"><strong>Orb body</strong><span>Vanilla texture, animated bodies and pixel relief</span><b aria-hidden="true">→</b></a><a href="#choose-how-a-trail-is-drawn"><strong>Trails</strong><span>Cross-sections, ribbons, stamps and fading</span><b aria-hidden="true">→</b></a><a href="#write-a-pickup-effect"><strong>Pickup effects</strong><span>Flashes, fragments and event chains</span><b aria-hidden="true">→</b></a><a href="#advanced-scene"><strong>World interactions</strong><span>Water, terrain and nearby orbs</span><b aria-hidden="true">→</b></a><a href="#advanced-optics"><strong>Light &amp; heat</strong><span>Point lights and heat distortion</span><b aria-hidden="true">→</b></a></div><h3 id="parameter-paths">Where to write a parameter</h3><p>Open a JSON file in <code>config/xp_orb_trails/profiles/</code> or the <code>profiles/</code> directory inside a ZIP. “Profile root” means the outermost object. A path such as <code>advanced.body</code> means the <code>body</code> object inside <code>advanced</code>.</p>
+<p>A profile that omits <code>advanced</code> inherits it from your defaults. Supplying <code>advanced</code> replaces that whole object, so keep all the sections you want to use together. An empty <code>{}</code> clears the inherited advanced effects.</p>
+<p>In this example, <code>radius</code> sets how far the amber light reaches. Save the file, use <strong>Profiles → File Profiles → Reload Files</strong>, then select <strong>Amber Light</strong> and lead an orb along a wall. The tables list engine defaults. A selected profile can supply its own values.</p>
+<figure class="sample"><figcaption>profiles/amber-light.json</figcaption><pre><code>{
+  "version": 1,
+  "name": "Amber Light",
+  "advanced": {
+    "optics": {
+      "type": "light",
+      "radius": 2.8,
+      "strength": 1.92,
+      "color": "#FFBC63",
+      "maxOrbs": 4
+    }
+  }
+}</code></pre></figure><div class="chapter-part" id="advanced-workshop"><h3 id="title-advanced-workshop">Combining workshop modules</h3><p>advanced.workshop takes an array of up to 17 objects. Each object needs a unique type. For ink and events, also see the emitter and event-link tables. Example profile: <a href="https://github.com/GoldenEggOVO/xp_orb_trails/blob/26.3/examples/2.1.0example/pack/profiles/lab-events.json">Second Bounce Snow</a>.</p></div>
+<dl class="module-index"><dt>Orb body</dt><dd><a href="#ws-directional">Directional sprites</a> · <a href="#ws-relief">Pixel relief</a> · <a href="#ws-rig">Articulated models</a></dd><dt>Trails</dt><dd><a href="#ws-morph">Morphing cross-sections</a> · <a href="#ws-brush">Pressure-sensitive brush</a> · <a href="#ws-shed">Shed pixels in flight</a> · <a href="#ws-hoops">Trail hoops</a> · <a href="#ws-crossing">Crossing trails</a></dd><dt>Pickup effects</dt><dd><a href="#ws-assemble">Assemble a sprite</a> · <a href="#ws-fracture">Shatter on pickup</a> · <a href="#ws-hand">Flight to the hand</a></dd><dt>World interactions</dt><dd><a href="#ws-school">Schooling fish</a> · <a href="#ws-current">Water currents</a> · <a href="#ws-redstone">Redstone petals</a> · <a href="#ws-fusion">Bridges between orbs</a></dd><dt>Particle emitters</dt><dd><a href="#ws-ink">Surface ink</a> · <a href="#ws-events">Particle events</a> · <a href="#ws-emitters">Event emitters</a> · <a href="#ws-links">Child event links</a></dd></dl>
+      </section>
       <section class="chapter" id="general" aria-labelledby="title-general">
-        <h2 id="title-general">General &amp; shared colors</h2>
+        <h2 id="title-general">Settings &amp; color</h2>
         <p class="intro">Set the rendering budget and the palette used by geometric trails and effects. PNG artwork keeps the colors painted into the image.</p>
         <h3 id="general-global">Instance settings</h3>
         <p>Use General for the master switch and rendering limits. Edit point spacing and vertical offset in the main config with the game closed. All five fields belong to the instance and are outside the shareable file profile format.</p>
@@ -167,55 +204,271 @@
       <section class="chapter" id="orb-body" aria-labelledby="title-orb-body">
         <h2 id="title-orb-body">Orb body</h2>
         <p class="intro">Keep the vanilla orb, layer an animation over it, or replace it with a looping sprite or a procedural effect.</p>
-        <div class="table-wrap"><table>
+<div class="parameter-group"><h3 id="body-look"><span class="group-name">Choose the orb and set its scale</span> <code class="group-path">Profile root</code></h3>
+<div class="table-wrap"><table>
         <thead><tr><th scope="col">Field</th><th scope="col">Accepted values / default</th><th scope="col">What it changes</th></tr></thead>
         <tbody>
 <tr id="orb-showVanillaOrb"><th scope="row"><code>showVanillaOrb</code></th><td>Boolean<small>Default: <code>true</code></small></td><td>Shows the original orb, including its resource-pack texture. Turn off to use replacement artwork alone.</td></tr>
 <tr id="orb-flightEffect"><th scope="row"><code>flightEffect</code></th><td>none · file:orb/&lt;id&gt; · sprite:orb/&lt;id&gt;<small>Default: <code>none</code></small></td><td>Select an orb animation or PNG. For example: file:orb/twin-orbit or sprite:orb/luna-moth.</td></tr>
 <tr id="orb-orbScale"><th scope="row"><code>orbScale</code></th><td>0.25–4×<small>Default: <code>1</code></small></td><td>Size of custom orb artwork.</td></tr>
-</tbody></table></div>
+</tbody></table></div></div>
+
         <p>To make your own orbit, copy <code>orb/effects/twin-orbit.json</code> to <code>orb/effects/moon_orbit.json</code>. Set its <code>name</code> to <strong>Moon Orbit</strong> and change the second layer’s middle keyframe radius from <code>1.05</code> to <code>2</code>. Reload, then choose <strong>Orb Body → Orb Artwork → Moon Orbit</strong>. The five head-colored pieces now swing wider than the six tail-colored pieces.</p>
-        <h3 id="pixel-relief">Pixel relief detail</h3>
+        <div class="parameter-group"><h3 id="ws-directional"><span class="group-name">Directional sprites <small>(directional)</small></span> <code class="group-path">advanced.workshop[]</code></h3>
+<p>Give the sheet eight consecutive, equally sized groups of frames. The camera angle relative to the orb’s heading selects one group.</p>
+<div class="table-wrap"><table aria-labelledby="ws-directional"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
+<tr id="ws-directional-field-sprite"><th scope="row"><code>sprite</code></th><td>Orb sprite ID, default sprite:orb/lab-skiff</td><td>Frames must load and divide evenly into eight groups for directional display. Otherwise the renderer tries the relief or flight artwork and then the visible vanilla orb.</td></tr>
+<tr id="ws-directional-field-size"><th scope="row"><code>size</code></th><td>0.05–4 blocks, default 0.8</td><td>World length of the directional frame’s longer untrimmed side.</td></tr>
+<tr id="ws-directional-field-fps"><th scope="row"><code>fps</code></th><td>0.1–60 frames/s, default 10</td><td>Loops the frames in the selected direction group. A one-frame group stays still.</td></tr>
+<tr id="ws-directional-field-heading"><th scope="row"><code>heading</code></th><td>−360–360 degrees, default 0</td><td>Initial yaw, with 0 toward +Z. Horizontal movement sets the heading once its speed exceeds 0.005 blocks/tick.</td></tr>
+</tbody></table></div></div>
+<div class="parameter-group"><h3 id="ws-relief"><span class="group-name">Pixel relief <small>(relief)</small></span> <code class="group-path">advanced.workshop[]</code></h3>
+<p>Extrudes each visible sample into a small, shaded box. If directional also supplies a valid frame, that frame and its size provide the relief artwork.</p>
+<div class="table-wrap"><table aria-labelledby="ws-relief"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
+<tr id="ws-relief-field-sprite"><th scope="row"><code>sprite</code></th><td>Orb sprite ID, default flightEffect</td><td>Selects the source colors and silhouette. If no sprite resolves, a visible vanilla orb can supply the artwork.</td></tr>
+<tr id="ws-relief-field-heightmap"><th scope="row"><code>heightMap</code></th><td>Orb sprite ID, default omitted</td><td>Uses mask brightness multiplied by alpha for extrusion height. With no loaded mask the source cell’s own color determines height.</td></tr>
+<tr id="ws-relief-field-size"><th scope="row"><code>size</code></th><td>0.05–4 blocks, default 0.8</td><td>Sets the longer untrimmed side for the relief sprite. The vanilla fallback uses 0.30 blocks.</td></tr>
+<tr id="ws-relief-field-depth"><th scope="row"><code>depth</code></th><td>0–3 blocks, default 0.23</td><td>Extra thickness at full brightness. A base thickness of 0.3 source pixels remains even at zero.</td></tr>
+<tr id="ws-relief-field-spin"><th scope="row"><code>spin</code></th><td>−360–360 degrees/s, default 35</td><td>Adds rotation around the vertical axis to the orb’s travel heading.</td></tr>
+<tr id="ws-relief-field-minresolution"><th scope="row"><code>minResolution</code></th><td>Integer 2–64, default 2</td><td>Lower bound for the longest-side sampling target. It must be at most maxResolution.</td></tr>
+<tr id="ws-relief-field-maxresolution"><th scope="row"><code>maxResolution</code></th><td>Integer 2–64, default 32</td><td>Upper bound for the longest-side sampling target. Sampling cannot add detail beyond the image.</td></tr>
+<tr id="ws-relief-field-pixelbudget"><th scope="row"><code>pixelBudget</code></th><td>Integer 4–16384, default 1200</td><td>The target is floor(sqrt(pixelBudget / tracked orbs)), bounded by the two resolutions. The minimum can take priority over the budget.</td></tr>
+</tbody></table></div><div class="group-note"><h4 id="pixel-relief">Pixel relief detail</h4>
         <p>The optional Effect Collection includes <code>profiles/lab-relief.json</code>. Edit its <code>relief</code> object under <code>advanced.workshop</code>. <code>minResolution</code> and <code>maxResolution</code> set the lower and upper sampling limits on the longest side of a sprite frame. Each accepts a whole number from 2 to 64. The engine defaults are 2 and 32. <code>pixelBudget</code> sets the target number of sample cells shared across tracked orbs (4–16,384, default 1,200). A larger budget preserves more detail as more orbs appear.</p>
-        <p>For a Luna Moth that keeps its 24-pixel silhouette, set both resolution limits to <code>24</code>. Fixed detail can cost more when many orbs are visible. Reload files and select the edited profile again to see the change.</p>
+        <p>For a Luna Moth that keeps its 24-pixel silhouette, set both resolution limits to <code>24</code>. Fixed detail can cost more when many orbs are visible. Reload files and select the edited profile again to see the change.</p></div></div>
+<div class="parameter-group"><h3 id="ws-rig"><span class="group-name">Articulated models <small>(rig)</small></span> <code class="group-path">advanced.workshop[]</code></h3>
+<p>Build an orb model from colored triangles and quads. The root follows the direction of travel. Joint arrays, hierarchy, vectors and face indices are validated. Numeric animation settings and scale are clamped. Invalid colors use their defaults.</p>
+<div class="table-wrap"><table aria-labelledby="ws-rig"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
+<tr id="ws-rig-field-scale"><th scope="row"><code>scale</code></th><td>0.1–4, default 1</td><td>Multiplies the profile’s orbScale for the entire rig, including pivot offsets.</td></tr>
+<tr id="ws-rig-field-joints"><th scope="row"><code>joints</code></th><td>Required array of 1–24 objects</td><td>Define parents before their children. The order also determines how faces are submitted.</td></tr>
+<tr id="ws-rig-field-joints-id"><th scope="row"><code>joints[].id</code></th><td>Required, unique nonblank string</td><td>Names a joint so other joints can use it as their parent.</td></tr>
+<tr id="ws-rig-field-joints-parent"><th scope="row"><code>joints[].parent</code></th><td>Earlier joint ID, default empty string</td><td>Attaches the pivot to the named joint. An empty string attaches it to the model root.</td></tr>
+<tr id="ws-rig-field-joints-vertices"><th scope="row"><code>joints[].vertices</code></th><td>Required, 3–48 [x,y,z] points, each component −8…8</td><td>Vertex positions relative to this joint’s pivot, before scale.</td></tr>
+<tr id="ws-rig-field-joints-faces"><th scope="row"><code>joints[].faces</code></th><td>Required, 1–48 arrays of 3 or 4 integer indices</td><td>Each face references this joint’s vertices in perimeter order. The first vertex is 0, the last is the vertex count minus one.</td></tr>
+<tr id="ws-rig-field-joints-pivot"><th scope="row"><code>joints[].pivot</code></th><td>[x,y,z], each −8…8, default [0,0,0]</td><td>Offset from the parent pivot in the parent’s local coordinate system.</td></tr>
+<tr id="ws-rig-field-joints-axis"><th scope="row"><code>joints[].axis</code></th><td>[x,y,z], each −8…8, length ≥ 0.001, default [0,1,0]</td><td>Local rotation axis. Its direction is normalized before use.</td></tr>
+<tr id="ws-rig-field-joints-basedegrees"><th scope="row"><code>joints[].baseDegrees</code></th><td>−360–360 degrees, default 0</td><td>Fixed rotation around the joint’s axis.</td></tr>
+<tr id="ws-rig-field-joints-swingdegrees"><th scope="row"><code>joints[].swingDegrees</code></th><td>−360–360 degrees, default 0</td><td>Amplitude of the sinusoidal swing around the base angle. Zero keeps the joint at its base angle.</td></tr>
+<tr id="ws-rig-field-joints-periodticks"><th scope="row"><code>joints[].periodTicks</code></th><td>2–600 ticks, default 16</td><td>Duration of one full swing cycle.</td></tr>
+<tr id="ws-rig-field-joints-phasedegrees"><th scope="row"><code>joints[].phaseDegrees</code></th><td>−720–720 degrees, default 0</td><td>Offsets the swing phase to stagger joints.</td></tr>
+<tr id="ws-rig-field-joints-color"><th scope="row"><code>joints[].color</code></th><td>#RRGGBB, default #5ECFC7</td><td>Solid color shared by this joint’s faces.</td></tr>
+</tbody></table></div></div>
+<div class="chapter-part" id="advanced-body"><h3 id="title-advanced-body">Animated bodies</h3><p>Choose a type in advanced.body. Start with the shared fields, then tune the settings for that body. Example profile: <a href="https://github.com/GoldenEggOVO/xp_orb_trails/blob/26.3/examples/2.1.0example/pack/profiles/workshop-festival.json">Spring Flight</a>.</p></div>
+<div class="parameter-group"><h3 id="adv-body"><span class="group-name">Shared fields</span> <code class="group-path">advanced.body</code></h3>
+<p>Add a body object to draw an effect on tracked orbs. For a replacement body, set showVanillaOrb to false and flightEffect to none. Body and pickup numbers are clamped to the listed ranges, and counts discard the fractional part. Optional values of the wrong type use their defaults. At normal speed, 20 ticks equal one second.</p>
+<div class="table-wrap"><table aria-labelledby="adv-body"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
+<tr id="adv-body-field-type"><th scope="row"><code>type</code></th><td>Required · planet / firefly / magnet / tentacles / droplet / bird</td><td>Select the body. Omit the entire object for no advanced body.</td></tr>
+<tr id="adv-body-field-size"><th scope="row"><code>size</code></th><td>0.005–2 (default 0.1)</td><td>Base size in blocks. Sets the equatorial core radius for planet, the resting radius for droplet, and the longest sprite side for firefly and bird. Scales the magnet marks or tentacle thickness.</td></tr>
+<tr id="adv-body-field-color"><th scope="row"><code>color</code></th><td>#RRGGBB (default #BDE9EF)</td><td>Primary tint for the ring, fireflies, field marks, tentacles, droplet or bird. The planet core has its own color.</td></tr>
+<tr id="adv-body-field-radius"><th scope="row"><code>radius</code></th><td>0.015–2 (default 0.28)</td><td>In blocks. Sets the planet ring’s outer radius, firefly spawn radius, magnet pole spacing (poles at ±0.68 × radius), or tentacle anchor radius.</td></tr>
+<tr id="adv-body-field-lifetimeticks"><th scope="row"><code>lifetimeTicks</code></th><td>8–160 (default 34)</td><td>Firefly and magnet only. Ticks before a moving point respawns. Magnet points can also respawn on reaching the opposite pole.</td></tr>
+</tbody></table></div></div>
+<div class="parameter-group"><h3 id="adv-body-planet"><span class="group-name">Planet</span> <code class="group-path">advanced.body</code></h3>
+<p>A solid core sits inside a tilted, slowly turning ring.</p>
+<div class="table-wrap"><table aria-labelledby="adv-body-planet"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
+<tr id="adv-body-planet-field-ringwidth"><th scope="row"><code>ringWidth</code></th><td>0.002–0.25 (default 0.026)</td><td>Radial ring thickness in blocks, capped at 80% of radius.</td></tr>
+<tr id="adv-body-planet-field-tiltdegrees"><th scope="row"><code>tiltDegrees</code></th><td>−180–180 (default 32)</td><td>Ring-normal tilt from vertical, in degrees. At 0 the ring lies flat.</td></tr>
+<tr id="adv-body-planet-field-yawdegrees"><th scope="row"><code>yawDegrees</code></th><td>−360–360 (default 18)</td><td>Starting azimuth of the tilt, in degrees.</td></tr>
+<tr id="adv-body-planet-field-precessiondegrees"><th scope="row"><code>precessionDegrees</code></th><td>−20–20 (default 0.6)</td><td>Azimuth change in degrees per tick. A negative value reverses rotation.</td></tr>
+<tr id="adv-body-planet-field-segments"><th scope="row"><code>segments</code></th><td>8–48 (default 28)</td><td>Number of sections around the ring.</td></tr>
+<tr id="adv-body-planet-field-corecolor"><th scope="row"><code>coreColor</code></th><td>#RRGGBB (default #988BBD)</td><td>Core surface tint under shading.</td></tr>
+</tbody></table></div></div>
+<div class="parameter-group"><h3 id="adv-body-firefly"><span class="group-name">Firefly</span> <code class="group-path">advanced.body</code></h3>
+<p>Sprites start around the orb, drift outward and curl back before respawning.</p>
+<div class="table-wrap"><table aria-labelledby="adv-body-firefly"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
+<tr id="adv-body-firefly-field-count"><th scope="row"><code>count</code></th><td>1–32 (default 10)</td><td>Number of fireflies per orb.</td></tr>
+<tr id="adv-body-firefly-field-launchspeed"><th scope="row"><code>launchSpeed</code></th><td>0–0.15 (default 0.027)</td><td>Initial outward velocity in blocks per tick, in addition to a slight sideways motion.</td></tr>
+<tr id="adv-body-firefly-field-attraction"><th scope="row"><code>attraction</code></th><td>0–0.12 (default 0.022)</td><td>Strength of the pull toward the orb, increasing as the firefly ages.</td></tr>
+<tr id="adv-body-firefly-field-sprite"><th scope="row"><code>sprite</code></th><td>Orb sprite ID (default sprite:orb/atlas-firefly)</td><td>Animated artwork for each firefly. Install the referenced sheet with the profile.</td></tr>
+</tbody></table></div></div>
+<div class="parameter-group"><h3 id="adv-body-magnet"><span class="group-name">Magnet</span> <code class="group-path">advanced.body</code></h3>
+<p>Short dashes trace a magnetic field from one pole to the other.</p>
+<div class="table-wrap"><table aria-labelledby="adv-body-magnet"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
+<tr id="adv-body-magnet-field-count"><th scope="row"><code>count</code></th><td>1–32 (default 10)</td><td>Number of moving field marks.</td></tr>
+<tr id="adv-body-magnet-field-fieldspeed"><th scope="row"><code>fieldSpeed</code></th><td>0.003–0.15 (default 0.035)</td><td>Distance advanced along each field line in blocks per tick.</td></tr>
+</tbody></table></div></div>
+<div class="parameter-group"><h3 id="adv-body-tentacles"><span class="group-name">Tentacles</span> <code class="group-path">advanced.body</code></h3>
+<p>Chains attach around the orb. Each node follows the previous node as the orb moves.</p>
+<div class="table-wrap"><table aria-labelledby="adv-body-tentacles"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
+<tr id="adv-body-tentacles-field-count"><th scope="row"><code>count</code></th><td>1–8 (default 4)</td><td>Number of tentacles.</td></tr>
+<tr id="adv-body-tentacles-field-nodes"><th scope="row"><code>nodes</code></th><td>2–14 (default 7)</td><td>Nodes per tentacle including its anchor. There are nodes − 1 visible links.</td></tr>
+<tr id="adv-body-tentacles-field-spacing"><th scope="row"><code>spacing</code></th><td>0.012–0.25 (default 0.055)</td><td>Length of each link in blocks.</td></tr>
+<tr id="adv-body-tentacles-field-damping"><th scope="row"><code>damping</code></th><td>0.1–0.99 (default 0.82)</td><td>Fraction of the previous node displacement retained each tick. Higher values preserve more swing.</td></tr>
+</tbody></table></div></div>
+<div class="parameter-group"><h3 id="adv-body-droplet"><span class="group-name">Droplet</span> <code class="group-path">advanced.body</code></h3>
+<p>A moving droplet stretches along its heading and narrows across it.</p>
+<div class="table-wrap"><table aria-labelledby="adv-body-droplet"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
+<tr id="adv-body-droplet-field-stretchgain"><th scope="row"><code>stretchGain</code></th><td>0–18 (default 3.8)</td><td>Extra target stretch per unit of speed in blocks per tick. The target reaches at most 2.8 times the resting length.</td></tr>
+<tr id="adv-body-droplet-field-spring"><th scope="row"><code>spring</code></th><td>0.01–0.6 (default 0.22)</td><td>Response strength toward the target stretch each tick.</td></tr>
+<tr id="adv-body-droplet-field-damping"><th scope="row"><code>damping</code></th><td>0.2–0.98 (default 0.77)</td><td>Fraction of stretch velocity retained each tick. Higher values let oscillations last longer.</td></tr>
+</tbody></table></div></div>
+<div class="parameter-group"><h3 id="adv-body-bird"><span class="group-name">Bird</span> <code class="group-path">advanced.body</code></h3>
+<p>The hovering bird changes to a glide at high speed and returns to hovering as it slows. Each pose restarts its animation on transition.</p>
+<div class="table-wrap"><table aria-labelledby="adv-body-bird"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
+<tr id="adv-body-bird-field-glidespeed"><th scope="row"><code>glideSpeed</code></th><td>0.002–2 (default 0.14)</td><td>Enter glide at or above this orb speed in blocks per tick.</td></tr>
+<tr id="adv-body-bird-field-hoverspeed"><th scope="row"><code>hoverSpeed</code></th><td>0–2 (default 0.07)</td><td>Return to hovering at or below this speed in blocks per tick. The effective threshold is at most 99% of glideSpeed.</td></tr>
+<tr id="adv-body-bird-field-hoversprite"><th scope="row"><code>hoverSprite</code></th><td>Orb sprite ID (default sprite:orb/atlas-bird-hover)</td><td>Hover animation. Supply both pose sheets for the bird to replace the vanilla body.</td></tr>
+<tr id="adv-body-bird-field-glidesprite"><th scope="row"><code>glideSprite</code></th><td>Orb sprite ID (default sprite:orb/atlas-bird-glide)</td><td>Glide animation.</td></tr>
+</tbody></table></div></div>
       </section>
       <section class="chapter" id="choose-how-a-trail-is-drawn" aria-labelledby="title-choose-how-a-trail-is-drawn">
-        <h2 id="title-choose-how-a-trail-is-drawn">Trails &amp; ribbons</h2>
+        <h2 id="title-choose-how-a-trail-is-drawn">Trails</h2>
         <p class="intro">Choose a geometric trail, a continuous textured ribbon, separate stamps, or afterimages of the orb body.</p>
-        <div class="table-wrap"><table>
+<div class="parameter-group"><h3 id="trail-geometry"><span class="group-name">Width and cross-section</span> <code class="group-path">Profile root</code></h3>
+<div class="table-wrap"><table>
         <thead><tr><th scope="col">Field</th><th scope="col">Accepted values / default</th><th scope="col">What it changes</th></tr></thead>
         <tbody>
-<tr id="trail-trailSprite"><th scope="row"><code>trailSprite</code></th><td>none · body · sprite:trail/&lt;id&gt;<small>Default: <code>none</code></small></td><td>Use none for geometry. Use body for afterimages of the orb, or select a trail sprite for stamps or a textured ribbon.</td></tr>
-<tr id="trail-trailSpriteMode"><th scope="row"><code>trailSpriteMode</code></th><td>stamps · ribbon<small>Default: <code>stamps</code></small></td><td>Choose the layout of the selected PNG.</td></tr>
 <tr id="trail-width"><th scope="row"><code>width</code></th><td>0.02–1<small>Default: <code>0.1</code></small></td><td>Overall width of geometry or a continuous ribbon.</td></tr>
 <tr id="trail-tailWidthScale"><th scope="row"><code>tailWidthScale</code><br><code>middleWidthScale</code><br><code>headWidthScale</code></th><td>Tail 0–1.5 · middle 0–2 · head 0.05–2<small>Default: <code>0.18 / 0.7 / 1</code></small></td><td>Width multipliers from the oldest point to the orb. A zero tail width creates a pointed end.</td></tr>
 <tr id="trail-crossSectionSides"><th scope="row"><code>crossSectionSides</code></th><td>2–32, integer<small>Default: <code>2</code></small></td><td>Two sides face the camera. Three to 32 sides form a tube.</td></tr>
 <tr id="trail-crossSectionRadii"><th scope="row"><code>crossSectionRadii</code></th><td>[] or 3–32 numbers in (0, 1]<small>Default: <code>[]</code></small></td><td>Set the radius at equally spaced angles around a geometric trail. Alternating ten long and short radii makes a five-point star.</td></tr>
 <tr id="trail-customCrossSectionEnabled"><th scope="row"><code>customCrossSectionEnabled</code></th><td>Boolean<small>Default: <code>true</code></small></td><td>Use the supplied radii. Disable to switch back to the regular side count.</td></tr>
+</tbody></table></div></div>
+<div class="parameter-group"><h3 id="ws-morph"><span class="group-name">Morphing cross-sections <small>(morph)</small></span> <code class="group-path">advanced.workshop[]</code></h3>
+<p>Replaces the ordinary trail with a cross-section that changes from round at the head to a star, then flattens toward the tail. It uses the profile gradient and crossSectionSides or the enabled custom crossSectionRadii. Numeric ranges are rendering clamps.</p>
+<div class="table-wrap"><table aria-labelledby="ws-morph"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
+<tr id="ws-morph-field-radius"><th scope="row"><code>radius</code></th><td>0.005–1 block, default half the profile width</td><td>Base radius of the cross-section before shape and custom-radius scaling.</td></tr>
+<tr id="ws-morph-field-starpoints"><th scope="row"><code>starPoints</code></th><td>Integer 2–12, default 4</td><td>Number of star tips. The profile’s side count sets the sampling detail. Fractional counts truncate after clamping.</td></tr>
+<tr id="ws-morph-field-innerradius"><th scope="row"><code>innerRadius</code></th><td>0.05–1, default 0.35</td><td>Radius of the star’s inner vertices as a fraction of its outer radius.</td></tr>
+<tr id="ws-morph-field-starposition"><th scope="row"><code>starPosition</code></th><td>0.05–0.95, default 0.5</td><td>Position of the fully formed star along the path, measured from head (0) to tail (1).</td></tr>
+<tr id="ws-morph-field-flatness"><th scope="row"><code>flatness</code></th><td>0.001–1, default 0.045</td><td>Fraction of one cross-section axis retained at the tail. Lower values create a flatter ribbon.</td></tr>
+</tbody></table></div></div>
+<div class="parameter-group"><h3 id="trail-material"><span class="group-name">Sprites, stamps and texture mapping</span> <code class="group-path">Profile root</code></h3>
+<div class="table-wrap"><table>
+        <thead><tr><th scope="col">Field</th><th scope="col">Accepted values / default</th><th scope="col">What it changes</th></tr></thead>
+        <tbody>
+<tr id="trail-trailSprite"><th scope="row"><code>trailSprite</code></th><td>none · body · sprite:trail/&lt;id&gt;<small>Default: <code>none</code></small></td><td>Use none for geometry. Use body for afterimages of the orb, or select a trail sprite for stamps or a textured ribbon.</td></tr>
+<tr id="trail-trailSpriteMode"><th scope="row"><code>trailSpriteMode</code></th><td>stamps · ribbon<small>Default: <code>stamps</code></small></td><td>Choose the layout of the selected PNG.</td></tr>
 <tr id="trail-stampSpacing"><th scope="row"><code>stampSpacing</code><br><code>stampScale</code></th><td>Spacing 0.25–10 · scale 0.2–10<small>Default: <code>1 / 1</code></small></td><td>Stamps and afterimages have their own density and size. A spacing of 1 targets one mark every 0.2 blocks.</td></tr>
 <tr id="trail-fixedStamps"><th scope="row"><code>fixedStamps</code></th><td>Boolean<small>Default: <code>false</code></small></td><td>Anchor PNG stamps where the orb passed. Each starts its own animation there.</td></tr>
-<tr id="trail-lifetimeSeconds"><th scope="row"><code>lifetimeSeconds</code></th><td>0.25–10 s<small>Default: <code>2.6</code></small></td><td>Time before old points expire. A longer lifetime usually leaves a longer trail.</td></tr>
-<tr id="trail-pickupFadeSeconds"><th scope="row"><code>pickupFadeSeconds</code></th><td>0.05–3 s<small>Default: <code>0.35</code></small></td><td>Time for the remaining trail to fade after the orb disappears, including collection.</td></tr>
-<tr id="trail-flightPulse"><th scope="row"><code>flightPulse</code></th><td>Boolean<small>Default: <code>false</code></small></td><td>Send a traveling band of light along the trail.</td></tr>
-<tr id="trail-pulseSpeed"><th scope="row"><code>pulseSpeed</code></th><td>0.1–4×<small>Default: <code>1</code></small></td><td>Adjust the animation rate of the traveling highlight and keyframed flight artwork.</td></tr>
-<tr id="trail-smoothFlow"><th scope="row"><code>smoothFlow</code></th><td>0–1<small>Default: <code>0.48</code></small></td><td>Move older trail points smoothly toward the orb.</td></tr>
-<tr id="trail-motionShift"><th scope="row"><code>motionShift</code><br><code>cameraPush</code></th><td>0–1 each<small>Default: <code>0.1 / 0.1</code></small></td><td>Shift the anchor backward during fast movement or push it away from the camera to reduce overlap.</td></tr>
 <tr id="trail-ribbonMapping"><th scope="row"><code>ribbonMapping</code></th><td>Five modes below<small>Default: <code>stretch</code></small></td><td>Map the horizontal axis of the PNG along the path. A capped sprite supplies its own middle mapping.</td></tr>
 <tr id="trail-ribbonRepeatLength"><th scope="row"><code>ribbonRepeatLength</code></th><td>0.1–4 blocks<small>Default: <code>0.5</code></small></td><td>Distance per repeat in distance-based tiling.</td></tr>
 </tbody></table></div>
-        <h3 id="map-a-texture-along-the-ribbon">Ribbon mapping</h3>
+<div class="group-note"><h4 id="map-a-texture-along-the-ribbon">Ribbon mapping</h4>
         <dl class="modes">
         <dt id="topic-stretch"><code>stretch</code></dt><dd>Fit one image from tail to head as the path grows.</dd>
         <dt id="topic-tile"><code>tile</code></dt><dd>Repeat at a chosen length along the current path.</dd>
         <dt id="topic-distribute-per-segment"><code>distribute_per_segment</code></dt><dd>Give each path segment an equal share of one image.</dd>
         <dt id="topic-repeat-per-segment"><code>repeat_per_segment</code></dt><dd>Place a whole copy on every segment, whatever its length.</dd>
         <dt id="topic-static"><code>static</code></dt><dd>Anchor texture coordinates to accumulated travel. Existing points keep their phase as the tail expires.</dd></dl>
-        <p>Draw the tail on the left of the PNG and the head on the right. The <a href="#sprite-ribbon">ribbon descriptor</a> can reserve pixels for each end.</p>
+        <p>Draw the tail on the left of the PNG and the head on the right. The <a href="#sprite-ribbon">ribbon descriptor</a> can reserve pixels for each end.</p></div></div>
+<div class="parameter-group"><h3 id="ws-brush"><span class="group-name">Pressure-sensitive brush <small>(brush)</small></span> <code class="group-path">advanced.workshop[]</code></h3>
+<p>Replaces the ordinary trail with a ribbon whose pressure and tilt follow the orb’s motion. Numeric ranges below are rendering clamps. Non-numeric values use the defaults.</p>
+<div class="table-wrap"><table aria-labelledby="ws-brush"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
+<tr id="ws-brush-field-width"><th scope="row"><code>width</code></th><td>0.005–1 block, default profile width</td><td>Base stroke width before pressure scaling.</td></tr>
+<tr id="ws-brush-field-nibdegrees"><th scope="row"><code>nibDegrees</code></th><td>−180–180 degrees, default 42</td><td>Sets the nib’s base angle around the path tangent.</td></tr>
+<tr id="ws-brush-field-tiltdegrees"><th scope="row"><code>tiltDegrees</code></th><td>0–180 degrees, default 75</td><td>Maximum tilt response to a bend. Zero disables turn-induced tilt.</td></tr>
+<tr id="ws-brush-field-turnpressure"><th scope="row"><code>turnPressure</code></th><td>0–4, default 1</td><td>Adds pressure as the angle of a turn increases, widening bends.</td></tr>
+<tr id="ws-brush-field-speedsensitivity"><th scope="row"><code>speedSensitivity</code></th><td>0–100, default 6</td><td>Reduces pressure at higher movement speeds. Zero removes the speed response.</td></tr>
+<tr id="ws-brush-field-memory"><th scope="row"><code>memory</code></th><td>0–0.95, default 0.48</td><td>Fraction of previous pressure and tilt retained at each path sample. Larger values smooth changes.</td></tr>
+<tr id="ws-brush-field-color"><th scope="row"><code>color</code></th><td>#RRGGBB, default profile gradient at each path position</td><td>Overrides the gradient with a single stroke color.</td></tr>
+</tbody></table></div></div>
+<div class="parameter-group"><h3 id="ws-shed"><span class="group-name">Shed pixels in flight <small>(shed)</small></span> <code class="group-path">advanced.workshop[]</code></h3>
+<p>The moving orb sheds colored cells from its current artwork. Each sampled position leaves a four-tick hole in the workshop body.</p>
+<div class="table-wrap"><table aria-labelledby="ws-shed"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
+<tr id="ws-shed-field-mode"><th scope="row"><code>mode</code></th><td>edge (default) or all</td><td>Draws pixels from visible edges or anywhere in the visible image.</td></tr>
+<tr id="ws-shed-field-count"><th scope="row"><code>count</code></th><td>Integer 1–16, default 3</td><td>Pixels selected per moving orb per tick.</td></tr>
+<tr id="ws-shed-field-lifeticks"><th scope="row"><code>lifeTicks</code></th><td>Integer 1–120 ticks, default 20</td><td>Lifetime of each drifting pixel. Each orb retains up to 128 shed pixels.</td></tr>
+</tbody></table></div></div>
+<div class="parameter-group"><h3 id="trail-time"><span class="group-name">Duration, fading and motion</span> <code class="group-path">Profile root</code></h3>
+<div class="table-wrap"><table>
+        <thead><tr><th scope="col">Field</th><th scope="col">Accepted values / default</th><th scope="col">What it changes</th></tr></thead>
+        <tbody>
+<tr id="trail-lifetimeSeconds"><th scope="row"><code>lifetimeSeconds</code></th><td>0.25–10 s<small>Default: <code>2.6</code></small></td><td>Time before old points expire. A longer lifetime usually leaves a longer trail.</td></tr>
+<tr id="trail-pickupFadeSeconds"><th scope="row"><code>pickupFadeSeconds</code></th><td>0.05–3 s<small>Default: <code>0.35</code></small></td><td>Time for the remaining trail to fade after the orb disappears, including collection.</td></tr>
+<tr id="trail-flightPulse"><th scope="row"><code>flightPulse</code></th><td>Boolean<small>Default: <code>false</code></small></td><td>Send a traveling band of light along the trail.</td></tr>
+<tr id="trail-pulseSpeed"><th scope="row"><code>pulseSpeed</code></th><td>0.1–4×<small>Default: <code>1</code></small></td><td>Adjust the animation rate of the traveling highlight and keyframed flight artwork.</td></tr>
+<tr id="trail-smoothFlow"><th scope="row"><code>smoothFlow</code></th><td>0–1<small>Default: <code>0.48</code></small></td><td>Move older trail points smoothly toward the orb.</td></tr>
+<tr id="trail-motionShift"><th scope="row"><code>motionShift</code><br><code>cameraPush</code></th><td>0–1 each<small>Default: <code>0.1 / 0.1</code></small></td><td>Shift the anchor backward during fast movement or push it away from the camera to reduce overlap.</td></tr>
+</tbody></table></div></div>
+<div class="chapter-part" id="advanced-trail"><h3 id="title-advanced-trail">Shape the trail in flight</h3><p>Choose a geometry in advanced.trail. Curve positions run from the tail to the head. Particle birth and strand settings are nested objects or arrays. Example profile: <a href="https://github.com/GoldenEggOVO/xp_orb_trails/blob/26.3/examples/2.1.0example/pack/profiles/workshop-storm.json">Magnetic Storm</a>.</p></div>
+<div class="parameter-group"><h3 id="adv-trail"><span class="group-name">Geometry and curves</span> <code class="group-path">advanced.trail</code></h3>
+<p>Distances use blocks and emitter times use seconds. An advanced trail replaces the usual trail geometry. During profile import, unknown trail keys, values outside their ranges and fractional integer fields are rejected.</p>
+<div class="table-wrap"><table aria-labelledby="adv-trail"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
+<tr id="adv-trail-field-geometry"><th scope="row"><code>geometry</code></th><td>Required · ribbon / arc / crumble / particles</td><td>Choose a flat ribbon, a branching arc, a breaking trail or a particle-only trail. Omit advanced.trail for the ordinary trail.</td></tr>
+<tr id="adv-trail-field-period"><th scope="row"><code>period</code></th><td>0.08–16 (default 1)</td><td>Ribbon only. Distance in blocks for one orbit of an offset strand and one full roll increment.</td></tr>
+<tr id="adv-trail-field-roll"><th scope="row"><code>roll</code></th><td>−1440–1440 (default 0)</td><td>Ribbon twist in degrees per period of travel. Its sign sets the twist direction.</td></tr>
+<tr id="adv-trail-field-orientation"><th scope="row"><code>orientation</code></th><td>−360–360 (default 0)</td><td>Starting ribbon tilt around the direction of travel, in degrees.</td></tr>
+<tr id="adv-trail-field-breakat"><th scope="row"><code>breakAt</code></th><td>0.05–0.99 (default 0.72)</td><td>Crumble only. Fraction of a sample’s lifetime at which gaps start to open.</td></tr>
+<tr id="adv-trail-field-breakspacing"><th scope="row"><code>breakSpacing</code></th><td>0.04–2 (default 0.18)</td><td>Crumble only. Distance in blocks between repeating gaps.</td></tr>
+<tr id="adv-trail-field-widthcurve"><th scope="row"><code>widthCurve</code></th><td>1–16 [position, multiplier] pairs, multiplier 0–4 (default basic width scales)</td><td>Multiply the base width along the ribbon, arc or crumble trail. Without a curve, tailWidthScale, middleWidthScale and headWidthScale shape the width.</td></tr>
+<tr id="adv-trail-field-opacitycurve"><th scope="row"><code>opacityCurve</code></th><td>1–16 [position, opacity] pairs, opacity 0–1 (default 1)</td><td>Scale geometry opacity along the path. Final opacity also follows effectStrength, sample age and disappearance fade.</td></tr>
+<tr id="adv-trail-field-colorcurve"><th scope="row"><code>colorCurve</code></th><td>1–16 [position, &quot;#RRGGBB&quot;] pairs (default basic color settings)</td><td>Set the path colors. An explicit ribbon strand color overrides this curve for that strand. Expiry particles take their starting color at the tail.</td></tr>
+<tr id="adv-trail-field-strands"><th scope="row"><code>strands</code></th><td>1–4 objects (default one centered strand)</td><td>Ribbon only. Each entry controls the path, width and tint of one strip.</td></tr>
+<tr id="adv-trail-field-branches"><th scope="row"><code>branches</code></th><td>Object, arc only (default standard arc settings)</td><td>Set bend-triggered forks and main-arc jitter. Supplying this object for another geometry fails validation.</td></tr>
+<tr id="adv-trail-field-particles"><th scope="row"><code>particles</code></th><td>Emitter object (required for particles geometry, otherwise optional)</td><td>Add particles along the orb’s path or when trail samples expire. Omit to draw geometry alone.</td></tr>
+</tbody></table></div></div>
+<div class="parameter-group"><h3 id="adv-trail-curves"><span class="group-name">Curve stops</span> <code class="group-path">advanced.trail</code></h3>
+<p>Use the same two-item array format for widthCurve, opacityCurve and colorCurve. For example, [[0, 0.2], [0.5, 1.5], [1, 1]] widens a ribbon in the middle.</p>
+<div class="table-wrap"><table aria-labelledby="adv-trail-curves"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
+<tr id="adv-trail-curves-field-0"><th scope="row"><code>[0]</code></th><td>0–1, strictly increasing</td><td>Position measured by distance along the path. 0 is the tail and 1 is the head beside the orb.</td></tr>
+<tr id="adv-trail-curves-field-1"><th scope="row"><code>[1]</code></th><td>Width 0–4 / opacity 0–1 / color #RRGGBB</td><td>Values interpolate linearly between stops. Outside the first or last stop, the nearest endpoint value is kept. A single stop is constant.</td></tr>
+</tbody></table></div></div>
+<div class="parameter-group"><h3 id="adv-trail-strands"><span class="group-name">Ribbon strips</span> <code class="group-path">advanced.trail.strands[]</code></h3>
+<p>Each strip can orbit the path on an elliptical cross-section and twist about its own centerline.</p>
+<div class="table-wrap"><table aria-labelledby="adv-trail-strands"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
+<tr id="adv-trail-strands-field-phase"><th scope="row"><code>phase</code></th><td>−360–360 (default 0)</td><td>Starting angle of the strand orbit and strip orientation, in degrees.</td></tr>
+<tr id="adv-trail-strands-field-radius"><th scope="row"><code>radius</code></th><td>0–2 (default 0)</td><td>First semi-axis of the orbit in blocks.</td></tr>
+<tr id="adv-trail-strands-field-depth"><th scope="row"><code>depth</code></th><td>0–2 (default radius)</td><td>Second semi-axis in blocks. Match radius for a circular path.</td></tr>
+<tr id="adv-trail-strands-field-width"><th scope="row"><code>width</code></th><td>0.01–4 (default 1)</td><td>Additional multiplier for this strip after base width and widthCurve.</td></tr>
+<tr id="adv-trail-strands-field-color"><th scope="row"><code>color</code></th><td>#RRGGBB (default path color)</td><td>Override the trail color for this strip while retaining the opacity curve.</td></tr>
+</tbody></table></div></div>
+<div class="parameter-group"><h3 id="adv-trail-branches"><span class="group-name">Arc forks</span> <code class="group-path">advanced.trail.branches</code></h3>
+<p>Forks appear at bends and flicker as the arc redraws. The main arc can still jitter with count set to 0.</p>
+<div class="table-wrap"><table aria-labelledby="adv-trail-branches"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
+<tr id="adv-trail-branches-field-count"><th scope="row"><code>count</code></th><td>0–6 (default 3)</td><td>Maximum branches along the visible arc.</td></tr>
+<tr id="adv-trail-branches-field-length"><th scope="row"><code>length</code></th><td>0.02–2 (default 0.35)</td><td>Branch reach and minimum along-path separation of forks, in blocks. Also sets the scale of main-arc jitter.</td></tr>
+<tr id="adv-trail-branches-field-minturn"><th scope="row"><code>minTurn</code></th><td>1–180 (default 8)</td><td>A bend angle must exceed this number of degrees for a fork to form.</td></tr>
+<tr id="adv-trail-branches-field-jitter"><th scope="row"><code>jitter</code></th><td>0–0.5 (default 0.035)</td><td>Maximum offset scale of the main arc in each transverse direction, in blocks.</td></tr>
+<tr id="adv-trail-branches-field-flashseconds"><th scope="row"><code>flashSeconds</code></th><td>0.04–1 (default 0.12)</td><td>Seconds before the random pattern changes. Forks can appear during the first 75% of each cycle.</td></tr>
+</tbody></table></div></div>
+<div class="parameter-group"><h3 id="adv-trail-particles"><span class="group-name">Emitter</span> <code class="group-path">advanced.trail.particles</code></h3>
+<p>The emitter keeps up to 48 live particles per orb. Distance births follow the moving orb. Expiry births occur where an old trail sample reaches its lifetime.</p>
+<div class="table-wrap"><table aria-labelledby="adv-trail-particles"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
+<tr id="adv-trail-particles-field-birth"><th scope="row"><code>birth</code></th><td>Required · distance / expiry</td><td>Choose what triggers a burst. Every particles object requires this field.</td></tr>
+<tr id="adv-trail-particles-field-spacing"><th scope="row"><code>spacing</code></th><td>0.03–4 (default 0.15)</td><td>Distance mode. Blocks traveled between bursts.</td></tr>
+<tr id="adv-trail-particles-field-burst"><th scope="row"><code>burst</code></th><td>1–4 (default 1)</td><td>Particles per emission event.</td></tr>
+<tr id="adv-trail-particles-field-lifetime"><th scope="row"><code>lifetime</code></th><td>0.05–3 (default 0.7)</td><td>Particle life in seconds.</td></tr>
+<tr id="adv-trail-particles-field-size"><th scope="row"><code>size</code></th><td>0.005–0.5 (default 0.035)</td><td>Base particle size in blocks, varied from 0.7× to 1.3× at birth, then shrunk as it fades.</td></tr>
+<tr id="adv-trail-particles-field-inheritvelocity"><th scope="row"><code>inheritVelocity</code></th><td>0–2 (default 0)</td><td>Distance mode. Multiplier for the orb velocity inherited at birth.</td></tr>
+<tr id="adv-trail-particles-field-tangentspeed"><th scope="row"><code>tangentSpeed</code></th><td>−5–5 (default 0.4)</td><td>Expiry mode. Launch speed along the path tangent in blocks per second. A negative value reverses the direction.</td></tr>
+<tr id="adv-trail-particles-field-scatter"><th scope="row"><code>scatter</code></th><td>0–5 (default 0.2)</td><td>Maximum random launch speed added on each axis in either direction, in blocks per second.</td></tr>
+<tr id="adv-trail-particles-field-gravity"><th scope="row"><code>gravity</code></th><td>−20–20 (default 0)</td><td>Vertical acceleration in blocks per second squared. Positive values pull down and negative values lift.</td></tr>
+<tr id="adv-trail-particles-field-drag"><th scope="row"><code>drag</code></th><td>0–16 (default 0)</td><td>Drag coefficient per second. Higher values shorten the distance traveled from the launch impulse.</td></tr>
+<tr id="adv-trail-particles-field-turbulence"><th scope="row"><code>turbulence</code></th><td>0–4 (default 0)</td><td>Horizontal wind speed amplitude in blocks per second. At 0, particles follow only launch velocity, gravity and drag.</td></tr>
+<tr id="adv-trail-particles-field-frequency"><th scope="row"><code>frequency</code></th><td>0.1–12 (default 2)</td><td>Wind phase rate in radians per second when turbulence is above 0. Higher values vary the wind more rapidly.</td></tr>
+<tr id="adv-trail-particles-field-color"><th scope="row"><code>color</code></th><td>#RRGGBB (default #FFFFFF)</td><td>Starting color for distance births. Expiry births use the trail’s tail color at the time of expiry.</td></tr>
+<tr id="adv-trail-particles-field-endcolor"><th scope="row"><code>endColor</code></th><td>#RRGGBB (default starting color)</td><td>Color approached linearly over particle life.</td></tr>
+</tbody></table></div></div>
+<div class="parameter-group"><h3 id="ws-hoops"><span class="group-name">Trail hoops <small>(hoops)</small></span> <code class="group-path">advanced.workshop[]</code></h3>
+<p>Places hoops along the path, then runs a spark through them on pickup, even with pickupFlash off. Order and sprite IDs are checked on load. Numeric ranges are rendering clamps.</p>
+<div class="table-wrap"><table aria-labelledby="ws-hoops"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
+<tr id="ws-hoops-field-spacing"><th scope="row"><code>spacing</code></th><td>0.08–4 blocks, default 0.4</td><td>Distance along the sampled path between consecutive hoops.</td></tr>
+<tr id="ws-hoops-field-maxrings"><th scope="row"><code>maxRings</code></th><td>Integer 2–48, default 18</td><td>Caps retained hoops per orb. Oldest hoops are discarded first. Fractional counts truncate after clamping.</td></tr>
+<tr id="ws-hoops-field-radius"><th scope="row"><code>radius</code></th><td>0.02–2 blocks, default 0.19</td><td>Base hoop radius before pickup expansion.</td></tr>
+<tr id="ws-hoops-field-width"><th scope="row"><code>width</code></th><td>0.003–0.3 blocks, default 0.018</td><td>Line thickness for geometric hoops and size of the replay spark. A sprite controls its own ring thickness.</td></tr>
+<tr id="ws-hoops-field-order"><th scope="row"><code>order</code></th><td>reverse (default), forward, or 1–48 unique integers from −48 to 47</td><td>reverse goes newest to oldest, forward the opposite. In an array, 0 is the oldest and −1 the newest. Unavailable indices are skipped, then remaining rings follow in reverse order.</td></tr>
+<tr id="ws-hoops-field-replayticks"><th scope="row"><code>replayTicks</code></th><td>2–200 ticks, default 20</td><td>Time for the spark to travel the entire replay route.</td></tr>
+<tr id="ws-hoops-field-expandticks"><th scope="row"><code>expandTicks</code></th><td>2–80 ticks, default 8</td><td>Time each hoop expands and fades after the spark arrives.</td></tr>
+<tr id="ws-hoops-field-expansion"><th scope="row"><code>expansion</code></th><td>0–8, default 1.7</td><td>Added radius as a multiple of the base radius. At the end, radius approaches base × (1 + expansion).</td></tr>
+<tr id="ws-hoops-field-color"><th scope="row"><code>color</code></th><td>#RRGGBB, default #689EB7</td><td>Color of resting hoops before the spark arrives.</td></tr>
+<tr id="ws-hoops-field-litcolor"><th scope="row"><code>litColor</code></th><td>#RRGGBB, default #FFDFA1</td><td>Color of the travelling spark and each lit hoop.</td></tr>
+<tr id="ws-hoops-field-sprite"><th scope="row"><code>sprite</code></th><td>none (default) or trail sprite ID</td><td>Uses the sprite as the hoop face perpendicular to the path. Without a loaded sprite, a 16-sided line loop is drawn.</td></tr>
+</tbody></table></div></div>
+<div class="parameter-group"><h3 id="ws-crossing"><span class="group-name">Crossing trails <small>(crossing)</small></span> <code class="group-path">advanced.workshop[]</code></h3>
+<p>Use type = crossing to mark the point where two different orbs’ recent paths cross. Nearly parallel paths do not create a knot.</p>
+<div class="table-wrap"><table aria-labelledby="ws-crossing"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
+<tr id="ws-crossing-field-tolerance"><th scope="row"><code>tolerance</code></th><td>0.015–0.3 blocks, default 0.12</td><td>Maximum 3D gap between two crossing segments. Increase it to allow near misses.</td></tr>
+<tr id="ws-crossing-field-memoryticks"><th scope="row"><code>memoryTicks</code></th><td>Integer 2–50 ticks, default 20</td><td>How far back to look for the other orb’s path. Up to 256 segments are kept across orbs.</td></tr>
+<tr id="ws-crossing-field-lifetimeticks"><th scope="row"><code>lifetimeTicks</code></th><td>Integer 4–48 ticks, default 16</td><td>Knot fade-out time and cooldown for another knot from the same pair near that spot. Up to 32 knots are retained.</td></tr>
+<tr id="ws-crossing-field-color"><th scope="row"><code>color</code><br><code>secondary</code></th><td>#RRGGBB each. Defaults #8AEDCF, #FFEDAC, respectively</td><td>Knot outline and outward sparks, respectively.</td></tr>
+</tbody></table></div></div><p>For flight or pickup emitters that leave marks on surfaces, see <a href="#event-graphs">particle event chains</a>.</p>
       </section>
       <section class="chapter" id="write-a-pickup-effect" aria-labelledby="title-write-a-pickup-effect">
         <h2 id="title-write-a-pickup-effect">Pickup effects</h2>
         <p class="intro">Choose the instant an orb is collected: a soft glow, a ring, star-shaped shards, an animated sprite or a burst of particles.</p>
-        <div class="table-wrap"><table>
+<div class="parameter-group"><h3 id="pickup-look"><span class="group-name">Choose the flash and set its timing</span> <code class="group-path">Profile root</code></h3>
+<div class="table-wrap"><table>
         <thead><tr><th scope="col">Field</th><th scope="col">Accepted values / default</th><th scope="col">What it changes</th></tr></thead>
         <tbody>
 <tr id="pickup-pickupFlash"><th scope="row"><code>pickupFlash</code></th><td>Boolean<small>Default: <code>true</code></small></td><td>Enable the pickup effect.</td></tr>
@@ -224,7 +477,91 @@
 <tr id="pickup-pickupFlashSeconds"><th scope="row"><code>pickupFlashSeconds</code></th><td>0.08–1 s<small>Default: <code>0.22</code></small></td><td>Duration of the keyframed pickup animation. Pickup sprites play once at their own frame timing. Emitted particles have their own lifetime.</td></tr>
 <tr id="pickup-shardCount"><th scope="row"><code>shardCount</code></th><td>3–16, integer<small>Default: <code>6</code></small></td><td>Number of copies in layers whose count is bound to shardCount.</td></tr>
 <tr id="pickup-spiralTurns"><th scope="row"><code>spiralTurns</code></th><td>0.15–2<small>Default: <code>0.65</code></small></td><td>Number of turns in layers whose turns field is bound to spiralTurns.</td></tr>
-</tbody></table></div>
+</tbody></table></div></div>
+<div class="parameter-group"><h3 id="ws-assemble"><span class="group-name">Assemble a sprite <small>(assemble)</small></span> <code class="group-path">advanced.workshop[]</code></h3>
+<p>With pickupFlash enabled, moving pixels form the first frame of an orb sprite at the pickup position. These pixel-workshop fields are validated on load.</p>
+<div class="table-wrap"><table aria-labelledby="ws-assemble"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
+<tr id="ws-assemble-field-sprite"><th scope="row"><code>sprite</code></th><td>Orb sprite ID, default sprite:orb/luna-moth</td><td>Selects the target image. A missing sprite produces no assembly.</td></tr>
+<tr id="ws-assemble-field-mode"><th scope="row"><code>mode</code></th><td>fill (default) or outline</td><td>Samples all visible cells or only their outer and hole edges.</td></tr>
+<tr id="ws-assemble-field-capturetrail"><th scope="row"><code>captureTrail</code></th><td>Boolean, default true</td><td>Starts motes at surviving shed pixels, or at the drift dots this effect emits when shed is absent. With false or no dots, motes start scattered near the orb.</td></tr>
+<tr id="ws-assemble-field-samples"><th scope="row"><code>samples</code></th><td>Integer 4–512, default 256</td><td>Caps the number of cells that fly into place. The grid samples up to 32 cells along the longest side.</td></tr>
+<tr id="ws-assemble-field-size"><th scope="row"><code>size</code></th><td>0.05–4 blocks, default 0.9</td><td>Sets the longer side of the full, untrimmed source frame in the world.</td></tr>
+<tr id="ws-assemble-field-formticks"><th scope="row"><code>formTicks</code></th><td>Integer 1–120 ticks, default 14</td><td>Time for the pixels to converge.</td></tr>
+<tr id="ws-assemble-field-holdticks"><th scope="row"><code>holdTicks</code></th><td>Integer 0–120 ticks, default 10</td><td>Time to hold the completed picture before scattering.</td></tr>
+<tr id="ws-assemble-field-disperseticks"><th scope="row"><code>disperseTicks</code></th><td>Integer 1–120 ticks, default 12</td><td>Time for the pixels to drift apart and fade.</td></tr>
+</tbody></table></div></div>
+<div class="parameter-group"><h3 id="ws-fracture"><span class="group-name">Shatter on pickup <small>(fracture)</small></span> <code class="group-path">advanced.workshop[]</code></h3>
+<p>With pickupFlash on, fragments of the orb’s current frame spin and fall away from its pickup position.</p>
+<div class="table-wrap"><table aria-labelledby="ws-fracture"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
+<tr id="ws-fracture-field-fracturemap"><th scope="row"><code>fractureMap</code></th><td>Orb sprite ID, default omitted</td><td>Dark lines (alpha ≥ 128/255 and alpha-weighted brightness &lt; 0.4) divide the image into four-connected regions. Missing or entirely inked masks use generated regions.</td></tr>
+<tr id="ws-fracture-field-shards"><th scope="row"><code>shards</code></th><td>Integer 2–32, default 7</td><td>Number of seed points when generating the break pattern. A usable fractureMap determines its own groups.</td></tr>
+<tr id="ws-fracture-field-lifeticks"><th scope="row"><code>lifeTicks</code></th><td>Integer 1–120 ticks, default 22</td><td>Total time for the pieces to travel, fall and fade.</td></tr>
+<tr id="ws-fracture-field-spread"><th scope="row"><code>spread</code></th><td>0–3, default 0.7</td><td>Scales outward displacement over the whole animation. The vertical arc remains at zero spread.</td></tr>
+</tbody></table></div></div>
+<div class="parameter-group"><h3 id="ws-hand"><span class="group-name">Flight to the hand <small>(hand)</small></span> <code class="group-path">advanced.workshop[]</code></h3>
+<p>With pickupFlash enabled, sends an arc to the collecting player’s moving hand. Target-hand names and vectors are validated. Numeric animation ranges are rendering clamps.</p>
+<div class="table-wrap"><table aria-labelledby="ws-hand"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
+<tr id="ws-hand-field-targethand"><th scope="row"><code>targetHand</code></th><td>auto (default), main, off</td><td>Auto selects the main hand for a sword. Otherwise it uses the off hand if that hand holds a lantern or if only that hand holds an item. All other cases use the main hand.</td></tr>
+<tr id="ws-hand-field-mainpoint"><th scope="row"><code>mainPoint</code></th><td>[x,y,z], each −8…8, default [0.94,0.94,0.5]</td><td>Target in the main-hand item’s local model coordinates. Empty or hidden hands use the animated grip.</td></tr>
+<tr id="ws-hand-field-offpoint"><th scope="row"><code>offPoint</code></th><td>[x,y,z], each −8…8, default [0.5,0.38,0.5]</td><td>Corresponding point on the off-hand item. When no item pose is available, the grip is mirrored for that hand.</td></tr>
+<tr id="ws-hand-field-durationticks"><th scope="row"><code>durationTicks</code></th><td>2–200 ticks, default 18</td><td>Time from pickup until the spark reaches the hand.</td></tr>
+<tr id="ws-hand-field-archeight"><th scope="row"><code>arcHeight</code></th><td>−4–4 blocks, default 0.65</td><td>Vertical offset halfway along the flight. A negative value bends the arc downward.</td></tr>
+<tr id="ws-hand-field-width"><th scope="row"><code>width</code></th><td>0.003–0.3 blocks, default 0.032</td><td>Maximum stroke width near the spark. Also scales the spark.</td></tr>
+<tr id="ws-hand-field-color"><th scope="row"><code>color</code></th><td>#RRGGBB, default #FFD27E</td><td>Color of the spark and its trailing arc.</td></tr>
+</tbody></table></div></div>
+<div class="chapter-part" id="advanced-pickup"><h3 id="title-advanced-pickup">Bursts, ripples and particles</h3><p>Choose a type in advanced.pickup. To see it, enable pickupFlash and collect an orb in the world. Example profile: <a href="https://github.com/GoldenEggOVO/xp_orb_trails/blob/26.3/examples/2.1.0example/pack/profiles/workshop-tideglass.json">Tideglass</a>.</p></div>
+<div class="parameter-group"><h3 id="adv-pickup"><span class="group-name">Shared fields</span> <code class="group-path">advanced.pickup</code></h3>
+<p>Turn on pickupFlash to play these effects. The vortex also emits during flight while that switch is on. Here, speed is in blocks per tick and gravity is in blocks per tick squared.</p>
+<div class="table-wrap"><table aria-labelledby="adv-pickup"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
+<tr id="adv-pickup-field-type"><th scope="row"><code>type</code></th><td>Required · petals / fireworks / ripple / rebound / vortex</td><td>Select the pickup response. Omit the object for no advanced pickup response.</td></tr>
+<tr id="adv-pickup-field-size"><th scope="row"><code>size</code></th><td>0.003–0.6 (default 0.045)</td><td>Base petal size, particle size or ripple line width in blocks. Individual petals, rockets and ice shards vary from 0.8× to 1.2×.</td></tr>
+<tr id="adv-pickup-field-color"><th scope="row"><code>color</code></th><td>#RRGGBB (default #C9F4FA)</td><td>Primary sprite, particle or ring tint.</td></tr>
+<tr id="adv-pickup-field-count"><th scope="row"><code>count</code></th><td>1–32 (default 10, vortex 16)</td><td>Petals, fireworks and rebound spawn this many petals, rockets or ice shards. Vortex uses it as the maximum number of live drift particles per orb.</td></tr>
+<tr id="adv-pickup-field-speed"><th scope="row"><code>speed</code></th><td>0.002–0.65 (default 0.082)</td><td>Initial speed of petals, rockets, shards or free vortex particles. Petals and shards also receive a fixed fraction as upward lift.</td></tr>
+<tr id="adv-pickup-field-gravity"><th scope="row"><code>gravity</code></th><td>0–0.12 (default 0.009)</td><td>Downward acceleration for petals, fireworks and rebound, including sparks and powder.</td></tr>
+<tr id="adv-pickup-field-lifetimeticks"><th scope="row"><code>lifetimeTicks</code></th><td>3–160 (default 32)</td><td>Base ticks for petals, rockets and shards (randomized to about 78–100%), duration of each ripple ring, or maximum time for captured vortex particles.</td></tr>
+</tbody></table></div></div>
+<div class="parameter-group"><h3 id="adv-pickup-petals"><span class="group-name">Petals</span> <code class="group-path">advanced.pickup</code></h3>
+<p>Petals rise on collection, flutter sideways and rotate while falling.</p>
+<div class="table-wrap"><table aria-labelledby="adv-pickup-petals"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
+<tr id="adv-pickup-petals-field-sprite"><th scope="row"><code>sprite</code></th><td>Pickup sprite ID (default sprite:pickup/atlas-sakura)</td><td>Petal artwork. Install the referenced sheet with the profile.</td></tr>
+<tr id="adv-pickup-petals-field-flutter"><th scope="row"><code>flutter</code></th><td>0–0.04 (default 0.004)</td><td>Sideways acceleration amplitude in blocks per tick squared.</td></tr>
+<tr id="adv-pickup-petals-field-spinscale"><th scope="row"><code>spinScale</code></th><td>0–8 (default 1)</td><td>Multiplier for each petal’s rotation rate. Use 0 to hold the initial orientation.</td></tr>
+</tbody></table></div></div>
+<div class="parameter-group"><h3 id="adv-pickup-children"><span class="group-name">Fireworks and rebound</span> <code class="group-path">advanced.pickup</code></h3>
+<p>Rockets burst when their lifetime ends. Ice shards release powder when they reach the contact count. Each pickup simulation holds up to 160 live particles.</p>
+<div class="table-wrap"><table aria-labelledby="adv-pickup-children"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
+<tr id="adv-pickup-children-field-children"><th scope="row"><code>children</code></th><td>1–16 (default fireworks 8, rebound 5)</td><td>Sparks per rocket or powder particles per shattered shard, subject to the live particle cap.</td></tr>
+<tr id="adv-pickup-children-field-childspeed"><th scope="row"><code>childSpeed</code></th><td>0.002–0.4 (default 0.055)</td><td>Base child launch speed in blocks per tick. Powder is launched upward.</td></tr>
+<tr id="adv-pickup-children-field-childlifetimeticks"><th scope="row"><code>childLifetimeTicks</code></th><td>2–80 (default 14)</td><td>Lifetime in ticks of sparks or powder.</td></tr>
+<tr id="adv-pickup-children-field-accent"><th scope="row"><code>accent</code></th><td>#RRGGBB (default fireworks #EF9EAE, rebound #EFFAFF)</td><td>Children alternate between accent and the parent color.</td></tr>
+</tbody></table></div></div>
+<div class="parameter-group"><h3 id="adv-pickup-rebound"><span class="group-name">Rebound</span> <code class="group-path">advanced.pickup</code></h3>
+<p>Shards reflect from solid block collision surfaces. Only shards that reach the specified number of contacts shatter.</p>
+<div class="table-wrap"><table aria-labelledby="adv-pickup-rebound"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
+<tr id="adv-pickup-rebound-field-restitution"><th scope="row"><code>restitution</code></th><td>0.02–1 (default 0.62)</td><td>Fraction of incoming perpendicular speed recovered in the bounce.</td></tr>
+<tr id="adv-pickup-rebound-field-contacts"><th scope="row"><code>contacts</code></th><td>1–6 (default 2)</td><td>Number of impacts needed to shatter a shard.</td></tr>
+</tbody></table></div></div>
+<div class="parameter-group"><h3 id="adv-pickup-ripple"><span class="group-name">Ripple</span> <code class="group-path">advanced.pickup</code></h3>
+<p>The falling mark and rings follow solid terrain below the pickup. The effect needs a block surface within probeDepth. Water-triggered scene reactions use advanced.scene.</p>
+<div class="table-wrap"><table aria-labelledby="adv-pickup-ripple"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
+<tr id="adv-pickup-ripple-field-probedepth"><th scope="row"><code>probeDepth</code></th><td>0.25–12 (default 4)</td><td>Maximum downward distance to find the first solid collision surface, in blocks.</td></tr>
+<tr id="adv-pickup-ripple-field-fallticks"><th scope="row"><code>fallTicks</code></th><td>0–25 (default 4)</td><td>Ticks before the first ring starts. At 0, rings start without the falling mark.</td></tr>
+<tr id="adv-pickup-ripple-field-radius"><th scope="row"><code>radius</code></th><td>0.03–3 (default 0.62)</td><td>Outer scale of the expanding rings in blocks. Each begins at 4.5% of this radius.</td></tr>
+<tr id="adv-pickup-ripple-field-rings"><th scope="row"><code>rings</code></th><td>1–4 (default 2)</td><td>Number of consecutive rings.</td></tr>
+<tr id="adv-pickup-ripple-field-segments"><th scope="row"><code>segments</code></th><td>8–36 (default 20)</td><td>Terrain samples around each ring. Higher values give a smoother contour.</td></tr>
+<tr id="adv-pickup-ripple-field-delayticks"><th scope="row"><code>delayTicks</code></th><td>1–20 (default 3)</td><td>Time between successive ring starts, in ticks.</td></tr>
+</tbody></table></div></div>
+<div class="parameter-group"><h3 id="adv-pickup-vortex"><span class="group-name">Vortex</span> <code class="group-path">advanced.pickup</code></h3>
+<p>During flight, particles drift independently for 16–40 ticks. Collection draws the existing particles into the pickup point.</p>
+<div class="table-wrap"><table aria-labelledby="adv-pickup-vortex"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
+<tr id="adv-pickup-vortex-field-pertick"><th scope="row"><code>perTick</code></th><td>1–6 (default 2)</td><td>Maximum drift particles emitted each tick while below count.</td></tr>
+<tr id="adv-pickup-vortex-field-radius"><th scope="row"><code>radius</code></th><td>0.02–3 (default 0.42)</td><td>Spawn radius in blocks, varied from 0.6× to 1.1× per particle.</td></tr>
+<tr id="adv-pickup-vortex-field-accent"><th scope="row"><code>accent</code></th><td>#RRGGBB (default #B8A2E0)</td><td>Alternate drift color, chosen randomly with color.</td></tr>
+<tr id="adv-pickup-vortex-field-attraction"><th scope="row"><code>attraction</code></th><td>0.005–0.5 (default 0.12)</td><td>Inward pull proportional to the particle’s distance from the pickup point.</td></tr>
+<tr id="adv-pickup-vortex-field-tangent"><th scope="row"><code>tangent</code></th><td>−0.3–0.3 (default 0.095)</td><td>Sideways pull around the vertical axis after collection. Its sign chooses the direction of the swirl.</td></tr>
+</tbody></table></div></div>
+
         <h3 id="moon-burst">Recipe: a two-wave pickup</h3>
         <p>Save this effect in <code>pickup/effects/</code>. In Moonwake, set <code>pickupFlashStyle</code> to <code>file:pickup/moon_burst</code> and <code>pickupFlashSeconds</code> to <code>0.45</code>. Reload and reselect the profile. Two waves of diamonds rise, spread out and fade.</p>
         <figure class="sample"><figcaption>pickup/effects/moon_burst.json</figcaption>
@@ -252,10 +589,99 @@
       {"t": 1, "width": 0.15, "height": 0.15, "opacity": 0}
     ]
   }]
-}</code></pre></figure>
+}</code></pre></figure><p>For flight or pickup emitters that leave marks on surfaces, see <a href="#event-graphs">particle event chains</a>.</p>
+      </section>
+      <section class="chapter" id="advanced-scene" aria-labelledby="title-advanced-scene">
+        <h2 id="title-advanced-scene">World interactions</h2>
+        <p class="intro">Add an object to advanced.scene for each condition you want to observe in the world. Example profile: <a href="https://github.com/GoldenEggOVO/xp_orb_trails/blob/26.3/examples/2.1.0example/pack/profiles/workshop-dusk.json">Dusk Moth</a>.</p>
+<div class="parameter-group"><h3 id="scene-fields"><span class="group-name">Scene rule fields</span> <code class="group-path">advanced.scene[]</code></h3>
+<p>Each item in advanced.scene needs a type. The rule list below identifies which settings each type uses. Numeric settings are clamped to the listed ranges.</p>
+<div class="table-wrap"><table aria-labelledby="scene-fields"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
+<tr id="scene-fields-field-type"><th scope="row"><code>type</code></th><td>Required string</td><td>Choose one of the 16 rule names below. Use up to eight different types in one profile.</td></tr>
+<tr id="scene-fields-field-radius"><th scope="row"><code>radius</code></th><td>0.02–4 blocks · default 0.38</td><td>Sets the size of a ring, orbit or radial shape. Range of detection is set separately by range.</td></tr>
+<tr id="scene-fields-field-width"><th scope="row"><code>width</code></th><td>0.005–0.3 blocks · default 0.032</td><td>Sets line thickness or the base particle size, depending on the rule.</td></tr>
+<tr id="scene-fields-field-range"><th scope="row"><code>range</code></th><td>0.1–32 blocks · default 5</td><td>Controls the distance to another orb, the player, the ground or a sound source.</td></tr>
+<tr id="scene-fields-field-threshold"><th scope="row"><code>threshold</code></th><td>0.001–180 · default depends on type</td><td>combo: 1 second; turn: 28°; values: 4 XP; dust: 0.65 blocks; speed: 0.14 blocks/tick; beat: 0.14 seconds.</td></tr>
+<tr id="scene-fields-field-count"><th scope="row"><code>count</code></th><td>1–24 · default 4</td><td>Sets a link, ring, streak or particle count. The dust and biome rules emit at most four particles per burst.</td></tr>
+<tr id="scene-fields-field-duration"><th scope="row"><code>duration</code></th><td>0.08–5 seconds · default 1</td><td>Lifetime of an emitted event. The persistent elements are drawn while their condition is active.</td></tr>
+<tr id="scene-fields-field-color"><th scope="row"><code>color</code></th><td>#RRGGBB · default #9EF9CA</td><td>Primary color, or fallback when sampling ground or biome artwork.</td></tr>
+<tr id="scene-fields-field-secondary"><th scope="row"><code>secondary</code></th><td>#RRGGBB · default #D7ACF9</td><td>Second color for rules that alternate or interpolate colors.</td></tr>
+<tr id="scene-fields-field-sprite"><th scope="row"><code>sprite</code></th><td>Orb sprite ID · default empty</td><td>dusk draws this sprite, tinted by time of day. An unresolved sprite draws a small cross.</td></tr>
+<tr id="scene-fields-field-sound"><th scope="row"><code>sound</code></th><td>Sound event ID · default minecraft:entity.experience_orb.pickup</td><td>beat listens for this exact client sound event.</td></tr>
+<tr id="scene-fields-field-biomes"><th scope="row"><code>biomes</code></th><td>Object · default {}</td><td>For biome, map an exact biome ID, a #tag or * to a variant. Exact ID wins, then the first matching tag, then *.</td></tr>
+<tr id="scene-fields-field-biomes-id-shape"><th scope="row"><code>biomes.&lt;id&gt;.shape</code></th><td>String · default spark</td><td>Choose a scatter shape, for example spark, snow or dust. Unknown names draw a spark-shaped cross.</td></tr>
+<tr id="scene-fields-field-biomes-id-color"><th scope="row"><code>biomes.&lt;id&gt;.color</code></th><td>#RRGGBB · default rule color</td><td>Overrides the particle color for this biome or tag.</td></tr>
+</tbody></table></div></div>
+<div class="parameter-group"><h3 id="scene-types"><span class="group-name">Scene triggers and active fields</span> <code class="group-path">advanced.scene[]</code></h3>
+<p>Use the name in the first column as type. For example, raise threshold on turn to reserve the crescent for sharper turns.</p>
+<div class="table-wrap"><table aria-labelledby="scene-types"><thead><tr><th scope="col">Rule type</th><th scope="col">Active fields</th><th scope="col">Trigger and result</th></tr></thead><tbody>
+<tr id="scene-types-field-stars"><th scope="row"><code>stars</code></th><td><code>range, count, width, color</code></td><td>Draws lines between nearby orbs. count limits the connections per orb.</td></tr>
+<tr id="scene-types-field-chain"><th scope="row"><code>chain</code></th><td><code>range, count, width, duration, color, secondary</code></td><td>At pickup, arcs hop to the nearest unvisited orb within range. count limits hops.</td></tr>
+<tr id="scene-types-field-combo"><th scope="row"><code>combo</code></th><td><code>threshold, count, radius, duration, color</code></td><td>Picking up another orb within threshold seconds grows the ring. count caps the local player&#x27;s streak.</td></tr>
+<tr id="scene-types-field-level"><th scope="row"><code>level</code></th><td><code>count, width, duration, color, secondary</code></td><td>When the local player&#x27;s XP level increases, emits count alternating colored sparks.</td></tr>
+<tr id="scene-types-field-values"><th scope="row"><code>values</code></th><td><code>threshold, count, radius, width, color, secondary</code></td><td>Adds one band per threshold XP stored in the orb, up to count.</td></tr>
+<tr id="scene-types-field-wake"><th scope="row"><code>wake</code></th><td><code>range, count, radius, color, secondary</code></td><td>Opens count petals as the orb approaches the player within range.</td></tr>
+<tr id="scene-types-field-turn"><th scope="row"><code>turn</code></th><td><code>threshold, radius, duration, color</code></td><td>Creates a crescent when the change in travel direction meets threshold degrees. Cooldown is four ticks.</td></tr>
+<tr id="scene-types-field-speed"><th scope="row"><code>speed</code></th><td><code>threshold, width, color, secondary</code></td><td>Colors recent trail positions by smoothed orb speed. secondary is reached at threshold blocks/tick.</td></tr>
+<tr id="scene-types-field-groundcolor"><th scope="row"><code>groundcolor</code></th><td><code>range, width, color</code></td><td>Samples the map color of the solid surface below the orb. color is the fallback. Combining it with speed blends the two tints.</td></tr>
+<tr id="scene-types-field-underwater"><th scope="row"><code>underwater</code></th><td><code>width, radius, duration, color, secondary</code></td><td>Makes bubbles in water and a flat ring when an orb enters or leaves water. secondary colors the ring.</td></tr>
+<tr id="scene-types-field-rain"><th scope="row"><code>rain</code></th><td><code>width, duration, color</code></td><td>Emits drops while the orb is exposed to rain. Emission follows the local rain intensity.</td></tr>
+<tr id="scene-types-field-dusk"><th scope="row"><code>dusk</code></th><td><code>radius, sprite, color, secondary</code></td><td>Interpolates between day and night colors over the world clock cycle.</td></tr>
+<tr id="scene-types-field-biome"><th scope="row"><code>biome</code></th><td><code>biomes, count, width, duration, color</code></td><td>Every third tick, scatters particles for the local biome. Variants can override shape and color.</td></tr>
+<tr id="scene-types-field-dust"><th scope="row"><code>dust</code></th><td><code>range, threshold, count, width, duration, color</code></td><td>A moving orb kicks up dust near solid ground. range is the probe distance and threshold sets the emission height; closer orbs emit more often.</td></tr>
+<tr id="scene-types-field-capture"><th scope="row"><code>capture</code></th><td><code>range, radius, width, duration, color</code></td><td>A light orbits between the approaching orb and player. On local pickup, a fading spark curls toward the player.</td></tr>
+<tr id="scene-types-field-beat"><th scope="row"><code>beat</code></th><td><code>sound, range, threshold, radius, duration, color</code></td><td>On the matching sound, emits rings on nearby orbs. threshold is the minimum interval in seconds.</td></tr>
+</tbody></table></div></div>
+<div class="parameter-group"><h3 id="ws-school"><span class="group-name">Schooling fish <small>(school)</small></span> <code class="group-path">advanced.workshop[]</code></h3>
+<p>Place an object with type = school in advanced.workshop. Fish follow each orb in two staggered lanes and steer around solid blocks.</p>
+<div class="table-wrap"><table aria-labelledby="ws-school"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
+<tr id="ws-school-field-count"><th scope="row"><code>count</code></th><td>Integer 2–12, default 6</td><td>Fish per tracked orb.</td></tr>
+<tr id="ws-school-field-spacing"><th scope="row"><code>spacing</code></th><td>0.08–0.6 blocks, default 0.24</td><td>Distance between successive rows. Increasing it also widens the two lanes.</td></tr>
+<tr id="ws-school-field-size"><th scope="row"><code>size</code></th><td>0.04–0.25 blocks, default 0.11</td><td>Base scale for the fish body. A sprite draws at 2.5 times this size.</td></tr>
+<tr id="ws-school-field-speed"><th scope="row"><code>speed</code></th><td>0.025–0.4 blocks/tick, default 0.13</td><td>Maximum approach and obstacle-avoidance speed.</td></tr>
+<tr id="ws-school-field-sprite"><th scope="row"><code>sprite</code></th><td>none or sprite:orb/name, default none</td><td>A loaded orb sprite turns with the fish. Without a loaded sprite the game draws a body and tail.</td></tr>
+<tr id="ws-school-field-color"><th scope="row"><code>color</code><br><code>secondary</code></th><td>#RRGGBB each. Defaults #8AEDCF, #FFEDAC, respectively</td><td>Body and tail/gill accent for the geometric fish. A loaded sprite uses its original colors.</td></tr>
+</tbody></table></div></div>
+<div class="parameter-group"><h3 id="ws-current"><span class="group-name">Water currents <small>(current)</small></span> <code class="group-path">advanced.workshop[]</code></h3>
+<p>Use type = current to show moving fluid around an orb. Motes follow the local flow, including the vertical push or pull of bubble columns. Still fluid produces no motes.</p>
+<div class="table-wrap"><table aria-labelledby="ws-current"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
+<tr id="ws-current-field-pertick"><th scope="row"><code>perTick</code></th><td>Integer 1–3, default 1</td><td>Spawn attempts per orb per tick in moving fluid. Up to 160 motes can be active in total.</td></tr>
+<tr id="ws-current-field-speed"><th scope="row"><code>speed</code></th><td>0.025–0.4, default 0.13</td><td>Multiplier applied to the local flow vector each tick. Faster currents move motes farther.</td></tr>
+<tr id="ws-current-field-lifetimeticks"><th scope="row"><code>lifetimeTicks</code></th><td>Integer 4–48 ticks, default 16</td><td>Maximum time before a mote fades out. It also disappears upon leaving the current.</td></tr>
+<tr id="ws-current-field-color"><th scope="row"><code>color</code><br><code>secondary</code></th><td>#RRGGBB each. Defaults #8AEDCF, #FFEDAC, respectively</td><td>Long streak along the current and small cross-stroke, respectively.</td></tr>
+</tbody></table></div></div>
+<div class="parameter-group"><h3 id="ws-redstone"><span class="group-name">Redstone petals <small>(redstone)</small></span> <code class="group-path">advanced.workshop[]</code></h3>
+<p>Use type = redstone for petals that react to power from 0 to 15. The orb samples the wire in its own block or the strongest signal from neighboring blocks.</p>
+<div class="table-wrap"><table aria-labelledby="ws-redstone"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
+<tr id="ws-redstone-field-count"><th scope="row"><code>count</code></th><td>Integer 2–12, default 6</td><td>Number of petals arranged around the orb.</td></tr>
+<tr id="ws-redstone-field-radius"><th scope="row"><code>radius</code></th><td>0.04–0.65 blocks, default 0.34</td><td>Base size controlling both the height and open span of the petals.</td></tr>
+<tr id="ws-redstone-field-response"><th scope="row"><code>response</code></th><td>both, opening, brightness. Default both</td><td>both varies opening and brightness. opening fixes brightness at 85%. brightness fixes opening at 60%. Brightness controls tint and opacity.</td></tr>
+<tr id="ws-redstone-field-color"><th scope="row"><code>color</code><br><code>secondary</code></th><td>#RRGGBB each. Defaults #8AEDCF, #FFEDAC, respectively</td><td>Low-signal and high-signal colors. With response = opening their blend stays fixed.</td></tr>
+</tbody></table></div></div>
+<div class="parameter-group"><h3 id="ws-fusion"><span class="group-name">Bridges between orbs <small>(fusion)</small></span> <code class="group-path">advanced.workshop[]</code></h3>
+<p>Use type = fusion to connect nearby orbs with a luminous bridge. Its middle thickens as the orbs approach. Up to 12 bridges are drawn per frame.</p>
+<div class="table-wrap"><table aria-labelledby="ws-fusion"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
+<tr id="ws-fusion-field-range"><th scope="row"><code>range</code></th><td>0.35–3 blocks, default 1.6</td><td>Draw a bridge when center distance is above 0.03 blocks and below this value.</td></tr>
+<tr id="ws-fusion-field-radius"><th scope="row"><code>radius</code></th><td>0.04–0.65 blocks, default 0.13</td><td>Radius at either orb. The middle narrows with distance.</td></tr>
+<tr id="ws-fusion-field-color"><th scope="row"><code>color</code><br><code>secondary</code></th><td>#RRGGBB each. Defaults #8AEDCF, #FFEDAC, respectively</td><td>Bridge surface and its lengthwise highlight, respectively.</td></tr>
+</tbody></table></div></div><p>For flight or pickup emitters that leave marks on surfaces, see <a href="#event-graphs">particle event chains</a>.</p>
+      </section>
+      <section class="chapter" id="advanced-optics" aria-labelledby="title-advanced-optics">
+        <h2 id="title-advanced-optics">Light &amp; heat</h2>
+        <p class="intro">Put one optics object inside advanced. Test it in the world with a textured wall and a moving orb. Example profile: <a href="https://github.com/GoldenEggOVO/xp_orb_trails/blob/26.3/examples/2.1.0example/pack/profiles/workshop-beacon.json">Glowstone Beacon</a>.</p>
+<div class="parameter-group"><h3 id="optics-fields"><span class="group-name">Light and heat settings</span> <code class="group-path">advanced.optics</code></h3>
+<p>Choose one mode per profile. Use light near a wall to see its tint, or heat in front of a textured surface to see the moving distortion.</p>
+<div class="table-wrap"><table aria-labelledby="optics-fields"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
+<tr id="optics-fields-field-type"><th scope="row"><code>type</code></th><td>light / heat · required</td><td>light brightens visible surfaces near the orb; heat refracts the background through a volume around it.</td></tr>
+<tr id="optics-fields-field-radius"><th scope="row"><code>radius</code></th><td>0.1–8 blocks · light 3.25, heat 0.75</td><td>Radius of the light or distortion around each orb.</td></tr>
+<tr id="optics-fields-field-strength"><th scope="row"><code>strength</code></th><td>light 0–4, default 1.4 · heat 0–12, default 3</td><td>Controls light intensity or screen-space displacement in heat mode. Zero skips the effect.</td></tr>
+<tr id="optics-fields-field-color"><th scope="row"><code>color</code></th><td>#RRGGBB · default #FFCB72</td><td>Tint of light mode.</td></tr>
+<tr id="optics-fields-field-speed"><th scope="row"><code>speed</code></th><td>0–5 · default 1</td><td>Animation rate in heat mode. Zero freezes the wave pattern while leaving distortion visible.</td></tr>
+<tr id="optics-fields-field-maxorbs"><th scope="row"><code>maxOrbs</code></th><td>1–8 · default 6</td><td>Limits the simultaneous sources. The nearest tracked orbs within renderRange take priority.</td></tr>
+</tbody></table></div></div>
       </section>
       <section class="chapter" id="bring-your-own-sprite" aria-labelledby="title-bring-your-own-sprite">
-        <h2 id="title-bring-your-own-sprite">PNG &amp; sprite sheets</h2>
+        <h2 id="title-bring-your-own-sprite">PNGs &amp; sprite sheets</h2>
         <p class="intro">A single square PNG makes a still sprite. A horizontal or vertical strip of square frames animates at 12 FPS without a descriptor.</p>
         <p>Give each asset its own folder under <code>orb/sprites/</code>, <code>pickup/sprites/</code> or <code>trail/sprites/</code>. For a grid or rectangular frames, add a JSON descriptor beside the PNG. Here, a 48 × 32 image contains six 16 × 16 frames in reading order.</p>
         <figure class="sample"><figcaption>orb/sprites/moon_moth/sheet.json</figcaption>
@@ -369,436 +795,7 @@
 <tr id="emitter-drag"><th scope="row"><code>drag</code></th><td>0–32</td><td>Slow particles over time. Zero preserves velocity apart from gravity.</td></tr>
 <tr id="emitter-space"><th scope="row"><code>space</code></th><td>world · local</td><td>World anchors a particle at its emission point. Local moves the origin with the orb. Default: world.</td></tr>
 </tbody></table></div>
-        <p>In <a href="#moon-burst">Moon Burst</a>, try changing only <code>spread</code> from <code>45</code> to <code>10</code> and replay the effect. To emit along an orb’s flight, copy the file into <code>orb/effects/</code>, add <code>"distance": 0.25</code>, then select it as your orb artwork. Compare the built-in Starfall <a href="https://github.com/GoldenEggOVO/xp_orb_trails/blob/26.3/common/src/main/resources/assets/xporbtrails/effects/orb/starfall.json">flight emitter</a> and <a href="https://github.com/GoldenEggOVO/xp_orb_trails/blob/26.3/common/src/main/resources/assets/xporbtrails/effects/pickup/starfall.json">pickup emitter</a>.</p>
-      </section>
-      <section class="chapter" id="effect-packs" aria-labelledby="title-effect-packs">
-        <h2 id="title-effect-packs">Packs &amp; advanced effects</h2>
-        <p class="intro">A pack combines one or more profiles with the artwork they use. The optional Effect Collection for 2.1.0 has 24 profiles, including Butterfly Homecoming, River Procession and Surface Prints.</p>
-        <h3 id="install-a-pack">Install or update a ZIP</h3>
-        <ol class="steps"><li>Download the ZIP from the <a href="https://github.com/GoldenEggOVO/xp_orb_trails/tree/26.3/examples">examples page</a>.</li><li>Choose <strong>Profiles → Open Packs Folder</strong> and place the ZIP in <code>config/xp_orb_trails/packs/</code> while it is still compressed.</li><li>Choose <strong>File Profiles → Reload Files</strong> and select a profile marked with the ZIP filename. To update it, replace the ZIP under the same name, reload, and apply the profile again.</li></ol>
-        <h3 id="advanced-effects">Build on a working effect</h3>
-        <p>Start with a profile whose trigger matches what you want to draw. Copy its JSON and artwork, then change one value and try it in your world. The <a href="https://github.com/GoldenEggOVO/xp_orb_trails/tree/26.3/examples/2.1.0example">Effect Collection guide</a> lists all 24 triggers.</p>
-        <dl><dt id="topic-orb-body-and-pickup">Orb body and pickup</dt><dd>Use <code>advanced.body</code> for a moving body and <code>advanced.pickup</code> for its response to collection. Spring Flight combines a bird that hovers or glides with a burst of falling petals.</dd>
-        <dt id="topic-trails-and-scene-conditions">Trails and scene conditions</dt><dd>Use <code>advanced.trail</code> for trail geometry and <code>advanced.scene</code> for reactions to nearby orbs, blocks, water or sound. The Tideglass profile shows how to set up water ripples.</dd>
-        <dt id="topic-workshop-and-optics">Workshop and optics</dt><dd>Use <code>advanced.workshop</code> for effects such as decals, sprite fragments and crossing trails. Surface Prints leaves ink on solid ground and rings on water. For light or heat distortion, look at <code>advanced.optics</code> in Glowstone Beacon or Ember Mirage.</dd></dl>
-        <p><a href="#advanced-parameters">Open the 2.1.0 parameter reference</a> for field ranges, defaults and per-effect settings.</p>
-        <h3 id="localize-names">Give a profile a translated name</h3>
-        <p>Use a <code>nameKey</code> shared by your profile and your Minecraft resource pack. For example, use <code>my_pack.profile.moonwake</code> in the profile, then give it an English value in <code>assets/my_pack/lang/en_us.json</code> and a Chinese value in <code>assets/my_pack/lang/zh_cn.json</code>. Put the resource pack in Minecraft’s resource packs folder and enable it. The player can then switch languages in Minecraft. A fixed <code>name</code> lets you keep a single label across languages.</p>
-        <p>Orb, trail and pickup sprites can also have translated names. Use <code>nameKey</code> at the root of a grid descriptor or in <code>meta.pixelfx</code> for a packed atlas. A PNG-only sprite looks up <code>sprite.xporbtrails.&lt;folder-name&gt;</code>. Version 2.1 recognizes original English labels in older built-in files and official examples. A label you have edited keeps your spelling.</p>
-      </section>
-      <section class="chapter" id="advanced-parameters" aria-labelledby="title-advanced-parameters">
-        <h2 id="title-advanced-parameters">2.1.0 effect parameters</h2>
-        <p class="intro">Edit the <code>advanced</code> object in a profile under <code>config/xp_orb_trails/profiles/</code>, or under <code>profiles/</code> at the root of a pack ZIP. Pick the section for the part of the effect you want to change.</p>
-<nav class="parameter-links" aria-label="Jump to a table"><a href="#advanced-body">Orb body</a> <a href="#advanced-trail">Trail geometry</a> <a href="#advanced-pickup">Pickup effects</a> <a href="#advanced-scene">Scene rules</a> <a href="#advanced-optics">Light &amp; heat</a> <a href="#advanced-workshop">Workshop modules</a></nav>
-<p>A profile that omits <code>advanced</code> inherits it from your defaults. Supplying <code>advanced</code> replaces that whole object, so keep all the sections you want to use together. An empty <code>{}</code> clears the inherited advanced effects.</p>
-<p>In this example, <code>radius</code> sets how far the amber light reaches. Save the file, use <strong>Profiles → File Profiles → Reload Files</strong>, then select <strong>Amber Light</strong> and lead an orb along a wall. The tables list engine defaults. A selected profile can supply its own values.</p>
-<figure class="sample"><figcaption>profiles/amber-light.json</figcaption><pre><code>{
-  "version": 1,
-  "name": "Amber Light",
-  "advanced": {
-    "optics": {
-      "type": "light",
-      "radius": 2.8,
-      "strength": 1.92,
-      "color": "#FFBC63",
-      "maxOrbs": 4
-    }
-  }
-}</code></pre></figure>
-      </section>
-      <section class="chapter" id="advanced-body" aria-labelledby="title-advanced-body">
-        <h2 id="title-advanced-body">Orb body · advanced.body</h2>
-        <p class="intro">Choose a type in advanced.body. Start with the shared fields, then tune the settings for that body. Example profile: <a href="https://github.com/GoldenEggOVO/xp_orb_trails/blob/26.3/examples/2.1.0example/pack/profiles/workshop-festival.json">Spring Flight</a>.</p>
-<nav class="parameter-links" aria-label="Jump to a table"><a href="#adv-body">shared fields</a> <a href="#adv-body-planet">planet</a> <a href="#adv-body-firefly">firefly</a> <a href="#adv-body-magnet">magnet</a> <a href="#adv-body-tentacles">tentacles</a> <a href="#adv-body-droplet">droplet</a> <a href="#adv-body-bird">bird</a></nav>
-<div class="parameter-group"><h3 id="adv-body">advanced.body · shared fields</h3>
-<p>Add a body object to draw an effect on tracked orbs. For a replacement body, set showVanillaOrb to false and flightEffect to none. Body and pickup numbers are clamped to the listed ranges, and counts discard the fractional part. Optional values of the wrong type use their defaults. At normal speed, 20 ticks equal one second.</p>
-<div class="table-wrap"><table aria-labelledby="adv-body"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
-<tr id="adv-body-field-type"><th scope="row"><code>type</code></th><td>Required · planet / firefly / magnet / tentacles / droplet / bird</td><td>Select the body. Omit the entire object for no advanced body.</td></tr>
-<tr id="adv-body-field-size"><th scope="row"><code>size</code></th><td>0.005–2 (default 0.1)</td><td>Base size in blocks. Sets the equatorial core radius for planet, the resting radius for droplet, and the longest sprite side for firefly and bird. Scales the magnet marks or tentacle thickness.</td></tr>
-<tr id="adv-body-field-color"><th scope="row"><code>color</code></th><td>#RRGGBB (default #BDE9EF)</td><td>Primary tint for the ring, fireflies, field marks, tentacles, droplet or bird. The planet core has its own color.</td></tr>
-<tr id="adv-body-field-radius"><th scope="row"><code>radius</code></th><td>0.015–2 (default 0.28)</td><td>In blocks. Sets the planet ring’s outer radius, firefly spawn radius, magnet pole spacing (poles at ±0.68 × radius), or tentacle anchor radius.</td></tr>
-<tr id="adv-body-field-lifetimeticks"><th scope="row"><code>lifetimeTicks</code></th><td>8–160 (default 34)</td><td>Firefly and magnet only. Ticks before a moving point respawns. Magnet points can also respawn on reaching the opposite pole.</td></tr>
-</tbody></table></div></div>
-<div class="parameter-group"><h3 id="adv-body-planet">advanced.body · planet</h3>
-<p>A solid core sits inside a tilted, slowly turning ring.</p>
-<div class="table-wrap"><table aria-labelledby="adv-body-planet"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
-<tr id="adv-body-planet-field-ringwidth"><th scope="row"><code>ringWidth</code></th><td>0.002–0.25 (default 0.026)</td><td>Radial ring thickness in blocks, capped at 80% of radius.</td></tr>
-<tr id="adv-body-planet-field-tiltdegrees"><th scope="row"><code>tiltDegrees</code></th><td>−180–180 (default 32)</td><td>Ring-normal tilt from vertical, in degrees. At 0 the ring lies flat.</td></tr>
-<tr id="adv-body-planet-field-yawdegrees"><th scope="row"><code>yawDegrees</code></th><td>−360–360 (default 18)</td><td>Starting azimuth of the tilt, in degrees.</td></tr>
-<tr id="adv-body-planet-field-precessiondegrees"><th scope="row"><code>precessionDegrees</code></th><td>−20–20 (default 0.6)</td><td>Azimuth change in degrees per tick. A negative value reverses rotation.</td></tr>
-<tr id="adv-body-planet-field-segments"><th scope="row"><code>segments</code></th><td>8–48 (default 28)</td><td>Number of sections around the ring.</td></tr>
-<tr id="adv-body-planet-field-corecolor"><th scope="row"><code>coreColor</code></th><td>#RRGGBB (default #988BBD)</td><td>Core surface tint under shading.</td></tr>
-</tbody></table></div></div>
-<div class="parameter-group"><h3 id="adv-body-firefly">advanced.body · firefly</h3>
-<p>Sprites start around the orb, drift outward and curl back before respawning.</p>
-<div class="table-wrap"><table aria-labelledby="adv-body-firefly"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
-<tr id="adv-body-firefly-field-count"><th scope="row"><code>count</code></th><td>1–32 (default 10)</td><td>Number of fireflies per orb.</td></tr>
-<tr id="adv-body-firefly-field-launchspeed"><th scope="row"><code>launchSpeed</code></th><td>0–0.15 (default 0.027)</td><td>Initial outward velocity in blocks per tick, in addition to a slight sideways motion.</td></tr>
-<tr id="adv-body-firefly-field-attraction"><th scope="row"><code>attraction</code></th><td>0–0.12 (default 0.022)</td><td>Strength of the pull toward the orb, increasing as the firefly ages.</td></tr>
-<tr id="adv-body-firefly-field-sprite"><th scope="row"><code>sprite</code></th><td>Orb sprite ID (default sprite:orb/atlas-firefly)</td><td>Animated artwork for each firefly. Install the referenced sheet with the profile.</td></tr>
-</tbody></table></div></div>
-<div class="parameter-group"><h3 id="adv-body-magnet">advanced.body · magnet</h3>
-<p>Short dashes trace a magnetic field from one pole to the other.</p>
-<div class="table-wrap"><table aria-labelledby="adv-body-magnet"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
-<tr id="adv-body-magnet-field-count"><th scope="row"><code>count</code></th><td>1–32 (default 10)</td><td>Number of moving field marks.</td></tr>
-<tr id="adv-body-magnet-field-fieldspeed"><th scope="row"><code>fieldSpeed</code></th><td>0.003–0.15 (default 0.035)</td><td>Distance advanced along each field line in blocks per tick.</td></tr>
-</tbody></table></div></div>
-<div class="parameter-group"><h3 id="adv-body-tentacles">advanced.body · tentacles</h3>
-<p>Chains attach around the orb. Each node follows the previous node as the orb moves.</p>
-<div class="table-wrap"><table aria-labelledby="adv-body-tentacles"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
-<tr id="adv-body-tentacles-field-count"><th scope="row"><code>count</code></th><td>1–8 (default 4)</td><td>Number of tentacles.</td></tr>
-<tr id="adv-body-tentacles-field-nodes"><th scope="row"><code>nodes</code></th><td>2–14 (default 7)</td><td>Nodes per tentacle including its anchor. There are nodes − 1 visible links.</td></tr>
-<tr id="adv-body-tentacles-field-spacing"><th scope="row"><code>spacing</code></th><td>0.012–0.25 (default 0.055)</td><td>Length of each link in blocks.</td></tr>
-<tr id="adv-body-tentacles-field-damping"><th scope="row"><code>damping</code></th><td>0.1–0.99 (default 0.82)</td><td>Fraction of the previous node displacement retained each tick. Higher values preserve more swing.</td></tr>
-</tbody></table></div></div>
-<div class="parameter-group"><h3 id="adv-body-droplet">advanced.body · droplet</h3>
-<p>A moving droplet stretches along its heading and narrows across it.</p>
-<div class="table-wrap"><table aria-labelledby="adv-body-droplet"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
-<tr id="adv-body-droplet-field-stretchgain"><th scope="row"><code>stretchGain</code></th><td>0–18 (default 3.8)</td><td>Extra target stretch per unit of speed in blocks per tick. The target reaches at most 2.8 times the resting length.</td></tr>
-<tr id="adv-body-droplet-field-spring"><th scope="row"><code>spring</code></th><td>0.01–0.6 (default 0.22)</td><td>Response strength toward the target stretch each tick.</td></tr>
-<tr id="adv-body-droplet-field-damping"><th scope="row"><code>damping</code></th><td>0.2–0.98 (default 0.77)</td><td>Fraction of stretch velocity retained each tick. Higher values let oscillations last longer.</td></tr>
-</tbody></table></div></div>
-<div class="parameter-group"><h3 id="adv-body-bird">advanced.body · bird</h3>
-<p>The hovering bird changes to a glide at high speed and returns to hovering as it slows. Each pose restarts its animation on transition.</p>
-<div class="table-wrap"><table aria-labelledby="adv-body-bird"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
-<tr id="adv-body-bird-field-glidespeed"><th scope="row"><code>glideSpeed</code></th><td>0.002–2 (default 0.14)</td><td>Enter glide at or above this orb speed in blocks per tick.</td></tr>
-<tr id="adv-body-bird-field-hoverspeed"><th scope="row"><code>hoverSpeed</code></th><td>0–2 (default 0.07)</td><td>Return to hovering at or below this speed in blocks per tick. The effective threshold is at most 99% of glideSpeed.</td></tr>
-<tr id="adv-body-bird-field-hoversprite"><th scope="row"><code>hoverSprite</code></th><td>Orb sprite ID (default sprite:orb/atlas-bird-hover)</td><td>Hover animation. Supply both pose sheets for the bird to replace the vanilla body.</td></tr>
-<tr id="adv-body-bird-field-glidesprite"><th scope="row"><code>glideSprite</code></th><td>Orb sprite ID (default sprite:orb/atlas-bird-glide)</td><td>Glide animation.</td></tr>
-</tbody></table></div></div>
-      </section>
-      <section class="chapter" id="advanced-trail" aria-labelledby="title-advanced-trail">
-        <h2 id="title-advanced-trail">Trail geometry · advanced.trail</h2>
-        <p class="intro">Choose a geometry in advanced.trail. Curve positions run from the tail to the head. Particle birth and strand settings are nested objects or arrays. Example profile: <a href="https://github.com/GoldenEggOVO/xp_orb_trails/blob/26.3/examples/2.1.0example/pack/profiles/workshop-storm.json">Magnetic Storm</a>.</p>
-<nav class="parameter-links" aria-label="Jump to a table"><a href="#adv-trail">geometry and curves</a> <a href="#adv-trail-curves">curve stops</a> <a href="#adv-trail-strands">ribbon strips</a> <a href="#adv-trail-branches">arc forks</a> <a href="#adv-trail-particles">emitter</a></nav>
-<div class="parameter-group"><h3 id="adv-trail">advanced.trail · geometry and curves</h3>
-<p>Distances use blocks and emitter times use seconds. An advanced trail replaces the usual trail geometry. During profile import, unknown trail keys, values outside their ranges and fractional integer fields are rejected.</p>
-<div class="table-wrap"><table aria-labelledby="adv-trail"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
-<tr id="adv-trail-field-geometry"><th scope="row"><code>geometry</code></th><td>Required · ribbon / arc / crumble / particles</td><td>Choose a flat ribbon, a branching arc, a breaking trail or a particle-only trail. Omit advanced.trail for the ordinary trail.</td></tr>
-<tr id="adv-trail-field-period"><th scope="row"><code>period</code></th><td>0.08–16 (default 1)</td><td>Ribbon only. Distance in blocks for one orbit of an offset strand and one full roll increment.</td></tr>
-<tr id="adv-trail-field-roll"><th scope="row"><code>roll</code></th><td>−1440–1440 (default 0)</td><td>Ribbon twist in degrees per period of travel. Its sign sets the twist direction.</td></tr>
-<tr id="adv-trail-field-orientation"><th scope="row"><code>orientation</code></th><td>−360–360 (default 0)</td><td>Starting ribbon tilt around the direction of travel, in degrees.</td></tr>
-<tr id="adv-trail-field-breakat"><th scope="row"><code>breakAt</code></th><td>0.05–0.99 (default 0.72)</td><td>Crumble only. Fraction of a sample’s lifetime at which gaps start to open.</td></tr>
-<tr id="adv-trail-field-breakspacing"><th scope="row"><code>breakSpacing</code></th><td>0.04–2 (default 0.18)</td><td>Crumble only. Distance in blocks between repeating gaps.</td></tr>
-<tr id="adv-trail-field-widthcurve"><th scope="row"><code>widthCurve</code></th><td>1–16 [position, multiplier] pairs, multiplier 0–4 (default basic width scales)</td><td>Multiply the base width along the ribbon, arc or crumble trail. Without a curve, tailWidthScale, middleWidthScale and headWidthScale shape the width.</td></tr>
-<tr id="adv-trail-field-opacitycurve"><th scope="row"><code>opacityCurve</code></th><td>1–16 [position, opacity] pairs, opacity 0–1 (default 1)</td><td>Scale geometry opacity along the path. Final opacity also follows effectStrength, sample age and disappearance fade.</td></tr>
-<tr id="adv-trail-field-colorcurve"><th scope="row"><code>colorCurve</code></th><td>1–16 [position, &quot;#RRGGBB&quot;] pairs (default basic color settings)</td><td>Set the path colors. An explicit ribbon strand color overrides this curve for that strand. Expiry particles take their starting color at the tail.</td></tr>
-<tr id="adv-trail-field-strands"><th scope="row"><code>strands</code></th><td>1–4 objects (default one centered strand)</td><td>Ribbon only. Each entry controls the path, width and tint of one strip.</td></tr>
-<tr id="adv-trail-field-branches"><th scope="row"><code>branches</code></th><td>Object, arc only (default standard arc settings)</td><td>Set bend-triggered forks and main-arc jitter. Supplying this object for another geometry fails validation.</td></tr>
-<tr id="adv-trail-field-particles"><th scope="row"><code>particles</code></th><td>Emitter object (required for particles geometry, otherwise optional)</td><td>Add particles along the orb’s path or when trail samples expire. Omit to draw geometry alone.</td></tr>
-</tbody></table></div></div>
-<div class="parameter-group"><h3 id="adv-trail-curves">advanced.trail · curve stops</h3>
-<p>Use the same two-item array format for widthCurve, opacityCurve and colorCurve. For example, [[0, 0.2], [0.5, 1.5], [1, 1]] widens a ribbon in the middle.</p>
-<div class="table-wrap"><table aria-labelledby="adv-trail-curves"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
-<tr id="adv-trail-curves-field-0"><th scope="row"><code>[0]</code></th><td>0–1, strictly increasing</td><td>Position measured by distance along the path. 0 is the tail and 1 is the head beside the orb.</td></tr>
-<tr id="adv-trail-curves-field-1"><th scope="row"><code>[1]</code></th><td>Width 0–4 / opacity 0–1 / color #RRGGBB</td><td>Values interpolate linearly between stops. Outside the first or last stop, the nearest endpoint value is kept. A single stop is constant.</td></tr>
-</tbody></table></div></div>
-<div class="parameter-group"><h3 id="adv-trail-strands">advanced.trail.strands[] · ribbon strips</h3>
-<p>Each strip can orbit the path on an elliptical cross-section and twist about its own centerline.</p>
-<div class="table-wrap"><table aria-labelledby="adv-trail-strands"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
-<tr id="adv-trail-strands-field-phase"><th scope="row"><code>phase</code></th><td>−360–360 (default 0)</td><td>Starting angle of the strand orbit and strip orientation, in degrees.</td></tr>
-<tr id="adv-trail-strands-field-radius"><th scope="row"><code>radius</code></th><td>0–2 (default 0)</td><td>First semi-axis of the orbit in blocks.</td></tr>
-<tr id="adv-trail-strands-field-depth"><th scope="row"><code>depth</code></th><td>0–2 (default radius)</td><td>Second semi-axis in blocks. Match radius for a circular path.</td></tr>
-<tr id="adv-trail-strands-field-width"><th scope="row"><code>width</code></th><td>0.01–4 (default 1)</td><td>Additional multiplier for this strip after base width and widthCurve.</td></tr>
-<tr id="adv-trail-strands-field-color"><th scope="row"><code>color</code></th><td>#RRGGBB (default path color)</td><td>Override the trail color for this strip while retaining the opacity curve.</td></tr>
-</tbody></table></div></div>
-<div class="parameter-group"><h3 id="adv-trail-branches">advanced.trail.branches · arc forks</h3>
-<p>Forks appear at bends and flicker as the arc redraws. The main arc can still jitter with count set to 0.</p>
-<div class="table-wrap"><table aria-labelledby="adv-trail-branches"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
-<tr id="adv-trail-branches-field-count"><th scope="row"><code>count</code></th><td>0–6 (default 3)</td><td>Maximum branches along the visible arc.</td></tr>
-<tr id="adv-trail-branches-field-length"><th scope="row"><code>length</code></th><td>0.02–2 (default 0.35)</td><td>Branch reach and minimum along-path separation of forks, in blocks. Also sets the scale of main-arc jitter.</td></tr>
-<tr id="adv-trail-branches-field-minturn"><th scope="row"><code>minTurn</code></th><td>1–180 (default 8)</td><td>A bend angle must exceed this number of degrees for a fork to form.</td></tr>
-<tr id="adv-trail-branches-field-jitter"><th scope="row"><code>jitter</code></th><td>0–0.5 (default 0.035)</td><td>Maximum offset scale of the main arc in each transverse direction, in blocks.</td></tr>
-<tr id="adv-trail-branches-field-flashseconds"><th scope="row"><code>flashSeconds</code></th><td>0.04–1 (default 0.12)</td><td>Seconds before the random pattern changes. Forks can appear during the first 75% of each cycle.</td></tr>
-</tbody></table></div></div>
-<div class="parameter-group"><h3 id="adv-trail-particles">advanced.trail.particles · emitter</h3>
-<p>The emitter keeps up to 48 live particles per orb. Distance births follow the moving orb. Expiry births occur where an old trail sample reaches its lifetime.</p>
-<div class="table-wrap"><table aria-labelledby="adv-trail-particles"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
-<tr id="adv-trail-particles-field-birth"><th scope="row"><code>birth</code></th><td>Required · distance / expiry</td><td>Choose what triggers a burst. Every particles object requires this field.</td></tr>
-<tr id="adv-trail-particles-field-spacing"><th scope="row"><code>spacing</code></th><td>0.03–4 (default 0.15)</td><td>Distance mode. Blocks traveled between bursts.</td></tr>
-<tr id="adv-trail-particles-field-burst"><th scope="row"><code>burst</code></th><td>1–4 (default 1)</td><td>Particles per emission event.</td></tr>
-<tr id="adv-trail-particles-field-lifetime"><th scope="row"><code>lifetime</code></th><td>0.05–3 (default 0.7)</td><td>Particle life in seconds.</td></tr>
-<tr id="adv-trail-particles-field-size"><th scope="row"><code>size</code></th><td>0.005–0.5 (default 0.035)</td><td>Base particle size in blocks, varied from 0.7× to 1.3× at birth, then shrunk as it fades.</td></tr>
-<tr id="adv-trail-particles-field-inheritvelocity"><th scope="row"><code>inheritVelocity</code></th><td>0–2 (default 0)</td><td>Distance mode. Multiplier for the orb velocity inherited at birth.</td></tr>
-<tr id="adv-trail-particles-field-tangentspeed"><th scope="row"><code>tangentSpeed</code></th><td>−5–5 (default 0.4)</td><td>Expiry mode. Launch speed along the path tangent in blocks per second. A negative value reverses the direction.</td></tr>
-<tr id="adv-trail-particles-field-scatter"><th scope="row"><code>scatter</code></th><td>0–5 (default 0.2)</td><td>Maximum random launch speed added on each axis in either direction, in blocks per second.</td></tr>
-<tr id="adv-trail-particles-field-gravity"><th scope="row"><code>gravity</code></th><td>−20–20 (default 0)</td><td>Vertical acceleration in blocks per second squared. Positive values pull down and negative values lift.</td></tr>
-<tr id="adv-trail-particles-field-drag"><th scope="row"><code>drag</code></th><td>0–16 (default 0)</td><td>Drag coefficient per second. Higher values shorten the distance traveled from the launch impulse.</td></tr>
-<tr id="adv-trail-particles-field-turbulence"><th scope="row"><code>turbulence</code></th><td>0–4 (default 0)</td><td>Horizontal wind speed amplitude in blocks per second. At 0, particles follow only launch velocity, gravity and drag.</td></tr>
-<tr id="adv-trail-particles-field-frequency"><th scope="row"><code>frequency</code></th><td>0.1–12 (default 2)</td><td>Wind phase rate in radians per second when turbulence is above 0. Higher values vary the wind more rapidly.</td></tr>
-<tr id="adv-trail-particles-field-color"><th scope="row"><code>color</code></th><td>#RRGGBB (default #FFFFFF)</td><td>Starting color for distance births. Expiry births use the trail’s tail color at the time of expiry.</td></tr>
-<tr id="adv-trail-particles-field-endcolor"><th scope="row"><code>endColor</code></th><td>#RRGGBB (default starting color)</td><td>Color approached linearly over particle life.</td></tr>
-</tbody></table></div></div>
-      </section>
-      <section class="chapter" id="advanced-pickup" aria-labelledby="title-advanced-pickup">
-        <h2 id="title-advanced-pickup">Pickup effects · advanced.pickup</h2>
-        <p class="intro">Choose a type in advanced.pickup. To see it, enable pickupFlash and collect an orb in the world. Example profile: <a href="https://github.com/GoldenEggOVO/xp_orb_trails/blob/26.3/examples/2.1.0example/pack/profiles/workshop-tideglass.json">Tideglass</a>.</p>
-<nav class="parameter-links" aria-label="Jump to a table"><a href="#adv-pickup">shared fields</a> <a href="#adv-pickup-petals">petals</a> <a href="#adv-pickup-children">fireworks and rebound</a> <a href="#adv-pickup-rebound">rebound</a> <a href="#adv-pickup-ripple">ripple</a> <a href="#adv-pickup-vortex">vortex</a></nav>
-<div class="parameter-group"><h3 id="adv-pickup">advanced.pickup · shared fields</h3>
-<p>Turn on pickupFlash to play these effects. The vortex also emits during flight while that switch is on. Here, speed is in blocks per tick and gravity is in blocks per tick squared.</p>
-<div class="table-wrap"><table aria-labelledby="adv-pickup"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
-<tr id="adv-pickup-field-type"><th scope="row"><code>type</code></th><td>Required · petals / fireworks / ripple / rebound / vortex</td><td>Select the pickup response. Omit the object for no advanced pickup response.</td></tr>
-<tr id="adv-pickup-field-size"><th scope="row"><code>size</code></th><td>0.003–0.6 (default 0.045)</td><td>Base petal size, particle size or ripple line width in blocks. Individual petals, rockets and ice shards vary from 0.8× to 1.2×.</td></tr>
-<tr id="adv-pickup-field-color"><th scope="row"><code>color</code></th><td>#RRGGBB (default #C9F4FA)</td><td>Primary sprite, particle or ring tint.</td></tr>
-<tr id="adv-pickup-field-count"><th scope="row"><code>count</code></th><td>1–32 (default 10, vortex 16)</td><td>Petals, fireworks and rebound spawn this many petals, rockets or ice shards. Vortex uses it as the maximum number of live drift particles per orb.</td></tr>
-<tr id="adv-pickup-field-speed"><th scope="row"><code>speed</code></th><td>0.002–0.65 (default 0.082)</td><td>Initial speed of petals, rockets, shards or free vortex particles. Petals and shards also receive a fixed fraction as upward lift.</td></tr>
-<tr id="adv-pickup-field-gravity"><th scope="row"><code>gravity</code></th><td>0–0.12 (default 0.009)</td><td>Downward acceleration for petals, fireworks and rebound, including sparks and powder.</td></tr>
-<tr id="adv-pickup-field-lifetimeticks"><th scope="row"><code>lifetimeTicks</code></th><td>3–160 (default 32)</td><td>Base ticks for petals, rockets and shards (randomized to about 78–100%), duration of each ripple ring, or maximum time for captured vortex particles.</td></tr>
-</tbody></table></div></div>
-<div class="parameter-group"><h3 id="adv-pickup-petals">advanced.pickup · petals</h3>
-<p>Petals rise on collection, flutter sideways and rotate while falling.</p>
-<div class="table-wrap"><table aria-labelledby="adv-pickup-petals"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
-<tr id="adv-pickup-petals-field-sprite"><th scope="row"><code>sprite</code></th><td>Pickup sprite ID (default sprite:pickup/atlas-sakura)</td><td>Petal artwork. Install the referenced sheet with the profile.</td></tr>
-<tr id="adv-pickup-petals-field-flutter"><th scope="row"><code>flutter</code></th><td>0–0.04 (default 0.004)</td><td>Sideways acceleration amplitude in blocks per tick squared.</td></tr>
-<tr id="adv-pickup-petals-field-spinscale"><th scope="row"><code>spinScale</code></th><td>0–8 (default 1)</td><td>Multiplier for each petal’s rotation rate. Use 0 to hold the initial orientation.</td></tr>
-</tbody></table></div></div>
-<div class="parameter-group"><h3 id="adv-pickup-children">advanced.pickup · fireworks and rebound</h3>
-<p>Rockets burst when their lifetime ends. Ice shards release powder when they reach the contact count. Each pickup simulation holds up to 160 live particles.</p>
-<div class="table-wrap"><table aria-labelledby="adv-pickup-children"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
-<tr id="adv-pickup-children-field-children"><th scope="row"><code>children</code></th><td>1–16 (default fireworks 8, rebound 5)</td><td>Sparks per rocket or powder particles per shattered shard, subject to the live particle cap.</td></tr>
-<tr id="adv-pickup-children-field-childspeed"><th scope="row"><code>childSpeed</code></th><td>0.002–0.4 (default 0.055)</td><td>Base child launch speed in blocks per tick. Powder is launched upward.</td></tr>
-<tr id="adv-pickup-children-field-childlifetimeticks"><th scope="row"><code>childLifetimeTicks</code></th><td>2–80 (default 14)</td><td>Lifetime in ticks of sparks or powder.</td></tr>
-<tr id="adv-pickup-children-field-accent"><th scope="row"><code>accent</code></th><td>#RRGGBB (default fireworks #EF9EAE, rebound #EFFAFF)</td><td>Children alternate between accent and the parent color.</td></tr>
-</tbody></table></div></div>
-<div class="parameter-group"><h3 id="adv-pickup-rebound">advanced.pickup · rebound</h3>
-<p>Shards reflect from solid block collision surfaces. Only shards that reach the specified number of contacts shatter.</p>
-<div class="table-wrap"><table aria-labelledby="adv-pickup-rebound"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
-<tr id="adv-pickup-rebound-field-restitution"><th scope="row"><code>restitution</code></th><td>0.02–1 (default 0.62)</td><td>Fraction of incoming perpendicular speed recovered in the bounce.</td></tr>
-<tr id="adv-pickup-rebound-field-contacts"><th scope="row"><code>contacts</code></th><td>1–6 (default 2)</td><td>Number of impacts needed to shatter a shard.</td></tr>
-</tbody></table></div></div>
-<div class="parameter-group"><h3 id="adv-pickup-ripple">advanced.pickup · ripple</h3>
-<p>The falling mark and rings follow solid terrain below the pickup. The effect needs a block surface within probeDepth. Water-triggered scene reactions use advanced.scene.</p>
-<div class="table-wrap"><table aria-labelledby="adv-pickup-ripple"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
-<tr id="adv-pickup-ripple-field-probedepth"><th scope="row"><code>probeDepth</code></th><td>0.25–12 (default 4)</td><td>Maximum downward distance to find the first solid collision surface, in blocks.</td></tr>
-<tr id="adv-pickup-ripple-field-fallticks"><th scope="row"><code>fallTicks</code></th><td>0–25 (default 4)</td><td>Ticks before the first ring starts. At 0, rings start without the falling mark.</td></tr>
-<tr id="adv-pickup-ripple-field-radius"><th scope="row"><code>radius</code></th><td>0.03–3 (default 0.62)</td><td>Outer scale of the expanding rings in blocks. Each begins at 4.5% of this radius.</td></tr>
-<tr id="adv-pickup-ripple-field-rings"><th scope="row"><code>rings</code></th><td>1–4 (default 2)</td><td>Number of consecutive rings.</td></tr>
-<tr id="adv-pickup-ripple-field-segments"><th scope="row"><code>segments</code></th><td>8–36 (default 20)</td><td>Terrain samples around each ring. Higher values give a smoother contour.</td></tr>
-<tr id="adv-pickup-ripple-field-delayticks"><th scope="row"><code>delayTicks</code></th><td>1–20 (default 3)</td><td>Time between successive ring starts, in ticks.</td></tr>
-</tbody></table></div></div>
-<div class="parameter-group"><h3 id="adv-pickup-vortex">advanced.pickup · vortex</h3>
-<p>During flight, particles drift independently for 16–40 ticks. Collection draws the existing particles into the pickup point.</p>
-<div class="table-wrap"><table aria-labelledby="adv-pickup-vortex"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
-<tr id="adv-pickup-vortex-field-pertick"><th scope="row"><code>perTick</code></th><td>1–6 (default 2)</td><td>Maximum drift particles emitted each tick while below count.</td></tr>
-<tr id="adv-pickup-vortex-field-radius"><th scope="row"><code>radius</code></th><td>0.02–3 (default 0.42)</td><td>Spawn radius in blocks, varied from 0.6× to 1.1× per particle.</td></tr>
-<tr id="adv-pickup-vortex-field-accent"><th scope="row"><code>accent</code></th><td>#RRGGBB (default #B8A2E0)</td><td>Alternate drift color, chosen randomly with color.</td></tr>
-<tr id="adv-pickup-vortex-field-attraction"><th scope="row"><code>attraction</code></th><td>0.005–0.5 (default 0.12)</td><td>Inward pull proportional to the particle’s distance from the pickup point.</td></tr>
-<tr id="adv-pickup-vortex-field-tangent"><th scope="row"><code>tangent</code></th><td>−0.3–0.3 (default 0.095)</td><td>Sideways pull around the vertical axis after collection. Its sign chooses the direction of the swirl.</td></tr>
-</tbody></table></div></div>
-      </section>
-      <section class="chapter" id="advanced-scene" aria-labelledby="title-advanced-scene">
-        <h2 id="title-advanced-scene">Scene rules · advanced.scene</h2>
-        <p class="intro">Add an object to advanced.scene for each condition you want to observe in the world. Example profile: <a href="https://github.com/GoldenEggOVO/xp_orb_trails/blob/26.3/examples/2.1.0example/pack/profiles/workshop-dusk.json">Dusk Moth</a>.</p>
-<nav class="parameter-links" aria-label="Jump to a table"><a href="#scene-fields">Scene rule fields</a> <a href="#scene-types">Scene triggers and active fields</a></nav>
-<div class="parameter-group"><h3 id="scene-fields">Scene rule fields</h3>
-<p>Each item in advanced.scene needs a type. The rule list below identifies which settings each type uses. Numeric settings are clamped to the listed ranges.</p>
-<div class="table-wrap"><table aria-labelledby="scene-fields"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
-<tr id="scene-fields-field-type"><th scope="row"><code>type</code></th><td>Required string</td><td>Choose one of the 16 rule names below. Use up to eight different types in one profile.</td></tr>
-<tr id="scene-fields-field-radius"><th scope="row"><code>radius</code></th><td>0.02–4 blocks · default 0.38</td><td>Sets the size of a ring, orbit or radial shape. Range of detection is set separately by range.</td></tr>
-<tr id="scene-fields-field-width"><th scope="row"><code>width</code></th><td>0.005–0.3 blocks · default 0.032</td><td>Sets line thickness or the base particle size, depending on the rule.</td></tr>
-<tr id="scene-fields-field-range"><th scope="row"><code>range</code></th><td>0.1–32 blocks · default 5</td><td>Controls the distance to another orb, the player, the ground or a sound source.</td></tr>
-<tr id="scene-fields-field-threshold"><th scope="row"><code>threshold</code></th><td>0.001–180 · default depends on type</td><td>combo: 1 second; turn: 28°; values: 4 XP; dust: 0.65 blocks; speed: 0.14 blocks/tick; beat: 0.14 seconds.</td></tr>
-<tr id="scene-fields-field-count"><th scope="row"><code>count</code></th><td>1–24 · default 4</td><td>Sets a link, ring, streak or particle count. The dust and biome rules emit at most four particles per burst.</td></tr>
-<tr id="scene-fields-field-duration"><th scope="row"><code>duration</code></th><td>0.08–5 seconds · default 1</td><td>Lifetime of an emitted event. The persistent elements are drawn while their condition is active.</td></tr>
-<tr id="scene-fields-field-color"><th scope="row"><code>color</code></th><td>#RRGGBB · default #9EF9CA</td><td>Primary color, or fallback when sampling ground or biome artwork.</td></tr>
-<tr id="scene-fields-field-secondary"><th scope="row"><code>secondary</code></th><td>#RRGGBB · default #D7ACF9</td><td>Second color for rules that alternate or interpolate colors.</td></tr>
-<tr id="scene-fields-field-sprite"><th scope="row"><code>sprite</code></th><td>Orb sprite ID · default empty</td><td>dusk draws this sprite, tinted by time of day. An unresolved sprite draws a small cross.</td></tr>
-<tr id="scene-fields-field-sound"><th scope="row"><code>sound</code></th><td>Sound event ID · default minecraft:entity.experience_orb.pickup</td><td>beat listens for this exact client sound event.</td></tr>
-<tr id="scene-fields-field-biomes"><th scope="row"><code>biomes</code></th><td>Object · default {}</td><td>For biome, map an exact biome ID, a #tag or * to a variant. Exact ID wins, then the first matching tag, then *.</td></tr>
-<tr id="scene-fields-field-biomes-id-shape"><th scope="row"><code>biomes.&lt;id&gt;.shape</code></th><td>String · default spark</td><td>Choose a scatter shape, for example spark, snow or dust. Unknown names draw a spark-shaped cross.</td></tr>
-<tr id="scene-fields-field-biomes-id-color"><th scope="row"><code>biomes.&lt;id&gt;.color</code></th><td>#RRGGBB · default rule color</td><td>Overrides the particle color for this biome or tag.</td></tr>
-</tbody></table></div></div>
-<div class="parameter-group"><h3 id="scene-types">Scene triggers and active fields</h3>
-<p>Use the name in the first column as type. For example, raise threshold on turn to reserve the crescent for sharper turns.</p>
-<div class="table-wrap"><table aria-labelledby="scene-types"><thead><tr><th scope="col">Rule type</th><th scope="col">Active fields</th><th scope="col">Trigger and result</th></tr></thead><tbody>
-<tr id="scene-types-field-stars"><th scope="row"><code>stars</code></th><td><code>range, count, width, color</code></td><td>Draws lines between nearby orbs. count limits the connections per orb.</td></tr>
-<tr id="scene-types-field-chain"><th scope="row"><code>chain</code></th><td><code>range, count, width, duration, color, secondary</code></td><td>At pickup, arcs hop to the nearest unvisited orb within range. count limits hops.</td></tr>
-<tr id="scene-types-field-combo"><th scope="row"><code>combo</code></th><td><code>threshold, count, radius, duration, color</code></td><td>Picking up another orb within threshold seconds grows the ring. count caps the local player&#x27;s streak.</td></tr>
-<tr id="scene-types-field-level"><th scope="row"><code>level</code></th><td><code>count, width, duration, color, secondary</code></td><td>When the local player&#x27;s XP level increases, emits count alternating colored sparks.</td></tr>
-<tr id="scene-types-field-values"><th scope="row"><code>values</code></th><td><code>threshold, count, radius, width, color, secondary</code></td><td>Adds one band per threshold XP stored in the orb, up to count.</td></tr>
-<tr id="scene-types-field-wake"><th scope="row"><code>wake</code></th><td><code>range, count, radius, color, secondary</code></td><td>Opens count petals as the orb approaches the player within range.</td></tr>
-<tr id="scene-types-field-turn"><th scope="row"><code>turn</code></th><td><code>threshold, radius, duration, color</code></td><td>Creates a crescent when the change in travel direction meets threshold degrees. Cooldown is four ticks.</td></tr>
-<tr id="scene-types-field-speed"><th scope="row"><code>speed</code></th><td><code>threshold, width, color, secondary</code></td><td>Colors recent trail positions by smoothed orb speed. secondary is reached at threshold blocks/tick.</td></tr>
-<tr id="scene-types-field-groundcolor"><th scope="row"><code>groundcolor</code></th><td><code>range, width, color</code></td><td>Samples the map color of the solid surface below the orb. color is the fallback. Combining it with speed blends the two tints.</td></tr>
-<tr id="scene-types-field-underwater"><th scope="row"><code>underwater</code></th><td><code>width, radius, duration, color, secondary</code></td><td>Makes bubbles in water and a flat ring when an orb enters or leaves water. secondary colors the ring.</td></tr>
-<tr id="scene-types-field-rain"><th scope="row"><code>rain</code></th><td><code>width, duration, color</code></td><td>Emits drops while the orb is exposed to rain. Emission follows the local rain intensity.</td></tr>
-<tr id="scene-types-field-dusk"><th scope="row"><code>dusk</code></th><td><code>radius, sprite, color, secondary</code></td><td>Interpolates between day and night colors over the world clock cycle.</td></tr>
-<tr id="scene-types-field-biome"><th scope="row"><code>biome</code></th><td><code>biomes, count, width, duration, color</code></td><td>Every third tick, scatters particles for the local biome. Variants can override shape and color.</td></tr>
-<tr id="scene-types-field-dust"><th scope="row"><code>dust</code></th><td><code>range, threshold, count, width, duration, color</code></td><td>A moving orb kicks up dust near solid ground. range is the probe distance and threshold sets the emission height; closer orbs emit more often.</td></tr>
-<tr id="scene-types-field-capture"><th scope="row"><code>capture</code></th><td><code>range, radius, width, duration, color</code></td><td>A light orbits between the approaching orb and player. On local pickup, a fading spark curls toward the player.</td></tr>
-<tr id="scene-types-field-beat"><th scope="row"><code>beat</code></th><td><code>sound, range, threshold, radius, duration, color</code></td><td>On the matching sound, emits rings on nearby orbs. threshold is the minimum interval in seconds.</td></tr>
-</tbody></table></div></div>
-      </section>
-      <section class="chapter" id="advanced-optics" aria-labelledby="title-advanced-optics">
-        <h2 id="title-advanced-optics">Light &amp; heat · advanced.optics</h2>
-        <p class="intro">Put one optics object inside advanced. Test it in the world with a textured wall and a moving orb. Example profile: <a href="https://github.com/GoldenEggOVO/xp_orb_trails/blob/26.3/examples/2.1.0example/pack/profiles/workshop-beacon.json">Glowstone Beacon</a>.</p>
-<div class="parameter-group"><h3 id="optics-fields">Light and heat settings</h3>
-<p>Choose one mode per profile. Use light near a wall to see its tint, or heat in front of a textured surface to see the moving distortion.</p>
-<div class="table-wrap"><table aria-labelledby="optics-fields"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
-<tr id="optics-fields-field-type"><th scope="row"><code>type</code></th><td>light / heat · required</td><td>light brightens visible surfaces near the orb; heat refracts the background through a volume around it.</td></tr>
-<tr id="optics-fields-field-radius"><th scope="row"><code>radius</code></th><td>0.1–8 blocks · light 3.25, heat 0.75</td><td>Radius of the light or distortion around each orb.</td></tr>
-<tr id="optics-fields-field-strength"><th scope="row"><code>strength</code></th><td>light 0–4, default 1.4 · heat 0–12, default 3</td><td>Controls light intensity or screen-space displacement in heat mode. Zero skips the effect.</td></tr>
-<tr id="optics-fields-field-color"><th scope="row"><code>color</code></th><td>#RRGGBB · default #FFCB72</td><td>Tint of light mode.</td></tr>
-<tr id="optics-fields-field-speed"><th scope="row"><code>speed</code></th><td>0–5 · default 1</td><td>Animation rate in heat mode. Zero freezes the wave pattern while leaving distortion visible.</td></tr>
-<tr id="optics-fields-field-maxorbs"><th scope="row"><code>maxOrbs</code></th><td>1–8 · default 6</td><td>Limits the simultaneous sources. The nearest tracked orbs within renderRange take priority.</td></tr>
-</tbody></table></div></div>
-      </section>
-      <section class="chapter" id="advanced-workshop" aria-labelledby="title-advanced-workshop">
-        <h2 id="title-advanced-workshop">Workshop modules · advanced.workshop</h2>
-        <p class="intro">advanced.workshop takes an array of up to 17 objects. Each object needs a unique type. For ink and events, also see the emitter and event-link tables. Example profile: <a href="https://github.com/GoldenEggOVO/xp_orb_trails/blob/26.3/examples/2.1.0example/pack/profiles/lab-events.json">Second Bounce Snow</a>.</p>
-<nav class="parameter-links" aria-label="Jump to a table"><a href="#ws-assemble">assemble</a> <a href="#ws-shed">shed</a> <a href="#ws-directional">directional</a> <a href="#ws-relief">relief</a> <a href="#ws-fracture">fracture</a> <a href="#ws-rig">rig</a> <a href="#ws-brush">brush</a> <a href="#ws-morph">morph</a> <a href="#ws-hoops">hoops</a> <a href="#ws-hand">hand</a> <a href="#ws-school">school</a> <a href="#ws-crossing">crossing</a> <a href="#ws-current">current</a> <a href="#ws-redstone">redstone</a> <a href="#ws-fusion">fusion</a> <a href="#ws-ink">ink</a> <a href="#ws-events">events</a> <a href="#ws-emitters">emitter fields</a> <a href="#ws-links">event links</a></nav>
-<div class="parameter-group"><h3 id="ws-assemble">workshop · assemble</h3>
-<p>With pickupFlash enabled, moving pixels form the first frame of an orb sprite at the pickup position. These pixel-workshop fields are validated on load.</p>
-<div class="table-wrap"><table aria-labelledby="ws-assemble"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
-<tr id="ws-assemble-field-sprite"><th scope="row"><code>sprite</code></th><td>Orb sprite ID, default sprite:orb/luna-moth</td><td>Selects the target image. A missing sprite produces no assembly.</td></tr>
-<tr id="ws-assemble-field-mode"><th scope="row"><code>mode</code></th><td>fill (default) or outline</td><td>Samples all visible cells or only their outer and hole edges.</td></tr>
-<tr id="ws-assemble-field-capturetrail"><th scope="row"><code>captureTrail</code></th><td>Boolean, default true</td><td>Starts motes at surviving shed pixels, or at the drift dots this effect emits when shed is absent. With false or no dots, motes start scattered near the orb.</td></tr>
-<tr id="ws-assemble-field-samples"><th scope="row"><code>samples</code></th><td>Integer 4–512, default 256</td><td>Caps the number of cells that fly into place. The grid samples up to 32 cells along the longest side.</td></tr>
-<tr id="ws-assemble-field-size"><th scope="row"><code>size</code></th><td>0.05–4 blocks, default 0.9</td><td>Sets the longer side of the full, untrimmed source frame in the world.</td></tr>
-<tr id="ws-assemble-field-formticks"><th scope="row"><code>formTicks</code></th><td>Integer 1–120 ticks, default 14</td><td>Time for the pixels to converge.</td></tr>
-<tr id="ws-assemble-field-holdticks"><th scope="row"><code>holdTicks</code></th><td>Integer 0–120 ticks, default 10</td><td>Time to hold the completed picture before scattering.</td></tr>
-<tr id="ws-assemble-field-disperseticks"><th scope="row"><code>disperseTicks</code></th><td>Integer 1–120 ticks, default 12</td><td>Time for the pixels to drift apart and fade.</td></tr>
-</tbody></table></div></div>
-<div class="parameter-group"><h3 id="ws-shed">workshop · shed</h3>
-<p>The moving orb sheds colored cells from its current artwork. Each sampled position leaves a four-tick hole in the workshop body.</p>
-<div class="table-wrap"><table aria-labelledby="ws-shed"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
-<tr id="ws-shed-field-mode"><th scope="row"><code>mode</code></th><td>edge (default) or all</td><td>Draws pixels from visible edges or anywhere in the visible image.</td></tr>
-<tr id="ws-shed-field-count"><th scope="row"><code>count</code></th><td>Integer 1–16, default 3</td><td>Pixels selected per moving orb per tick.</td></tr>
-<tr id="ws-shed-field-lifeticks"><th scope="row"><code>lifeTicks</code></th><td>Integer 1–120 ticks, default 20</td><td>Lifetime of each drifting pixel. Each orb retains up to 128 shed pixels.</td></tr>
-</tbody></table></div></div>
-<div class="parameter-group"><h3 id="ws-directional">workshop · directional</h3>
-<p>Give the sheet eight consecutive, equally sized groups of frames. The camera angle relative to the orb’s heading selects one group.</p>
-<div class="table-wrap"><table aria-labelledby="ws-directional"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
-<tr id="ws-directional-field-sprite"><th scope="row"><code>sprite</code></th><td>Orb sprite ID, default sprite:orb/lab-skiff</td><td>Frames must load and divide evenly into eight groups for directional display. Otherwise the renderer tries the relief or flight artwork and then the visible vanilla orb.</td></tr>
-<tr id="ws-directional-field-size"><th scope="row"><code>size</code></th><td>0.05–4 blocks, default 0.8</td><td>World length of the directional frame’s longer untrimmed side.</td></tr>
-<tr id="ws-directional-field-fps"><th scope="row"><code>fps</code></th><td>0.1–60 frames/s, default 10</td><td>Loops the frames in the selected direction group. A one-frame group stays still.</td></tr>
-<tr id="ws-directional-field-heading"><th scope="row"><code>heading</code></th><td>−360–360 degrees, default 0</td><td>Initial yaw, with 0 toward +Z. Horizontal movement sets the heading once its speed exceeds 0.005 blocks/tick.</td></tr>
-</tbody></table></div></div>
-<div class="parameter-group"><h3 id="ws-relief">workshop · relief</h3>
-<p>Extrudes each visible sample into a small, shaded box. If directional also supplies a valid frame, that frame and its size provide the relief artwork.</p>
-<div class="table-wrap"><table aria-labelledby="ws-relief"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
-<tr id="ws-relief-field-sprite"><th scope="row"><code>sprite</code></th><td>Orb sprite ID, default flightEffect</td><td>Selects the source colors and silhouette. If no sprite resolves, a visible vanilla orb can supply the artwork.</td></tr>
-<tr id="ws-relief-field-heightmap"><th scope="row"><code>heightMap</code></th><td>Orb sprite ID, default omitted</td><td>Uses mask brightness multiplied by alpha for extrusion height. With no loaded mask the source cell’s own color determines height.</td></tr>
-<tr id="ws-relief-field-size"><th scope="row"><code>size</code></th><td>0.05–4 blocks, default 0.8</td><td>Sets the longer untrimmed side for the relief sprite. The vanilla fallback uses 0.30 blocks.</td></tr>
-<tr id="ws-relief-field-depth"><th scope="row"><code>depth</code></th><td>0–3 blocks, default 0.23</td><td>Extra thickness at full brightness. A base thickness of 0.3 source pixels remains even at zero.</td></tr>
-<tr id="ws-relief-field-spin"><th scope="row"><code>spin</code></th><td>−360–360 degrees/s, default 35</td><td>Adds rotation around the vertical axis to the orb’s travel heading.</td></tr>
-<tr id="ws-relief-field-minresolution"><th scope="row"><code>minResolution</code></th><td>Integer 2–64, default 2</td><td>Lower bound for the longest-side sampling target. It must be at most maxResolution.</td></tr>
-<tr id="ws-relief-field-maxresolution"><th scope="row"><code>maxResolution</code></th><td>Integer 2–64, default 32</td><td>Upper bound for the longest-side sampling target. Sampling cannot add detail beyond the image.</td></tr>
-<tr id="ws-relief-field-pixelbudget"><th scope="row"><code>pixelBudget</code></th><td>Integer 4–16384, default 1200</td><td>The target is floor(sqrt(pixelBudget / tracked orbs)), bounded by the two resolutions. The minimum can take priority over the budget.</td></tr>
-</tbody></table></div></div>
-<div class="parameter-group"><h3 id="ws-fracture">workshop · fracture</h3>
-<p>With pickupFlash on, fragments of the orb’s current frame spin and fall away from its pickup position.</p>
-<div class="table-wrap"><table aria-labelledby="ws-fracture"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
-<tr id="ws-fracture-field-fracturemap"><th scope="row"><code>fractureMap</code></th><td>Orb sprite ID, default omitted</td><td>Dark lines (alpha ≥ 128/255 and alpha-weighted brightness &lt; 0.4) divide the image into four-connected regions. Missing or entirely inked masks use generated regions.</td></tr>
-<tr id="ws-fracture-field-shards"><th scope="row"><code>shards</code></th><td>Integer 2–32, default 7</td><td>Number of seed points when generating the break pattern. A usable fractureMap determines its own groups.</td></tr>
-<tr id="ws-fracture-field-lifeticks"><th scope="row"><code>lifeTicks</code></th><td>Integer 1–120 ticks, default 22</td><td>Total time for the pieces to travel, fall and fade.</td></tr>
-<tr id="ws-fracture-field-spread"><th scope="row"><code>spread</code></th><td>0–3, default 0.7</td><td>Scales outward displacement over the whole animation. The vertical arc remains at zero spread.</td></tr>
-</tbody></table></div></div>
-<div class="parameter-group"><h3 id="ws-rig">workshop · rig</h3>
-<p>Build an orb model from colored triangles and quads. The root follows the direction of travel. Joint arrays, hierarchy, vectors and face indices are validated. Numeric animation settings and scale are clamped. Invalid colors use their defaults.</p>
-<div class="table-wrap"><table aria-labelledby="ws-rig"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
-<tr id="ws-rig-field-scale"><th scope="row"><code>scale</code></th><td>0.1–4, default 1</td><td>Multiplies the profile’s orbScale for the entire rig, including pivot offsets.</td></tr>
-<tr id="ws-rig-field-joints"><th scope="row"><code>joints</code></th><td>Required array of 1–24 objects</td><td>Define parents before their children. The order also determines how faces are submitted.</td></tr>
-<tr id="ws-rig-field-joints-id"><th scope="row"><code>joints[].id</code></th><td>Required, unique nonblank string</td><td>Names a joint so other joints can use it as their parent.</td></tr>
-<tr id="ws-rig-field-joints-parent"><th scope="row"><code>joints[].parent</code></th><td>Earlier joint ID, default empty string</td><td>Attaches the pivot to the named joint. An empty string attaches it to the model root.</td></tr>
-<tr id="ws-rig-field-joints-vertices"><th scope="row"><code>joints[].vertices</code></th><td>Required, 3–48 [x,y,z] points, each component −8…8</td><td>Vertex positions relative to this joint’s pivot, before scale.</td></tr>
-<tr id="ws-rig-field-joints-faces"><th scope="row"><code>joints[].faces</code></th><td>Required, 1–48 arrays of 3 or 4 integer indices</td><td>Each face references this joint’s vertices in perimeter order. The first vertex is 0, the last is the vertex count minus one.</td></tr>
-<tr id="ws-rig-field-joints-pivot"><th scope="row"><code>joints[].pivot</code></th><td>[x,y,z], each −8…8, default [0,0,0]</td><td>Offset from the parent pivot in the parent’s local coordinate system.</td></tr>
-<tr id="ws-rig-field-joints-axis"><th scope="row"><code>joints[].axis</code></th><td>[x,y,z], each −8…8, length ≥ 0.001, default [0,1,0]</td><td>Local rotation axis. Its direction is normalized before use.</td></tr>
-<tr id="ws-rig-field-joints-basedegrees"><th scope="row"><code>joints[].baseDegrees</code></th><td>−360–360 degrees, default 0</td><td>Fixed rotation around the joint’s axis.</td></tr>
-<tr id="ws-rig-field-joints-swingdegrees"><th scope="row"><code>joints[].swingDegrees</code></th><td>−360–360 degrees, default 0</td><td>Amplitude of the sinusoidal swing around the base angle. Zero keeps the joint at its base angle.</td></tr>
-<tr id="ws-rig-field-joints-periodticks"><th scope="row"><code>joints[].periodTicks</code></th><td>2–600 ticks, default 16</td><td>Duration of one full swing cycle.</td></tr>
-<tr id="ws-rig-field-joints-phasedegrees"><th scope="row"><code>joints[].phaseDegrees</code></th><td>−720–720 degrees, default 0</td><td>Offsets the swing phase to stagger joints.</td></tr>
-<tr id="ws-rig-field-joints-color"><th scope="row"><code>joints[].color</code></th><td>#RRGGBB, default #5ECFC7</td><td>Solid color shared by this joint’s faces.</td></tr>
-</tbody></table></div></div>
-<div class="parameter-group"><h3 id="ws-brush">workshop · brush</h3>
-<p>Replaces the ordinary trail with a ribbon whose pressure and tilt follow the orb’s motion. Numeric ranges below are rendering clamps. Non-numeric values use the defaults.</p>
-<div class="table-wrap"><table aria-labelledby="ws-brush"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
-<tr id="ws-brush-field-width"><th scope="row"><code>width</code></th><td>0.005–1 block, default profile width</td><td>Base stroke width before pressure scaling.</td></tr>
-<tr id="ws-brush-field-nibdegrees"><th scope="row"><code>nibDegrees</code></th><td>−180–180 degrees, default 42</td><td>Sets the nib’s base angle around the path tangent.</td></tr>
-<tr id="ws-brush-field-tiltdegrees"><th scope="row"><code>tiltDegrees</code></th><td>0–180 degrees, default 75</td><td>Maximum tilt response to a bend. Zero disables turn-induced tilt.</td></tr>
-<tr id="ws-brush-field-turnpressure"><th scope="row"><code>turnPressure</code></th><td>0–4, default 1</td><td>Adds pressure as the angle of a turn increases, widening bends.</td></tr>
-<tr id="ws-brush-field-speedsensitivity"><th scope="row"><code>speedSensitivity</code></th><td>0–100, default 6</td><td>Reduces pressure at higher movement speeds. Zero removes the speed response.</td></tr>
-<tr id="ws-brush-field-memory"><th scope="row"><code>memory</code></th><td>0–0.95, default 0.48</td><td>Fraction of previous pressure and tilt retained at each path sample. Larger values smooth changes.</td></tr>
-<tr id="ws-brush-field-color"><th scope="row"><code>color</code></th><td>#RRGGBB, default profile gradient at each path position</td><td>Overrides the gradient with a single stroke color.</td></tr>
-</tbody></table></div></div>
-<div class="parameter-group"><h3 id="ws-morph">workshop · morph</h3>
-<p>Replaces the ordinary trail with a cross-section that changes from round at the head to a star, then flattens toward the tail. It uses the profile gradient and crossSectionSides or the enabled custom crossSectionRadii. Numeric ranges are rendering clamps.</p>
-<div class="table-wrap"><table aria-labelledby="ws-morph"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
-<tr id="ws-morph-field-radius"><th scope="row"><code>radius</code></th><td>0.005–1 block, default half the profile width</td><td>Base radius of the cross-section before shape and custom-radius scaling.</td></tr>
-<tr id="ws-morph-field-starpoints"><th scope="row"><code>starPoints</code></th><td>Integer 2–12, default 4</td><td>Number of star tips. The profile’s side count sets the sampling detail. Fractional counts truncate after clamping.</td></tr>
-<tr id="ws-morph-field-innerradius"><th scope="row"><code>innerRadius</code></th><td>0.05–1, default 0.35</td><td>Radius of the star’s inner vertices as a fraction of its outer radius.</td></tr>
-<tr id="ws-morph-field-starposition"><th scope="row"><code>starPosition</code></th><td>0.05–0.95, default 0.5</td><td>Position of the fully formed star along the path, measured from head (0) to tail (1).</td></tr>
-<tr id="ws-morph-field-flatness"><th scope="row"><code>flatness</code></th><td>0.001–1, default 0.045</td><td>Fraction of one cross-section axis retained at the tail. Lower values create a flatter ribbon.</td></tr>
-</tbody></table></div></div>
-<div class="parameter-group"><h3 id="ws-hoops">workshop · hoops</h3>
-<p>Places hoops along the path, then runs a spark through them on pickup, even with pickupFlash off. Order and sprite IDs are checked on load. Numeric ranges are rendering clamps.</p>
-<div class="table-wrap"><table aria-labelledby="ws-hoops"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
-<tr id="ws-hoops-field-spacing"><th scope="row"><code>spacing</code></th><td>0.08–4 blocks, default 0.4</td><td>Distance along the sampled path between consecutive hoops.</td></tr>
-<tr id="ws-hoops-field-maxrings"><th scope="row"><code>maxRings</code></th><td>Integer 2–48, default 18</td><td>Caps retained hoops per orb. Oldest hoops are discarded first. Fractional counts truncate after clamping.</td></tr>
-<tr id="ws-hoops-field-radius"><th scope="row"><code>radius</code></th><td>0.02–2 blocks, default 0.19</td><td>Base hoop radius before pickup expansion.</td></tr>
-<tr id="ws-hoops-field-width"><th scope="row"><code>width</code></th><td>0.003–0.3 blocks, default 0.018</td><td>Line thickness for geometric hoops and size of the replay spark. A sprite controls its own ring thickness.</td></tr>
-<tr id="ws-hoops-field-order"><th scope="row"><code>order</code></th><td>reverse (default), forward, or 1–48 unique integers from −48 to 47</td><td>reverse goes newest to oldest, forward the opposite. In an array, 0 is the oldest and −1 the newest. Unavailable indices are skipped, then remaining rings follow in reverse order.</td></tr>
-<tr id="ws-hoops-field-replayticks"><th scope="row"><code>replayTicks</code></th><td>2–200 ticks, default 20</td><td>Time for the spark to travel the entire replay route.</td></tr>
-<tr id="ws-hoops-field-expandticks"><th scope="row"><code>expandTicks</code></th><td>2–80 ticks, default 8</td><td>Time each hoop expands and fades after the spark arrives.</td></tr>
-<tr id="ws-hoops-field-expansion"><th scope="row"><code>expansion</code></th><td>0–8, default 1.7</td><td>Added radius as a multiple of the base radius. At the end, radius approaches base × (1 + expansion).</td></tr>
-<tr id="ws-hoops-field-color"><th scope="row"><code>color</code></th><td>#RRGGBB, default #689EB7</td><td>Color of resting hoops before the spark arrives.</td></tr>
-<tr id="ws-hoops-field-litcolor"><th scope="row"><code>litColor</code></th><td>#RRGGBB, default #FFDFA1</td><td>Color of the travelling spark and each lit hoop.</td></tr>
-<tr id="ws-hoops-field-sprite"><th scope="row"><code>sprite</code></th><td>none (default) or trail sprite ID</td><td>Uses the sprite as the hoop face perpendicular to the path. Without a loaded sprite, a 16-sided line loop is drawn.</td></tr>
-</tbody></table></div></div>
-<div class="parameter-group"><h3 id="ws-hand">workshop · hand</h3>
-<p>With pickupFlash enabled, sends an arc to the collecting player’s moving hand. Target-hand names and vectors are validated. Numeric animation ranges are rendering clamps.</p>
-<div class="table-wrap"><table aria-labelledby="ws-hand"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
-<tr id="ws-hand-field-targethand"><th scope="row"><code>targetHand</code></th><td>auto (default), main, off</td><td>Auto selects the main hand for a sword. Otherwise it uses the off hand if that hand holds a lantern or if only that hand holds an item. All other cases use the main hand.</td></tr>
-<tr id="ws-hand-field-mainpoint"><th scope="row"><code>mainPoint</code></th><td>[x,y,z], each −8…8, default [0.94,0.94,0.5]</td><td>Target in the main-hand item’s local model coordinates. Empty or hidden hands use the animated grip.</td></tr>
-<tr id="ws-hand-field-offpoint"><th scope="row"><code>offPoint</code></th><td>[x,y,z], each −8…8, default [0.5,0.38,0.5]</td><td>Corresponding point on the off-hand item. When no item pose is available, the grip is mirrored for that hand.</td></tr>
-<tr id="ws-hand-field-durationticks"><th scope="row"><code>durationTicks</code></th><td>2–200 ticks, default 18</td><td>Time from pickup until the spark reaches the hand.</td></tr>
-<tr id="ws-hand-field-archeight"><th scope="row"><code>arcHeight</code></th><td>−4–4 blocks, default 0.65</td><td>Vertical offset halfway along the flight. A negative value bends the arc downward.</td></tr>
-<tr id="ws-hand-field-width"><th scope="row"><code>width</code></th><td>0.003–0.3 blocks, default 0.032</td><td>Maximum stroke width near the spark. Also scales the spark.</td></tr>
-<tr id="ws-hand-field-color"><th scope="row"><code>color</code></th><td>#RRGGBB, default #FFD27E</td><td>Color of the spark and its trailing arc.</td></tr>
-</tbody></table></div></div>
-<div class="parameter-group"><h3 id="ws-school">workshop · school</h3>
-<p>Place an object with type = school in advanced.workshop. Fish follow each orb in two staggered lanes and steer around solid blocks.</p>
-<div class="table-wrap"><table aria-labelledby="ws-school"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
-<tr id="ws-school-field-count"><th scope="row"><code>count</code></th><td>Integer 2–12, default 6</td><td>Fish per tracked orb.</td></tr>
-<tr id="ws-school-field-spacing"><th scope="row"><code>spacing</code></th><td>0.08–0.6 blocks, default 0.24</td><td>Distance between successive rows. Increasing it also widens the two lanes.</td></tr>
-<tr id="ws-school-field-size"><th scope="row"><code>size</code></th><td>0.04–0.25 blocks, default 0.11</td><td>Base scale for the fish body. A sprite draws at 2.5 times this size.</td></tr>
-<tr id="ws-school-field-speed"><th scope="row"><code>speed</code></th><td>0.025–0.4 blocks/tick, default 0.13</td><td>Maximum approach and obstacle-avoidance speed.</td></tr>
-<tr id="ws-school-field-sprite"><th scope="row"><code>sprite</code></th><td>none or sprite:orb/name, default none</td><td>A loaded orb sprite turns with the fish. Without a loaded sprite the game draws a body and tail.</td></tr>
-<tr id="ws-school-field-color"><th scope="row"><code>color</code><br><code>secondary</code></th><td>#RRGGBB each. Defaults #8AEDCF, #FFEDAC, respectively</td><td>Body and tail/gill accent for the geometric fish. A loaded sprite uses its original colors.</td></tr>
-</tbody></table></div></div>
-<div class="parameter-group"><h3 id="ws-crossing">workshop · crossing</h3>
-<p>Use type = crossing to mark the point where two different orbs’ recent paths cross. Nearly parallel paths do not create a knot.</p>
-<div class="table-wrap"><table aria-labelledby="ws-crossing"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
-<tr id="ws-crossing-field-tolerance"><th scope="row"><code>tolerance</code></th><td>0.015–0.3 blocks, default 0.12</td><td>Maximum 3D gap between two crossing segments. Increase it to allow near misses.</td></tr>
-<tr id="ws-crossing-field-memoryticks"><th scope="row"><code>memoryTicks</code></th><td>Integer 2–50 ticks, default 20</td><td>How far back to look for the other orb’s path. Up to 256 segments are kept across orbs.</td></tr>
-<tr id="ws-crossing-field-lifetimeticks"><th scope="row"><code>lifetimeTicks</code></th><td>Integer 4–48 ticks, default 16</td><td>Knot fade-out time and cooldown for another knot from the same pair near that spot. Up to 32 knots are retained.</td></tr>
-<tr id="ws-crossing-field-color"><th scope="row"><code>color</code><br><code>secondary</code></th><td>#RRGGBB each. Defaults #8AEDCF, #FFEDAC, respectively</td><td>Knot outline and outward sparks, respectively.</td></tr>
-</tbody></table></div></div>
-<div class="parameter-group"><h3 id="ws-current">workshop · current</h3>
-<p>Use type = current to show moving fluid around an orb. Motes follow the local flow, including the vertical push or pull of bubble columns. Still fluid produces no motes.</p>
-<div class="table-wrap"><table aria-labelledby="ws-current"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
-<tr id="ws-current-field-pertick"><th scope="row"><code>perTick</code></th><td>Integer 1–3, default 1</td><td>Spawn attempts per orb per tick in moving fluid. Up to 160 motes can be active in total.</td></tr>
-<tr id="ws-current-field-speed"><th scope="row"><code>speed</code></th><td>0.025–0.4, default 0.13</td><td>Multiplier applied to the local flow vector each tick. Faster currents move motes farther.</td></tr>
-<tr id="ws-current-field-lifetimeticks"><th scope="row"><code>lifetimeTicks</code></th><td>Integer 4–48 ticks, default 16</td><td>Maximum time before a mote fades out. It also disappears upon leaving the current.</td></tr>
-<tr id="ws-current-field-color"><th scope="row"><code>color</code><br><code>secondary</code></th><td>#RRGGBB each. Defaults #8AEDCF, #FFEDAC, respectively</td><td>Long streak along the current and small cross-stroke, respectively.</td></tr>
-</tbody></table></div></div>
-<div class="parameter-group"><h3 id="ws-redstone">workshop · redstone</h3>
-<p>Use type = redstone for petals that react to power from 0 to 15. The orb samples the wire in its own block or the strongest signal from neighboring blocks.</p>
-<div class="table-wrap"><table aria-labelledby="ws-redstone"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
-<tr id="ws-redstone-field-count"><th scope="row"><code>count</code></th><td>Integer 2–12, default 6</td><td>Number of petals arranged around the orb.</td></tr>
-<tr id="ws-redstone-field-radius"><th scope="row"><code>radius</code></th><td>0.04–0.65 blocks, default 0.34</td><td>Base size controlling both the height and open span of the petals.</td></tr>
-<tr id="ws-redstone-field-response"><th scope="row"><code>response</code></th><td>both, opening, brightness. Default both</td><td>both varies opening and brightness. opening fixes brightness at 85%. brightness fixes opening at 60%. Brightness controls tint and opacity.</td></tr>
-<tr id="ws-redstone-field-color"><th scope="row"><code>color</code><br><code>secondary</code></th><td>#RRGGBB each. Defaults #8AEDCF, #FFEDAC, respectively</td><td>Low-signal and high-signal colors. With response = opening their blend stays fixed.</td></tr>
-</tbody></table></div></div>
-<div class="parameter-group"><h3 id="ws-fusion">workshop · fusion</h3>
-<p>Use type = fusion to connect nearby orbs with a luminous bridge. Its middle thickens as the orbs approach. Up to 12 bridges are drawn per frame.</p>
-<div class="table-wrap"><table aria-labelledby="ws-fusion"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
-<tr id="ws-fusion-field-range"><th scope="row"><code>range</code></th><td>0.35–3 blocks, default 1.6</td><td>Draw a bridge when center distance is above 0.03 blocks and below this value.</td></tr>
-<tr id="ws-fusion-field-radius"><th scope="row"><code>radius</code></th><td>0.04–0.65 blocks, default 0.13</td><td>Radius at either orb. The middle narrows with distance.</td></tr>
-<tr id="ws-fusion-field-color"><th scope="row"><code>color</code><br><code>secondary</code></th><td>#RRGGBB each. Defaults #8AEDCF, #FFEDAC, respectively</td><td>Bridge surface and its lengthwise highlight, respectively.</td></tr>
-</tbody></table></div></div>
-<div class="parameter-group"><h3 id="ws-ink">workshop · ink</h3>
+        <p>In <a href="#moon-burst">Moon Burst</a>, try changing only <code>spread</code> from <code>45</code> to <code>10</code> and replay the effect. To emit along an orb’s flight, copy the file into <code>orb/effects/</code>, add <code>"distance": 0.25</code>, then select it as your orb artwork. Compare the built-in Starfall <a href="https://github.com/GoldenEggOVO/xp_orb_trails/blob/26.3/common/src/main/resources/assets/xporbtrails/effects/orb/starfall.json">flight emitter</a> and <a href="https://github.com/GoldenEggOVO/xp_orb_trails/blob/26.3/common/src/main/resources/assets/xporbtrails/effects/pickup/starfall.json">pickup emitter</a>.</p><h3 id="event-graphs">Chain particles and surface effects</h3><p>For a burst on pickup or repeated emissions during flight, put an ink or events module in the profile. It uses named emitters and can spawn particles when another particle is born, collides or dies.</p><div class="parameter-group"><h3 id="ws-ink"><span class="group-name">Surface ink <small>(ink)</small></span> <code class="group-path">advanced.workshop[]</code></h3>
 <p>Use type = ink for a named particle graph. The Surface Prints example routes solid hits to a decal and water hits to a ring. ink and events use the same settings and can run side by side.</p>
 <div class="table-wrap"><table aria-labelledby="ws-ink"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
 <tr id="ws-ink-field-trigger"><th scope="row"><code>trigger</code></th><td>pickup or flight, default pickup</td><td>pickup emits on collection when pickupFlash is enabled. flight emits at intervals while the orb is tracked, including while stationary.</td></tr>
@@ -806,7 +803,7 @@
 <tr id="ws-ink-field-root"><th scope="row"><code>root</code></th><td>Required emitter name</td><td>Name of the emitter to start at the orb. Use kind = particle for a visible root because the starting position has no contact surface.</td></tr>
 <tr id="ws-ink-field-emitters"><th scope="row"><code>emitters</code></th><td>Required object, 1–24 named definitions</td><td>Each key must match [a-z0-9_-]{1,48}. Define root and every linked child here. The emitter and event-link tables below describe each definition.</td></tr>
 </tbody></table></div></div>
-<div class="parameter-group"><h3 id="ws-events">workshop · events</h3>
+<div class="parameter-group"><h3 id="ws-events"><span class="group-name">Particle events <small>(events)</small></span> <code class="group-path">advanced.workshop[]</code></h3>
 <p>Use type = events to connect particle births, impacts and deaths. The Second Bounce Snow example makes a glint at birth, snow on the second hit and an afterglow at death. Each graph supports up to 768 live particles, 128 births per tick and four child generations after the root.</p>
 <div class="table-wrap"><table aria-labelledby="ws-events"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
 <tr id="ws-events-field-trigger"><th scope="row"><code>trigger</code></th><td>pickup or flight, default pickup</td><td>pickup emits on collection when pickupFlash is enabled. flight emits at intervals while the orb is tracked, including while stationary.</td></tr>
@@ -814,7 +811,7 @@
 <tr id="ws-events-field-root"><th scope="row"><code>root</code></th><td>Required emitter name</td><td>Name of the emitter to start at the orb. Use kind = particle for a visible root because the starting position has no contact surface.</td></tr>
 <tr id="ws-events-field-emitters"><th scope="row"><code>emitters</code></th><td>Required object, 1–24 named definitions</td><td>Each key must match [a-z0-9_-]{1,48}. Define root and every linked child here. The emitter and event-link tables below describe each definition.</td></tr>
 </tbody></table></div></div>
-<div class="parameter-group"><h3 id="ws-emitters">ink / events · emitter fields</h3>
+<div class="parameter-group"><h3 id="ws-emitters"><span class="group-name">Event emitters</span> <code class="group-path">advanced.workshop[].emitters.&lt;name&gt;</code></h3>
 <p>These keys belong inside emitters.&lt;name&gt;. Count, lifetime, size, color and fading work for all three kinds. A decal or ring needs a hit normal passed through an event link.</p>
 <div class="table-wrap"><table aria-labelledby="ws-emitters"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
 <tr id="ws-emitters-field-kind"><th scope="row"><code>kind</code></th><td>particle, decal, ring. Default particle</td><td>particle moves. decal draws a square lying on the hit surface. ring draws an expanding outline on that surface.</td></tr>
@@ -835,7 +832,7 @@
 <tr id="ws-emitters-field-maxhits"><th scope="row"><code>maxHits</code></th><td>Integer 1–16, default 2</td><td>With collide enabled, this many impacts end the moving particle. collision fires before death on the last hit.</td></tr>
 <tr id="ws-emitters-field-on"><th scope="row"><code>on</code></th><td>Object, default empty</td><td>Groups child links by event. Its available keys are birth, collision and death.</td></tr>
 </tbody></table></div></div>
-<div class="parameter-group"><h3 id="ws-links">ink / events · event links</h3>
+<div class="parameter-group"><h3 id="ws-links"><span class="group-name">Child event links</span> <code class="group-path">advanced.workshop[].emitters.&lt;name&gt;.on</code></h3>
 <p>Inside emitters.&lt;name&gt;.on, each event holds an array of child links. One event can start several different emitters at the parent’s current position.</p>
 <div class="table-wrap"><table aria-labelledby="ws-links"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
 <tr id="ws-links-field-birth"><th scope="row"><code>birth</code><br><code>collision</code><br><code>death</code></th><td>Each is an optional array of 0–8 link objects, default empty</td><td>birth fires for every newborn particle, collision on an impact before bounce, death at expiry or the final allowed hit. Children start at the event location.</td></tr>
@@ -844,18 +841,7 @@
 <tr id="ws-links-field-surface"><th scope="row"><code>surface</code></th><td>any, water, lava, solid. Default any</td><td>Filter by the parent’s current contact material. Children start with that material. A moving particle clears it once it travels without a hit. Water and lava hits require collideFluids.</td></tr>
 <tr id="ws-links-field-inherit"><th scope="row"><code>inherit</code></th><td>Array of color, size, velocity. Default []</td><td>color and size replace the child’s own values. velocity adds the parent’s velocity to the child’s initial velocity and spread. A collision link receives the incoming velocity before bounce.</td></tr>
 </tbody></table></div></div>
-      </section>
-      <section class="chapter" id="test-and-share-your-look" aria-labelledby="title-test-and-share-your-look">
-        <h2 id="title-test-and-share-your-look">Test &amp; share</h2>
-        <p class="intro">Reload edited files, apply the profile again, then replay the preview and collect an orb in a world.</p>
-        <dl class="help">
-        <dt id="topic-my-file-is-missing-from-the-menu">My file is missing from the menu.</dt><dd>Check the reload result and <code>logs/latest.log</code>. File profiles and drawn effects require strict JSON with <code>"version": 1</code>. Check the role, duplicate or unknown keys, and hex color spelling. An invalid edit to an existing effect or sprite can leave its last working version visible.</dd>
-        <dt id="topic-the-original-orb-is-still-visible">The original orb is still visible.</dt><dd>Check <strong>Show Vanilla Orb</strong> and the artwork ID. An orb outside the tracking range or count limit can use the vanilla body. Turning the vanilla body off and deliberately selecting no artwork hides it.</dd>
-        <dt id="topic-the-sheet-is-rejected">The sheet is rejected.</dt><dd>Check frame dimensions, the filename, and atlas trim information. Each sheet supports up to 1,024 frames, 4,096 pixels per side and 4,194,304 pixels total. Use at most one descriptor per folder. The library supports 64 atlases and 16,777,216 pixels combined.</dd>
-        <dt id="topic-some-particles-disappear-in-a-large-burst">Some particles disappear in a large burst.</dt><dd>Each effect has a geometry budget of 96 pieces across up to eight layers. Rings, arcs and radial shapes spend several pieces per copy. An emitter keeps at most 64 live particles with a 384-quad budget. Reduce copies or segments to keep more particles visible.</dd>
-        <dt id="topic-how-do-i-send-my-look-to-another-player">How do I send my look to another player?</dt><dd>Put your JSON files in <code>profiles/</code> and your custom artwork under <code>orb/</code>, <code>pickup/</code> or <code>trail/</code>. Zip those folders together at the top level. One ZIP can include multiple profiles. Keep the filename when sharing an update.</dd>
-        <dt id="topic-how-do-i-use-a-zip-pack">How do I use a ZIP pack?</dt><dd>Choose <strong>Profiles → Open Packs Folder</strong> in the footer and put the ZIP there. Click <strong>Reload Files</strong> and select a profile labeled with the pack filename. Replace the ZIP to update it, or remove it to uninstall, then reload and select a profile.</dd></dl>
-        <p><a href="https://github.com/GoldenEggOVO/xp_orb_trails/tree/26.3/examples">Browse example packs</a> · <a href="https://github.com/GoldenEggOVO/xp_orb_trails/raw/refs/heads/26.3/examples/2.0.0example/2.0.0example.zip">Download four sprite profiles (.zip)</a></p>
+
       </section>
     </div>
     <section id="results" hidden aria-labelledby="results-title">
@@ -863,7 +849,7 @@
         <p id="count" role="status"></p><ul id="hits"></ul>
       <button id="clear" type="button">Clear search</button>
     </section>
-    <footer><a href="#guide">Back to top ↑</a><a href="https://github.com/GoldenEggOVO/xp_orb_trails/issues">Report a documentation issue ↗</a></footer>
+    <footer><span class="scope">This wiki follows the latest stable mod release (2.1.0).</span><a href="#guide">Field guide ↑</a><a href="https://github.com/GoldenEggOVO/xp_orb_trails/issues">Report a documentation issue ↗</a></footer>
   </main>
 </div>
 </body>
