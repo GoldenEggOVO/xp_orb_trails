@@ -179,12 +179,13 @@ final class OrbBodyMotion {
     }
 
     void draw(EffectFrame out, Vec3 at, double partial) {
+        if (out.full()) return;
         switch (options.type) {
             case "planet" -> drawPlanet(out, at, partial);
             case "firefly" -> {
                 SpriteSheet sheet = XpOrbTrailsClient.sprite(AssetRole.ORB, options.text("sprite", "sprite:orb/atlas-firefly"));
                 if (sheet == null) return;
-                for (int i = 0; i < points.length; i++) {
+                for (int i = 0; i < points.length && !out.full(); i++) {
                     double age = (ages[i] + partial) / 20 + phases[i] * sheet.durationMillis() / 1000;
                     Vec3 p = at.add(previous[i].lerp(points[i], partial));
                     double alpha = Math.min(1, Math.min((ages[i] + partial + 1) / 4, (ticksPerLife - ages[i]) / 5.0));
@@ -192,22 +193,26 @@ final class OrbBodyMotion {
                 }
             }
             case "magnet" -> {
+                if (out.remaining() < 2) return;
                 double pole = radius * .68;
                 out.line(at.subtract(pole, 0, 0), at, size * 1.4, 0xffce858e);
                 out.line(at, at.add(pole, 0, 0), size * 1.4, 0xff82afca);
-                for (int i = 0; i < points.length; i++) {
+                for (int i = 0; i < points.length && !out.full(); i++) {
                     Vec3 local = previous[i].lerp(points[i], partial);
                     Vec3 p = at.add(local), tangent = dipole(local, pole).scale(size);
                     out.line(p.subtract(tangent), p.add(tangent), size * .38, color);
                 }
             }
             case "tentacles" -> {
-                for (int i = 0; i < points.length; i++) {
-                    int k = i % chainNodes;
-                    if (k == 0) continue;
-                    Vec3 a = previous[i - 1].lerp(points[i - 1], partial);
-                    Vec3 b = previous[i].lerp(points[i], partial);
-                    out.line(a, b, size * (1 - .7 * k / chainNodes), color);
+                int spans = Math.min(chainNodes - 1, out.remaining() / (points.length / chainNodes));
+                for (int start = 0; start < points.length; start += chainNodes) {
+                    Vec3 a = previous[start].lerp(points[start], partial);
+                    for (int j = 1; j <= spans; j++) {
+                        int k = j * (chainNodes - 1) / spans;
+                        Vec3 b = previous[start + k].lerp(points[start + k], partial);
+                        out.line(a, b, size * (1 - .7 * k / chainNodes), color);
+                        a = b;
+                    }
                 }
             }
             case "droplet" -> {
@@ -222,6 +227,7 @@ final class OrbBodyMotion {
     }
 
     private void drawPlanet(EffectFrame out, Vec3 at, double partial) {
+        if (out.remaining() < 20) return;
         double tilt = Math.toRadians(options.number("tiltDegrees", 32, -180, 180));
         double yaw = Math.toRadians(options.number("yawDegrees", 18, -360, 360)
                 + (ticks + partial) * options.number("precessionDegrees", .6, -20, 20));
@@ -229,6 +235,8 @@ final class OrbBodyMotion {
         Vec3 u = perpendicular(normal), v = normal.cross(u);
         double width = Math.min(radius * .8, options.number("ringWidth", .026, .002, .25));
         int segments = options.count("segments", 28, 8, 48);
+        if (out.remaining() < segments + 60)
+            segments = Math.min(segments, Math.max(8, out.remaining() / 3));
         Vec3 last = u;
         for (int i = 1; i <= segments; i++) {
             Vec3 next = around(u, v, i * TAU / segments);
@@ -241,10 +249,13 @@ final class OrbBodyMotion {
 
     /** A closed surface keeps the silhouette aligned to the velocity axis from every viewpoint. */
     private static void ellipsoid(EffectFrame out, Vec3 center, Vec3 axis, double along, double across, int tint) {
+        if (out.remaining() < 12) return;
+        int bands = Math.clamp((int) Math.sqrt(out.remaining() * .6), 3, 6);
+        int sides = Math.min(10, out.remaining() / bands);
         Vec3 u = perpendicular(axis), v = axis.cross(u);
-        Vec3[] below = new Vec3[10], above = new Vec3[10];
-        for (int band = 0; band <= 6; band++) {
-            double lat = Math.PI * (band / 6.0 - .5);
+        Vec3[] below = new Vec3[sides], above = new Vec3[sides];
+        for (int band = 0; band <= bands; band++) {
+            double lat = Math.PI * (band / (double) bands - .5);
             Vec3 middle = center.add(axis.scale(along * Math.sin(lat)));
             for (int i = 0; i < above.length; i++) {
                 above[i] = middle.add(around(u, v, TAU * i / above.length).scale(across * Math.cos(lat)));

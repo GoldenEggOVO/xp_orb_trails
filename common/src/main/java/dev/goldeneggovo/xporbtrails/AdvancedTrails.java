@@ -22,13 +22,18 @@ final class AdvancedTrails {
 
     static boolean enabled(TrailConfig cfg) { return style(cfg) != null; }
 
+    static boolean crumbles(TrailConfig cfg) {
+        var style = style(cfg);
+        return style != null && style.geometry == AdvancedTrailStyle.Geometry.CRUMBLE;
+    }
+
     static double afterglowSeconds(TrailConfig cfg) {
         AdvancedTrailStyle style = style(cfg);
         if (style == null || style.particles == null) return 0;
         return style.particles.lifetime() + (style.particles.birth() == AdvancedTrailStyle.Birth.EXPIRY ? cfg.lifetimeSeconds : 0);
     }
 
-    private static AdvancedTrailStyle style(TrailConfig cfg) {
+    static AdvancedTrailStyle style(TrailConfig cfg) {
         JsonElement source = cfg.advanced == null ? null : cfg.advanced.get("trail");
         if (source == null || !source.isJsonObject()) return null;
         Cached c = cache;
@@ -47,9 +52,12 @@ final class AdvancedTrails {
                           long seed, double fade, TrailConfig cfg) {
         AdvancedTrailStyle style = style(cfg);
         if (style == null) return false;
-        if (style.geometry == AdvancedTrailStyle.Geometry.PARTICLES || fade <= 0 || samples.size() < 2) return true;
+        if (style.geometry == AdvancedTrailStyle.Geometry.PARTICLES || fade <= 0) return true;
+        if (samples.size() < 2) return false;
         int last = samples.size() - 1;
-        int count = Math.min(last, MAX_SEGMENTS);
+        int cost = style.geometry == AdvancedTrailStyle.Geometry.RIBBON ? style.strands.size() : 1;
+        int count = Math.min(Math.min(last, MAX_SEGMENTS), out.remaining() / cost);
+        if (count == 0) return false;
         var first = samples.getFirst();
         double distance = first.birthDistance();
         double length = samples.getLast().birthDistance() - distance;
@@ -58,7 +66,7 @@ final class AdvancedTrails {
             length = 0;
             for (int i = 1; i <= count; i++) length += samples.get(i * last / count).position()
                     .distanceTo(samples.get((i - 1) * last / count).position());
-            if (length <= 1e-6) return true;
+            if (length <= 1e-6) return false;
         }
         double seconds = nowNanos * 1e-9;
         double flashPhase = seconds / style.branches.flashSeconds();
@@ -112,7 +120,8 @@ final class AdvancedTrails {
                     Vec3 arcCenter = center.add(offset.scale(arc.jitter() * tip));
                     if (i > 0) out.line(lastArc, arcCenter, Math.max(0.003, width), color);
                     int span = Math.max(2, last / 14);
-                    if (branches < arc.count() && i > 0 && i < count && distance - lastBranch >= arc.length()
+                    if (out.remaining() >= count - i + 4 && branches < arc.count()
+                            && i > 0 && i < count && distance - lastBranch >= arc.length()
                             && flashPhase - Math.floor(flashPhase) < 0.75) {
                         Vec3 before = center.subtract(samples.get(Math.max(0, index - span)).position()).normalize();
                         Vec3 after = samples.get(Math.min(last, index + span)).position().subtract(center).normalize();
@@ -276,6 +285,7 @@ final class AdvancedTrails {
         void appendParticles(EffectFrame out, long now, double strength) {
             if (!alive(now) || strength <= 0) return;
             for (Particle p : particles) {
+                if (out.full()) break;
                 double age = (now - p.born) * 1e-9;
                 double progress = age / settings.lifetime();
                 if (age < 0 || progress >= 1) continue;

@@ -41,6 +41,9 @@ public final class TrailPreviewScreen extends Screen {
     private EmitterView advancedView;
     private AdvancedTrailPreview advancedTrail;
     private BodyPickupPreview advancedOrb;
+    private com.google.gson.JsonObject modules;
+    private MenuEffects effects;
+    private Component omitted, trailLabel;
 
     public TrailPreviewScreen(Screen parent) {
         super(Component.translatable("screen.xporbtrails.preview_title"));
@@ -83,17 +86,33 @@ public final class TrailPreviewScreen extends Screen {
         int x0 = width / 2 - canvasW / 2;
         int y0 = 30;
         extractPreview(graphics, x0, y0, canvasW, canvasH, false);
-        var advanced = XpOrbTrailsClient.CONFIG.advanced;
-        if (advanced.has("workshop"))
-            graphics.centeredText(font, Component.translatable("screen.xporbtrails.preview_workshop"), width / 2, y0 + 4, 0xffd0e9d5);
-        else if (advanced.has("scene") || advanced.has("optics"))
-            graphics.centeredText(font, Component.translatable("screen.xporbtrails.preview_world_rules"), width / 2, y0 + 4, 0xffd0e9d5);
     }
 
     public void extractPreview(GuiGraphicsExtractor graphics, int x, int y, int w, int h, boolean compact) {
+        var c = XpOrbTrailsClient.CONFIG;
+        if (modules != c.advanced) {
+            modules = c.advanced;
+            effects = new MenuEffects(c);
+            var worldOnly = effects.worldOnly();
+            omitted = worldOnly.isEmpty() ? null : TrailConfigScreen.text("world_only", TrailConfigScreen.modules(worldOnly));
+            trailLabel = TrailConfigScreen.modules(effects.trails());
+            advancedView = null;
+        }
         graphics.enableScissor(x, y, x + w, y + h);
         drawBackdrop(graphics, x, y, w, h, compact);
-        drawPreview(graphics, x, y, w, h, compact);
+        var notice = c.enabled ? omitted : TrailConfigScreen.text("effects_disabled");
+        var lines = notice == null ? List.<net.minecraft.util.FormattedCharSequence>of() : font.split(notice, w - 18);
+        int rows = Math.min(lines.size(), Math.max(1, (h / 3 - 8) / font.lineHeight));
+        int noticeHeight = rows == 0 ? 0 : rows * font.lineHeight + 8;
+        drawPreview(graphics, x, y, w, h, compact, noticeHeight);
+        if (rows != 0) {
+            int start = lines.size() == rows ? 0 : Math.floorMod(System.nanoTime() / 2_000_000_000L, lines.size() - rows + 1);
+            int top = compact ? y : y + 42;
+            graphics.fill(x + 1, top, x + w - 1, top + rows * font.lineHeight + 8, 0xFF1A2C27);
+            for (int i = 0; i < rows; i++) {
+                graphics.text(font, lines.get(start + i), x + 9, top + 4 + i * font.lineHeight, 0xFFFFD994, false);
+            }
+        }
         graphics.disableScissor();
     }
 
@@ -109,7 +128,7 @@ public final class TrailPreviewScreen extends Screen {
         if (!compact) graphics.outline(x, y, w, h, TrailConfigScreen.RULE);
     }
 
-    private void drawPreview(GuiGraphicsExtractor graphics, int x, int y, int w, int h, boolean compact) {
+    private void drawPreview(GuiGraphicsExtractor graphics, int x, int y, int w, int h, boolean compact, int noticeHeight) {
         TrailConfig c = XpOrbTrailsClient.CONFIG;
         var canvas = new ScreenRectangle(x, y, w, h);
         SpriteSheet trailSprite = XpOrbTrailsClient.sprite(AssetRole.TRAIL, c.trailSprite);
@@ -118,7 +137,7 @@ public final class TrailPreviewScreen extends Screen {
         boolean bodyTrail = "body".equals(c.trailSprite);
         boolean customTrail = bodyTrail || trailSprite != null;
         boolean customTube = !customTrail && c.usesCustomCrossSection();
-        boolean hasAdvancedTrail = c.enabled && AdvancedTrails.enabled(c);
+        boolean hasAdvancedTrail = c.enabled && effects.replacesTrail();
         boolean hasAdvancedOrb = c.enabled && (c.advanced.has("body") || c.advanced.has("pickup"));
         CustomEffect pickup = XpOrbTrailsClient.effect(AssetRole.PICKUP, c.pickupFlashStyle);
         SpriteSheet pickupSprite = XpOrbTrailsClient.sprite(AssetRole.PICKUP, c.pickupFlashStyle);
@@ -137,15 +156,22 @@ public final class TrailPreviewScreen extends Screen {
         int left = x + (scaledView ? margin : 28);
         int right = x + w - (scaledView ? margin : 30);
         int centerY = y + h / 2 + (scaledView ? 0 : 8);
+        if (noticeHeight > 0) {
+            int top = compact ? Math.max(22, noticeHeight) : 42 + noticeHeight;
+            int bottom = compact ? 22 : 0;
+            centerY = y + (top + h - bottom) / 2;
+        }
 
         if (!compact) {
-            Component mode = hasAdvancedTrail ? Component.translatable("screen.xporbtrails.preview_advanced_trail")
+            Component mode = hasAdvancedTrail ? trailLabel
                     : customTrail ? Component.translatable("screen.xporbtrails.trail_sprite_mode").append(": ")
                     .append(previewLayout(c, trailSprite)) : Component.translatable("screen.xporbtrails.preview_mode")
                     .append(": ").append(Component.translatable("screen.xporbtrails.mode." + c.colorMode));
-            Component flash = Component.translatable("screen.xporbtrails.preview_flash").append(": ")
-                    .append(c.pickupFlash && c.advanced.has("pickup") ? Component.translatable("screen.xporbtrails.profile_effect")
-                            : TrailConfigScreen.effectLabel(AssetRole.PICKUP, c.pickupFlash ? c.pickupFlashStyle : "none"));
+            var flash = Component.translatable("screen.xporbtrails.preview_flash").append(": ");
+            if (c.pickupFlash && !effects.pickup().isEmpty()) {
+                flash.append(TrailConfigScreen.modules(effects.pickup()));
+                if (effects.extraFlash(c)) flash.append(" + ").append(TrailConfigScreen.effectLabel(AssetRole.PICKUP, c.pickupFlashStyle));
+            } else flash.append(TrailConfigScreen.effectLabel(AssetRole.PICKUP, c.pickupFlash ? c.pickupFlashStyle : "none"));
             Component flightLabel = Component.translatable("screen.xporbtrails.flight_effect").append(": ")
                     .append(c.advanced.has("body") ? Component.translatable("screen.xporbtrails.profile_effect")
                             : TrailConfigScreen.effectLabel(AssetRole.ORB, c.flightEffect));
@@ -155,16 +181,11 @@ public final class TrailPreviewScreen extends Screen {
         }
 
         int samples = Math.max(36, Math.min(90, w / 6));
-        double visibleLength = Math.min(1.0, 0.28 + c.lifetimeSeconds / 7.5);
-        double tailStart = Math.max(0.0, travel - visibleLength);
-        if (customTrail || customTube) {
-            tailStart = TrailEffects.smooth(Math.max(0, seconds - c.lifetimeSeconds) / TRAVEL_SECONDS);
-        }
+        double tailStart = TrailEffects.smooth(Math.max(0, seconds - c.lifetimeSeconds) / TRAVEL_SECONDS);
         double flashProgress = pickupProgress(cycle, flashSeconds);
         boolean reflow = c.pickupFlash && pickup != null && pickup.reflow && flashProgress >= 0;
         boolean pulse = c.flightPulse && cycle < TRAVEL_SECONDS;
         double front = reflow ? TrailEffects.reflowFront(flashProgress) : TrailEffects.pulseFront(seconds, c.pulseSpeed);
-        double bandWidth = reflow ? TrailEffects.reflowBandWidth(c.pickupFlashSize) : 0.12;
         double fade = reflow ? (flashProgress < 1 ? 1 : 0) : 1.0 - TrailEffects.smooth((cycle - TRAVEL_SECONDS) / c.pickupFadeSeconds);
         PreviewFrame advanced = null;
         if (hasAdvancedTrail || hasAdvancedOrb) {
@@ -175,12 +196,12 @@ public final class TrailPreviewScreen extends Screen {
                 advancedOrb = new BodyPickupPreview();
             }
             advanced = new PreviewFrame(graphics, canvas, view);
-            if (hasAdvancedTrail) {
+            if (hasAdvancedTrail && !reflow) {
                 advancedTrail.append(advanced, c, view::flight, (long) (elapsed / period), cycle, TRAVEL_SECONDS, fade);
                 advanced.flush();
             }
         }
-        if (c.enabled && !hasAdvancedTrail && customTrail && fade > 0 && travel > tailStart) {
+        if (c.enabled && (!hasAdvancedTrail || reflow) && customTrail && fade > 0 && travel > tailStart) {
             long fadeNow = (long) (seconds * 1.0E9), now = (long) (cycle * 1.0E9);
             double reflowProgress = reflow ? flashProgress : -1;
             if (bodyTrail || (c.fixedStamps && "stamps".equals(c.trailSpriteMode))) {
@@ -212,32 +233,9 @@ public final class TrailPreviewScreen extends Screen {
                 }
             }
         }
-        if (c.enabled && !hasAdvancedTrail && customTube && fade > 0 && travel > tailStart) {
-            drawCustomTube(graphics, canvas, c, left, right, centerY, h, pixelsPerBlock, tailStart, travel,
+        if (c.enabled && (!hasAdvancedTrail || reflow) && !customTrail && fade > 0 && travel > tailStart) {
+            drawTube(graphics, canvas, c, left, right, centerY, h, pixelsPerBlock, tailStart, travel,
                     Math.min(samples, 44), seconds, fade, reflow ? flashProgress : -1, pulse);
-        }
-        for (int i = 0; c.enabled && !hasAdvancedTrail && !customTrail && !customTube && fade > 0 && i < samples; i++) {
-            double q = i / (double) (samples - 1);
-            double p = tailStart + (travel - tailStart) * q;
-            int px = left + (int) Math.round((right - left) * p);
-            int py = pathY(centerY, h, p, seconds);
-            double shape = TrailRenderer.widthScale(c, q);
-            int radius = Math.max(1, Math.min(11, (int) Math.round(c.width * 22.0 * shape)));
-            int rgb = colorAt(c, q, seconds);
-            int alpha = clamp255((int) (255 * c.effectStrength * fade * (0.14 + q * 0.86)));
-            if (reflow || pulse) {
-                double light = TrailEffects.band(q, front, bandWidth);
-                double visibility = reflow ? TrailEffects.reflowVisibility(q, front) : 1;
-                double strength = reflow ? c.pickupFlashStrength : 0.70;
-                int color = TrailEffects.bandColor(rgb, c.effectStrength * fade * (0.14 + q * 0.86),
-                        c.effectStrength * strength, light, visibility);
-                alpha = color >>> 24;
-                if (alpha == 0) continue;
-                rgb = color & 0xFFFFFF;
-                radius = Math.max(1, (int) Math.round(radius * (1 + 0.28 * light)));
-            }
-            if (c.additiveGlow) glowSquare(graphics, px, py, radius, rgb, alpha);
-            else graphics.fill(px - radius, py - radius, px + radius + 1, py + radius + 1, (alpha << 24) | rgb);
         }
 
         int headX = left + (int) Math.round((right - left) * travel);
@@ -246,6 +244,7 @@ public final class TrailPreviewScreen extends Screen {
             drawBody(graphics, canvas, headX, headY, seconds, c, flightSprite, flight, pixelsPerBlock, 1, c.effectStrength, 1);
         }
         if (hasAdvancedOrb) {
+            advanced.strength = c.effectStrength;
             advancedOrb.append(advanced, c, advancedView::flight, (long) (elapsed / period), cycle, TRAVEL_SECONDS);
             advanced.flush();
         }
@@ -258,7 +257,7 @@ public final class TrailPreviewScreen extends Screen {
             } else if (pickup != null) {
                 double p = reflow ? tailStart + (travel - tailStart) * front : travel;
                 int centerX = left + (int) Math.round((right - left) * p);
-                double pathSeconds = customTrail ? crossingTime(p) : seconds;
+                double pathSeconds = reflow ? crossingTime(p) : seconds;
                 drawEffectPieces(graphics, canvas, centerX, pathY(centerY, h, p, pathSeconds), flashProgress, c, seconds,
                         pickup, pixelsPerBlock * 0.24 * c.pickupFlashSize, c.effectStrength * c.pickupFlashStrength);
             }
@@ -266,7 +265,7 @@ public final class TrailPreviewScreen extends Screen {
 
         if (particles) {
             var view = new EmitterView(left, right, centerY, h, pixelsPerBlock);
-            drawEmissions(graphics, canvas, c, view, (long) (elapsed / period), cycle, flight, pickup, tailStart, customTrail);
+            drawEmissions(graphics, canvas, c, view, (long) (elapsed / period), cycle, flight, pickup, tailStart);
         } else {
             emitterView = null;
             flightEmission = pickupEmission = null;
@@ -275,10 +274,10 @@ public final class TrailPreviewScreen extends Screen {
         if (compact) {
             graphics.fill(x, y, x + w, y + 22, 0xFF1A2C27);
             graphics.fill(x, y + h - 22, x + w, y + h, 0xFF1A2C27);
-            graphics.text(font, Component.translatable("screen.xporbtrails.preview_live"),
+            if (c.enabled && omitted == null) graphics.text(font, Component.translatable("screen.xporbtrails.preview_live"),
                     x + 9, y + 7, TrailConfigScreen.TEXT, false);
             if (hasAdvancedTrail || customTrail) {
-                Component label = hasAdvancedTrail ? Component.translatable("screen.xporbtrails.preview_advanced_trail")
+                Component label = hasAdvancedTrail ? trailLabel
                         : previewLayout(c, trailSprite);
                 graphics.text(font, font.plainSubstrByWidth(label.getString(), w - 18), x + 9, y + h - 15,
                         TrailConfigScreen.TEXT, false);
@@ -368,21 +367,22 @@ public final class TrailPreviewScreen extends Screen {
         return Component.translatable("screen.xporbtrails.cross_section.custom", c.crossSectionRadii.length);
     }
 
-    private void drawCustomTube(GuiGraphicsExtractor graphics, ScreenRectangle canvas, TrailConfig config,
+    private void drawTube(GuiGraphicsExtractor graphics, ScreenRectangle canvas, TrailConfig config,
                                 int left, int right, int centerY, int height, double pixelsPerBlock, double start, double end, int samples,
                                 double seconds, double fade, double reflow, boolean pulse) {
         var path = new ArrayList<TrailRenderer.Sample>(samples);
         for (int i = 0; i < samples; i++) {
             double p = start + (end - start) * i / (samples - 1);
             double x = (right - left) * p / pixelsPerBlock;
-            double y = (centerY - pathHeight(centerY, height, p, seconds)) / pixelsPerBlock;
+            double y = (centerY - pathHeight(centerY, height, p, crossingTime(p))) / pixelsPerBlock;
             // Include travel toward the viewer so the projected sides can be seen around bends.
             path.add(new TrailRenderer.Sample(new Vec3(x, y, x * 0.65), (long) (crossingTime(p) * 1.0E9)));
         }
-        var vertices = new ArrayList<EffectVertex>(4 * config.crossSectionRadii.length * (samples - 1));
+        int sides = config.usesCustomCrossSection() ? config.crossSectionRadii.length : config.crossSectionSides;
+        var vertices = new ArrayList<EffectVertex>(4 * (sides == 2 ? 1 : sides) * (samples - 1));
         TrailRenderer.emitStyledTube((x, y, z, color) -> vertices.add(new EffectVertex(
                         (float) (left + x * pixelsPerBlock), (float) (centerY - y * pixelsPerBlock), color)),
-                path, Vec3.ZERO, (long) (seconds * 1.0E9), (long) (config.lifetimeSeconds * 1.0E9),
+                path, new Vec3(0, 0, 1000), (long) (seconds * 1.0E9), (long) (config.lifetimeSeconds * 1.0E9),
                 config, config.effectStrength * fade, reflow, pulse, previousTubeRing, tubeRing);
         submitEffect(graphics, canvas, vertices);
     }
@@ -424,15 +424,6 @@ public final class TrailPreviewScreen extends Screen {
                         x + (int) Math.ceil(intersections[i + 1]), y + row + 1, 0xFF000000 | rgb);
             }
         }
-    }
-
-    private void glowSquare(GuiGraphicsExtractor graphics, int x, int y, int radius, int rgb, int alpha) {
-        int outer = radius + 4;
-        graphics.fill(x - outer, y - outer, x + outer + 1, y + outer + 1, (alpha / 7 << 24) | rgb);
-        int middle = radius + 2;
-        graphics.fill(x - middle, y - middle, x + middle + 1, y + middle + 1, (alpha / 3 << 24) | rgb);
-        graphics.fill(x - radius, y - radius, x + radius + 1, y + radius + 1, (alpha << 24) | rgb);
-        if (radius >= 3) graphics.fill(x - radius / 2, y - radius / 2, x + radius / 2 + 1, y + radius / 2 + 1, (Math.min(255, alpha + 55) << 24) | 0xE8FFD8);
     }
 
     private void drawBody(GuiGraphicsExtractor graphics, ScreenRectangle canvas, int x, int y, double seconds, TrailConfig c,
@@ -482,6 +473,7 @@ public final class TrailPreviewScreen extends Screen {
         private final GuiGraphicsExtractor graphics;
         private final ScreenRectangle canvas;
         private final EmitterView view;
+        private double strength = 1;
 
         PreviewFrame(GuiGraphicsExtractor graphics, ScreenRectangle canvas, EmitterView view) {
             this.graphics = graphics;
@@ -501,13 +493,14 @@ public final class TrailPreviewScreen extends Screen {
         }
 
         @Override void quad(Vec3 a, Vec3 b, Vec3 c, Vec3 d, int argb) {
-            if (argb >>> 24 == 0) return;
+            int color = scaled(argb, strength);
+            if (color >>> 24 == 0) return;
             double depth = (a.dot(VIEW) + b.dot(VIEW) + c.dot(VIEW) + d.dot(VIEW)) / 4;
             layers.add(new Layer(depth, vertices -> {
-                var pa = project(a, argb);
-                var pb = project(b, argb);
-                var pc = project(c, argb);
-                var pd = project(d, argb);
+                var pa = project(a, color);
+                var pb = project(b, color);
+                var pc = project(c, color);
+                var pd = project(d, color);
                 // Vanilla GUI culls clockwise screen faces; world ribbons are double-sided.
                 boolean reverse = (pb.x - pa.x) * (pd.y - pa.y) - (pb.y - pa.y) * (pd.x - pa.x) > 0;
                 vertices.add(pa);
@@ -518,13 +511,14 @@ public final class TrailPreviewScreen extends Screen {
         }
 
         @Override void sprite(SpriteSheet sheet, Vec3 center, double size, double age, int argb, double rotation) {
-            if (sheet == null || size <= 0 || argb >>> 24 == 0) return;
+            int color = scaled(argb, strength);
+            if (sheet == null || size <= 0 || color >>> 24 == 0) return;
             var frame = sheet.frameAt(age, sheet.loop());
             if (frame == null) return;
             layers.add(new Layer(center.dot(VIEW), vertices -> {
                 submit(vertices);
-                var p = project(center, argb);
-                SpriteRenderer.guiTinted(graphics, sheet, frame, p.x, p.y, size * view.pixelsPerBlock, argb, rotation);
+                var p = project(center, color);
+                SpriteRenderer.guiTinted(graphics, sheet, frame, p.x, p.y, size * view.pixelsPerBlock, color, rotation);
             }));
         }
 
@@ -563,7 +557,7 @@ public final class TrailPreviewScreen extends Screen {
 
     private void drawEmissions(GuiGraphicsExtractor graphics, ScreenRectangle canvas, TrailConfig c, EmitterView view,
                                long index, double cycle, CustomEffect flight, CustomEffect pickup,
-                               double tailStart, boolean customTrail) {
+                               double tailStart) {
         if (!view.equals(emitterView) || index != emitterCycle) {
             emitterView = view;
             emitterCycle = index;
@@ -588,7 +582,7 @@ public final class TrailPreviewScreen extends Screen {
             pickupEmission = EffectEmission.pickup(pickup, 2, collected, view.flight(TRAVEL_SECONDS), duration,
                     pickup.reflow ? t -> {
                         double p = tailStart + (1 - tailStart) * TrailEffects.reflowFront(t / duration);
-                        return view.source(p, customTrail ? crossingTime(p) : TRAVEL_SECONDS);
+                        return view.source(p, crossingTime(p));
                     } : null);
         }
         drawParticles(graphics, canvas, c, view, pickupEmission.sample(now), cycle);
@@ -679,8 +673,6 @@ public final class TrailPreviewScreen extends Screen {
         return TrailEffects.colorAt(c, p, seconds, 0.88F);
     }
 
-
-    private static int clamp255(int value) { return Math.max(0, Math.min(255, value)); }
 
     @Override
     public void onClose() {

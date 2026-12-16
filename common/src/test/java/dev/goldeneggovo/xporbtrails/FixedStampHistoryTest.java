@@ -103,6 +103,11 @@ class FixedStampHistoryTest {
         assertTrue(selected.vanilla());
         assertSame(sheet, selected.sprite());
         assertEquals(0, library.reload());
+        assertEquals(selected, FixedStampHistory.Source.selected(cfg, library.sheets(), Map.of()));
+        Files.writeString(folder.resolve("body.json"), """
+                {"frameWidth":1,"frameHeight":1,"fps":12,"loop":false}
+                """);
+        assertEquals(0, library.reload());
         assertNotEquals(selected, FixedStampHistory.Source.selected(cfg, library.sheets(), Map.of()));
         cfg.showVanillaOrb = false;
         assertTrue(FixedStampHistory.Source.selected(cfg, Map.of(), Map.of()).vanilla());

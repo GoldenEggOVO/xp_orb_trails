@@ -15,6 +15,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.AtomicMoveNotSupportedException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import org.slf4j.Logger;
@@ -27,6 +28,8 @@ public final class XpOrbTrailsClient {
             .setPrettyPrinting().create();
     public static TrailConfig CONFIG = new TrailConfig();
     private static Path configPath;
+    private static final List<String> configWarnings = new ArrayList<>();
+    private static boolean protectOriginal;
     private static Path assetDirectory;
     private static ConfigDefaults configDefaults;
     private static FileTrailStyles styleLibrary;
@@ -42,6 +45,9 @@ public final class XpOrbTrailsClient {
         styleLibrary = new FileTrailStyles(assetDirectory, configDefaults::create);
         effectLibrary = new EffectLibrary(assetDirectory);
         spriteLibrary = new SpriteLibrary(assetDirectory);
+        configWarnings.clear();
+        protectOriginal = false;
+        PackDiagnostics.clear();
         configDefaults.reload();
         CONFIG = defaults();
         if (Files.exists(configPath)) {
@@ -49,20 +55,56 @@ public final class XpOrbTrailsClient {
                 try (Reader reader = Files.newBufferedReader(configPath)) {
                     JsonObject settings = GSON.fromJson(reader, JsonObject.class);
                     if (settings == null) throw new JsonParseException("Expected a JSON object");
-                    CONFIG = GSON.fromJson(settings, TrailConfig.class).sanitized();
+                    recoverAdvancedType(settings, "");
+                    var saved = settings.get("savedProfiles");
+                    if (saved != null && saved.isJsonArray()) {
+                        int index = 0;
+                        for (var item : saved.getAsJsonArray()) {
+                            if (item.isJsonObject()) recoverAdvancedType(item.getAsJsonObject(), "savedProfiles[" + index + "].");
+                            index++;
+                        }
+                    }
+                    CONFIG = GSON.fromJson(settings, TrailConfig.class).sanitized(XpOrbTrailsClient::warnConfig);
+                    protectOriginal = !configWarnings.isEmpty();
                     CONFIG.resolveCrossSection(settings.has("crossSectionSides"), settings.has("crossSectionRadii"),
                             settings.has("customCrossSectionEnabled"));
                 }
-                saveConfig();
             } catch (IOException | JsonParseException | IllegalArgumentException exception) {
                 LOGGER.warn("Could not read XP Orb Trails config; backing it up and restoring defaults", exception);
                 CONFIG = defaults();
-                if (backupBrokenConfig()) saveConfig();
+                protectOriginal = true;
+                warnConfig("Could not load " + configPath + ": " + exception.getMessage());
+                if (exception instanceof IOException) {
+                    LOGGER.warn("Leaving the unreadable file in place");
+                } else {
+                    saveConfig();
+                }
             }
         } else {
             saveConfig();
         }
         reloadLibraries();
+    }
+
+    private static void recoverAdvancedType(JsonObject obj, String path) {
+        if (obj.has("advanced") && !obj.get("advanced").isJsonObject()) {
+            warnConfig(path + "advanced: expected object, using default");
+            obj.remove("advanced");
+        }
+    }
+
+    private static void warnConfig(String message) {
+        LOGGER.warn("Config {}: {}", configPath, message);
+        configWarnings.add(configPath.getFileName() + ": " + message);
+    }
+
+    static Path configPath() { return configPath; }
+
+    static List<String> diagnostics() {
+        var all = new ArrayList<>(configWarnings);
+        PackReferences.checkCurrent(CONFIG, all::add);
+        all.addAll(PackDiagnostics.messages());
+        return List.copyOf(all);
     }
 
     static Path assetDirectory() {
@@ -94,6 +136,7 @@ public final class XpOrbTrailsClient {
             LOGGER.warn("Could not reload trail styles before client initialization");
             return 1;
         }
+        PackDiagnostics.clear();
         return configDefaults.reload() + reloadLibraries();
     }
 
@@ -110,6 +153,7 @@ public final class XpOrbTrailsClient {
                 }
             }
             errors += effectLibrary.reload(packs.effects) + spriteLibrary.reload(packs.sprites);
+            packs.checkReferences(CONFIG, styleLibrary.styles());
             SpriteRenderer.reload();
             return errors;
         }
@@ -131,13 +175,22 @@ public final class XpOrbTrailsClient {
         return new TrailConfigScreen(parent);
     }
 
-    public static void saveConfig() {
+    static Path exportProfile(boolean includeAssets) throws IOException {
+        return PackExporter.export(assetDirectory, CONFIG, includeAssets);
+    }
+
+    public static boolean saveConfig() {
         if (configPath == null) throw new IllegalStateException("XP Orb Trails has not been initialized");
-        Path temporaryPath = configPath.resolveSibling(configPath.getFileName() + ".tmp");
+        Path temporaryPath = null;
         try {
             Files.createDirectories(configPath.getParent());
+            temporaryPath = Files.createTempFile(configPath.getParent(), "xp_orb_trails-", ".tmp");
             try (Writer writer = Files.newBufferedWriter(temporaryPath)) {
                 GSON.toJson(CONFIG.sanitized(), writer);
+            }
+            if (protectOriginal && Files.exists(configPath)) {
+                if (!backupBrokenConfig()) return false;
+                protectOriginal = false;
             }
             try {
                 Files.move(temporaryPath, configPath, StandardCopyOption.REPLACE_EXISTING,
@@ -145,12 +198,17 @@ public final class XpOrbTrailsClient {
             } catch (AtomicMoveNotSupportedException exception) {
                 Files.move(temporaryPath, configPath, StandardCopyOption.REPLACE_EXISTING);
             }
-        } catch (IOException exception) {
+            return true;
+        } catch (IOException | com.google.gson.JsonIOException exception) {
             LOGGER.error("Could not save XP Orb Trails config to {}", configPath, exception);
-            try {
-                Files.deleteIfExists(temporaryPath);
-            } catch (IOException cleanupException) {
-                LOGGER.debug("Could not remove temporary XP Orb Trails config {}", temporaryPath, cleanupException);
+            return false;
+        } finally {
+            if (temporaryPath != null) {
+                try {
+                    Files.deleteIfExists(temporaryPath);
+                } catch (IOException cleanupException) {
+                    LOGGER.debug("Could not remove temporary config {}", temporaryPath, cleanupException);
+                }
             }
         }
     }
@@ -161,8 +219,8 @@ public final class XpOrbTrailsClient {
             String name = configPath.getFileName() + ".broken" + (suffix == 0 ? "" : "-" + suffix);
             Path backupPath = configPath.resolveSibling(name);
             try {
-                Files.move(configPath, backupPath);
-                LOGGER.warn("Saved the unreadable config as {}", backupPath);
+                Files.copy(configPath, backupPath);
+                LOGGER.warn("Backed up the original config as {}", backupPath);
                 return true;
             } catch (FileAlreadyExistsException ignored) {
                 // Preserve every previous backup.

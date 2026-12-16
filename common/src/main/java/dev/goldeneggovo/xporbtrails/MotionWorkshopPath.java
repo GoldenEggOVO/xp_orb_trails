@@ -100,18 +100,25 @@ final class MotionWorkshopPath {
     }
 
     void drawBrush(EffectFrame out, OrbEffectOptions o, TrailConfig cfg, double now, Vec3 head) {
+        drawBrush(out, o, cfg, now, head, 1);
+    }
+
+    void drawBrush(EffectFrame out, OrbEffectOptions o, TrailConfig cfg, double now, Vec3 head, double fade) {
         Vec3 lastLeft = null, lastRight = null;
         double angle = Math.toRadians(o.number("nibDegrees", 42, -180, 180));
         double width = o.number("width", cfg.width, .005, 1);
-        for (int i = 0; i < nodes.size(); i++) {
+        int segments = Math.min(nodes.size() - 1, out.remaining());
+        if (segments < 1) return;
+        for (int step = 0; step <= segments; step++) {
+            int i = step * (nodes.size() - 1) / segments;
             Node node = nodes.get(i);
-            double life = opacity(node, now, cfg);
+            double life = opacity(node, now, cfg) * fade;
             Vec3 axis = OrbEffectOptions.around(node.normal, node.tangent.cross(node.normal), angle + node.tilt);
             Vec3 center = i + 1 == nodes.size() && head != null ? head : node.p;
             Vec3 side = axis.scale(width * node.pressure * .5);
             Vec3 left = center.add(side), right = center.subtract(side);
             if (lastLeft != null && life > 0) {
-                int color = OrbEffectOptions.fade(o.color("color", cfg.gradientColor(progress(node))), life);
+                int color = OrbEffectOptions.fade(o.color("color", TrailEffects.colorAt(cfg, progress(node), now / 20, .88F)), life);
                 out.quad(lastLeft, left, right, lastRight, color);
             }
             lastLeft = left;
@@ -120,6 +127,10 @@ final class MotionWorkshopPath {
     }
 
     void drawMorph(EffectFrame out, OrbEffectOptions o, TrailConfig cfg, double now, Vec3 head) {
+        drawMorph(out, o, cfg, now, head, 1);
+    }
+
+    void drawMorph(EffectFrame out, OrbEffectOptions o, TrailConfig cfg, double now, Vec3 head, double fade) {
         if (nodes.size() < 2) return;
         int sides = cfg.usesCustomCrossSection() ? cfg.crossSectionRadii.length : cfg.crossSectionSides;
         double radius = o.number("radius", cfg.width * .5, .005, 1);
@@ -127,13 +138,17 @@ final class MotionWorkshopPath {
         double inner = o.number("innerRadius", .35, .05, 1), flat = o.number("flatness", .045, .001, 1);
         double middle = o.number("starPosition", .50, .05, .95);
         Vec3[] previous = null;
-        for (int j = 0; j < nodes.size(); j++) {
+        int segments = Math.min(nodes.size() - 1, out.remaining() / (sides == 2 ? 1 : sides));
+        if (segments < 1) return;
+        for (int step = 0; step <= segments; step++) {
+            int j = step * (nodes.size() - 1) / segments;
             Node node = nodes.get(j);
             double fromHead = 1 - progress(node);
             Vec3 center = head != null && j == nodes.size() - 1 ? head : node.p;
             Vec3 b = node.tangent.cross(node.normal);
             Vec3[] ring = new Vec3[sides];
-            int color = OrbEffectOptions.fade(cfg.gradientColor(1 - fromHead), opacity(node, now, cfg));
+            int color = OrbEffectOptions.fade(o.color("color", TrailEffects.colorAt(cfg, 1 - fromHead, now / 20, .88F)),
+                    opacity(node, now, cfg) * fade);
             for (int i = 0; i < sides; i++) {
                 double theta = Math.TAU * i / sides;
                 Vec3 section = section(theta, fromHead, tips, inner, flat, middle);
@@ -198,6 +213,7 @@ final class MotionWorkshopPath {
                 out.decal(sheet, sheet.frameAt(Math.max(0, age) / 20, sheet.loop()), r.p, r.tangent, size * 2, color);
                 continue;
             }
+            if (out.remaining() < 16) break;
             Vec3 normal = AdvancedTrails.initialNormal(r.tangent), binormal = r.tangent.cross(normal);
             Vec3 prev = r.p.add(normal.scale(size));
             for (int i = 1; i <= 16; i++) {

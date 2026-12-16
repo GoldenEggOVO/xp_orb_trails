@@ -85,7 +85,8 @@ class TrailHistoryTest {
             flow.invoke(trail, strength);
             assertEquals(new Vec3(1, 0, 0), position(points.getLast()));
             assertEquals(times, points.stream().map(point -> field(point, "time")).toList());
-            assertTrue(position(points.getFirst()).x > 0.0);
+            if (strength == 0) assertEquals(Vec3.ZERO, position(points.getFirst()));
+            else assertTrue(position(points.getFirst()).x > 0.0);
             assertTrue(position(points.getFirst()).x < position(points.get(1)).x);
         }
     }

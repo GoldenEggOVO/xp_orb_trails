@@ -137,12 +137,28 @@ final class PixelWorkshop {
     }
 
     static boolean replacesFlightSprite() {
-        return Workshop.options("shed") != null;
+        if (Workshop.options("shed") != null) return true;
+        String id = XpOrbTrailsClient.CONFIG.flightEffect;
+        var relief = options("relief");
+        if (relief != null && id.equals(relief.text("sprite", id))) return true;
+        var directional = options("directional");
+        return directional != null && id.equals(directional.text("sprite", "sprite:orb/lab-skiff")) && hasArtwork();
+    }
+
+    static boolean hasArtwork() {
+        var directional = options("directional");
+        if (directional != null) {
+            var atlas = sheet(directional.text("sprite", "sprite:orb/lab-skiff"));
+            if (atlas != null && atlas.frameCount() % 8 == 0) return true;
+        }
+        var relief = options("relief");
+        return relief != null && sheet(relief.text("sprite", XpOrbTrailsClient.CONFIG.flightEffect)) != null;
     }
 
     static boolean replacesVanilla(ExperienceOrb orb) {
         var cfg = XpOrbTrailsClient.CONFIG;
-        if (!cfg.showVanillaOrb || !replacesFlightSprite() || sheet(cfg.flightEffect) != null) return false;
+        if (!cfg.showVanillaOrb || (options("shed") == null && options("relief") == null) || hasArtwork()
+                || sheet(cfg.flightEffect) != null) return false;
         var state = live.get(orb.getId());
         return state != null && state.orb == orb && vanilla() != null
                 && orb.position().distanceToSqr(Minecraft.getInstance().gameRenderer.getMainCamera().position())
@@ -233,7 +249,7 @@ final class PixelWorkshop {
             }
         }
         if (shed != null && motion.lengthSqr() > 1e-7) {
-            double age = TrailRenderer.bodySpriteAge(orb, System.nanoTime());
+            double age = TrailRenderer.bodySpriteAge(orb, TrailRenderer.effectNanos(0));
             Art art = body(state, pos, age);
             if (art == null) return;
             boolean edge = "edge".equals(shed.text("mode", "edge"));
@@ -347,7 +363,7 @@ final class PixelWorkshop {
     }
 
     private static void startFracture(Live state, long tick, OrbEffectOptions o) {
-        double age = TrailRenderer.bodySpriteAge(state.orb, System.nanoTime());
+        double age = TrailRenderer.bodySpriteAge(state.orb, TrailRenderer.effectNanos(0));
         Art art = body(state, state.orb.position(), age);
         if (art == null) return;
         Vec3 origin = state.orb.position().add(0, art.yOffset, 0);
@@ -394,9 +410,9 @@ final class PixelWorkshop {
         var camera = Minecraft.getInstance().gameRenderer.getMainCamera().position();
         var axes = Axes.camera();
         double range = cfg.renderRange * cfg.renderRange;
-        var directional = options("directional");
         var relief = options("relief");
-        boolean shed = replacesFlightSprite();
+        boolean shed = options("shed") != null;
+        boolean drawBody = shed || hasArtwork() || (relief != null && cfg.showVanillaOrb && sheet(cfg.flightEffect) == null);
         int reliefResolution = relief == null ? 0 : reliefResolution(relief, live.size());
         var it = live.values().iterator();
         while (it.hasNext()) {
@@ -406,21 +422,24 @@ final class PixelWorkshop {
                 it.remove();
                 continue;
             }
-            dots(out, state.drift, now, axes, cfg.effectStrength);
-            dots(out, state.shed, now, axes, cfg.effectStrength);
-            if (directional == null && relief == null && !shed) continue;
+            dots(out, state.drift, now, axes, 1);
+            dots(out, state.shed, now, axes, 1);
+            if (!drawBody) continue;
+            EffectFrame body = out.body(orb.getId());
+            if (body.full()) continue;
             Vec3 pos = orb.getPosition(partial);
             double age = TrailRenderer.bodySpriteAge(orb, frameNanos);
             var art = body(state, pos, age);
             if (art == null) continue;
             var origin = pos.add(0, art.yOffset, 0);
-            if (relief != null) relief(out, relief, art, origin, state.heading, age,
-                    cfg.effectStrength, reliefResolution, state.holes);
-            else if (shed && !state.holes.isEmpty()) peel(out, state, art, axes, origin, cfg.effectStrength);
-            else out.spriteFrame(art.sheet, art.frame, origin, art.size, tint(art.color, -1, cfg.effectStrength), 0);
+            int before = body.size();
+            if (relief != null) relief(body, relief, art, origin, state.heading, age,
+                    1, reliefResolution, state.holes);
+            else if (shed && !state.holes.isEmpty()) peel(body, state, art, axes, origin, 1);
+            if (body.size() == before) body.spriteFrame(art.sheet, art.frame, origin, art.size, art.color, 0);
         }
         bursts.removeIf(b -> now - b.start >= b.life || camera.distanceToSqr(b.at) > range);
-        for (var b : bursts) if (now >= b.start) b.playback.draw(out, now - b.start, axes, cfg.effectStrength);
+        for (var b : bursts) if (now >= b.start) b.playback.draw(out, now - b.start, axes, 1);
     }
 
     private static void peel(EffectFrame out, Live state, Art art, Axes axes, Vec3 origin, double strength) {
@@ -429,6 +448,7 @@ final class PixelWorkshop {
             state.peeled = new PeeledSprite(art.sheet, art.frame,
                     PixelWorkshopImage.intactStrips(art.frame, step, holeMask(art, step, state.holes)));
         }
+        if (state.peeled.strips.size() > out.remaining()) return;
         int tint = tint(art.color, -1, strength);
         double unit = art.unit();
         for (var strip : state.peeled.strips) {
@@ -490,26 +510,61 @@ final class PixelWorkshop {
         var up = axes.up;
         var normal = right.cross(up);
         double depth = o.number("depth", .23, 0, 3);
-        int step = Math.ceilDiv(Math.max(f.width(), f.height()), resolution);
-        int cols = Math.ceilDiv(f.width(), step);
-        boolean[] removed = holes.isEmpty() ? null : holeMask(art, step, holes);
+        int step;
+        List<Cell> cells;
+        ReliefMesh mesh;
+        while (true) {
+            if (resolution < 1 || out.remaining() < 6) return;
+            step = Math.ceilDiv(Math.max(f.width(), f.height()), resolution);
+            mesh = new ReliefMesh(Math.ceilDiv(f.width(), step), Math.ceilDiv(f.height(), step));
+            cells = PixelWorkshopImage.cells(art.image(), resolution, false);
+            boolean[] removed = holes.isEmpty() ? null : holeMask(art, step, holes);
+            for (var cell : cells) {
+                int i = reliefIndex(f, cell, step, mesh.columns);
+                if (removed == null || !removed[i]) mesh.set(i, reliefHeight(art, map, cell, depth));
+            }
+            int faces = mesh.faces();
+            if (faces <= out.remaining()) break;
+            resolution = ReliefMesh.nextResolution(resolution, faces, out.remaining());
+        }
         var horizontal = new Axes(right, normal);
         var vertical = new Axes(normal, up);
-        for (var c : PixelWorkshopImage.cells(art.image(), resolution, false)) {
-            if (out.full()) break;
-            int x = (int) (f.pivotX() + c.x() - f.offsetX()), y = (int) (f.pivotY() - c.y() - f.offsetY());
-            if (removed != null && removed[y / step * cols + x / step]) continue;
-            double height = reliefHeight(art, map, c, depth);
+        for (var c : cells) {
+            int i = reliefIndex(f, c, step, mesh.columns);
+            double height = mesh.height(i);
+            if (height <= 0) continue;
             Vec3 base = origin.add(axes.offset(c.x() * art.unit(), c.y() * art.unit()));
             Vec3 front = base.add(normal.scale(height * .5)), back = base.subtract(normal.scale(height * .5));
             int color = tint(c.argb(), art.color, strength);
             double w = c.width() * art.unit(), h = c.height() * art.unit();
             tile(out, front, axes, w, h, color);
             tile(out, back, axes, w, h, tint(color, 0xffc7c7c7, 1));
-            tile(out, base.add(up.scale(h * .5)), horizontal, w, height, tint(color, 0xffdedede, 1));
-            tile(out, base.subtract(up.scale(h * .5)), horizontal, w, height, tint(color, 0xff939393, 1));
-            tile(out, base.add(right.scale(w * .5)), vertical, height, h, tint(color, 0xffb4b4b4, 1));
-            tile(out, base.subtract(right.scale(w * .5)), vertical, height, h, tint(color, 0xffa2a2a2, 1));
+            if (height > mesh.above(i)) wall(out, base.add(up.scale(h * .5)), horizontal, normal,
+                    w, height, mesh.above(i), tint(color, 0xffdedede, 1), true);
+            if (height > mesh.below(i)) wall(out, base.subtract(up.scale(h * .5)), horizontal, normal,
+                    w, height, mesh.below(i), tint(color, 0xff939393, 1), true);
+            if (height > mesh.right(i)) wall(out, base.add(right.scale(w * .5)), vertical, normal,
+                    h, height, mesh.right(i), tint(color, 0xffb4b4b4, 1), false);
+            if (height > mesh.left(i)) wall(out, base.subtract(right.scale(w * .5)), vertical, normal,
+                    h, height, mesh.left(i), tint(color, 0xffa2a2a2, 1), false);
+        }
+    }
+
+    private static int reliefIndex(SpriteSheet.Frame f, Cell c, int step, int columns) {
+        int x = (int) (f.pivotX() + c.x() - f.offsetX()), y = (int) (f.pivotY() - c.y() - f.offsetY());
+        return y / step * columns + x / step;
+    }
+
+    private static void wall(EffectFrame out, Vec3 base, Axes axes, Vec3 normal, double span,
+                             double depth, double adjacent, int color, boolean horizontal) {
+        double exposed = adjacent == 0 ? depth : (depth - adjacent) * .5;
+        double w = horizontal ? span : exposed, h = horizontal ? exposed : span;
+        if (adjacent == 0) {
+            tile(out, base, axes, w, h, color);
+        } else {
+            Vec3 offset = normal.scale((depth + adjacent) * .25);
+            tile(out, base.add(offset), axes, w, h, color);
+            tile(out, base.subtract(offset), axes, w, h, color);
         }
     }
 }

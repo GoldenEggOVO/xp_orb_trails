@@ -48,11 +48,16 @@ final class SpriteRenderer {
     private static MultiBufferSource.BufferSource vertices;
     private static int textureSerial;
     private static boolean additive;
+    private static final TranslucentQuads alpha = new TranslucentQuads();
+    private static Atlas white;
+    private static final org.slf4j.Logger LOGGER = org.slf4j.LoggerFactory.getLogger("XP Orb Trails");
 
     private SpriteRenderer() { }
 
-    static void begin(boolean additiveGlow) {
+    static VertexConsumer begin(boolean additiveGlow, VertexConsumer plain) {
         additive = additiveGlow;
+        alpha.reset();
+        return additive ? plain : alpha;
     }
 
     static void world(SpriteSheet sheet, SpriteSheet.Frame frame, Vec3 center, Vec3 camera,
@@ -123,26 +128,63 @@ final class SpriteRenderer {
         out.addVertex((float) p.x, (float) p.y, (float) p.z).setUv(u, v).setColor(color);
     }
 
+    private static Atlas plainAtlas() {
+        if (white != null) return white;
+        textureOwner = Minecraft.getInstance();
+        var id = Identifier.fromNamespaceAndPath("xporbtrails", "dynamic/white");
+        var texture = new DynamicTexture(id.toString(), 1, 1, false);
+        try {
+            texture.getPixels().setPixel(0, 0, -1);
+            texture.upload();
+            texture.getPixels().close();
+            textureOwner.getTextureManager().register(id, texture);
+        } catch (RuntimeException | Error e) {
+            texture.close();
+            throw e;
+        }
+        return white = new Atlas(id, texture, 1, 1);
+    }
+
+    private static void emitBatch(VertexConsumer out, Atlas atlas, Matrix4f view) {
+        for (var ribbon : atlas.ribbons) ribbon.accept(out);
+        for (Quad quad : atlas.quads) emit(out, atlas, quad, view);
+    }
+
+    private static void collectAlpha(Matrix4f view) {
+        if (!alpha.empty()) plainAtlas();
+        for (int i = 0; i < batches.size(); i++) {
+            alpha.material(i + 1);
+            emitBatch(alpha, batches.get(i), view);
+        }
+    }
+
     static void end() {
-        if (batches.isEmpty()) return;
+        if (batches.isEmpty() && alpha.empty()) return;
         if (buffer == null) {
             buffer = new ByteBufferBuilder(RenderType.SMALL_BUFFER_SIZE);
             vertices = MultiBufferSource.immediate(buffer);
         }
         try {
             Matrix4f view = RenderSystem.getModelViewMatrix();
-            for (Atlas atlas : batches) {
-                RenderType type = additive ? atlas.additiveType : atlas.alphaType;
-                VertexConsumer out = vertices.getBuffer(type);
-                for (var ribbon : atlas.ribbons) ribbon.accept(out);
-                for (Quad quad : atlas.quads) emit(out, atlas, quad, view);
-                vertices.endBatch(type);
+            if (additive) {
+                for (Atlas atlas : batches) {
+                    emitBatch(vertices.getBuffer(atlas.additiveType), atlas, view);
+                    vertices.endBatch(atlas.additiveType);
+                }
+            } else {
+                collectAlpha(view);
+                alpha.visit(batches.size() + 1, (material, start, end) -> {
+                    var type = (material == 0 ? white : batches.get(material - 1)).alphaType;
+                    alpha.emit(vertices.getBuffer(type), start, end);
+                    vertices.endBatch(type);
+                });
             }
         } finally {
             for (Atlas atlas : batches) {
                 atlas.ribbons.clear();
                 atlas.quads.clear();
             }
+            alpha.reset();
             batches.clear();
         }
     }
@@ -255,6 +297,7 @@ final class SpriteRenderer {
         textureOwner = client;
         var id = Identifier.fromNamespaceAndPath("xporbtrails", "dynamic/sprite_" + textureSerial++);
         // DynamicTexture uses a nearest sampler. Keep a single GPU copy shared by GUI and world draws.
+        long uploadStart = System.nanoTime();
         var texture = new DynamicTexture(id.toString(), sheet.width(), sheet.height(), false);
         try {
             var pixels = texture.getPixels();
@@ -273,6 +316,8 @@ final class SpriteRenderer {
         }
         Atlas atlas = new Atlas(id, texture, sheet.width(), sheet.height());
         ATLASES.put(sheet, atlas);
+        LOGGER.debug("Prepared and submitted {}x{} sprite in {} µs", sheet.width(), sheet.height(),
+                (System.nanoTime() - uploadStart) / 1000);
         return atlas;
     }
 
@@ -292,6 +337,8 @@ final class SpriteRenderer {
     static void close() {
         if (textureOwner != null) {
             for (Atlas atlas : ATLASES.values()) textureOwner.getTextureManager().release(atlas.id);
+            if (white != null) textureOwner.getTextureManager().release(white.id);
+            white = null;
             ATLASES.clear();
             textureOwner = null;
         }
@@ -319,7 +366,7 @@ final class SpriteRenderer {
             this.texture = texture;
             this.width = width;
             this.height = height;
-            this.alphaType = renderType(id, Pipelines.ALPHA, true);
+            this.alphaType = renderType(id, Pipelines.ALPHA, false);
             this.additiveType = renderType(id, Pipelines.ADDITIVE, false);
         }
     }

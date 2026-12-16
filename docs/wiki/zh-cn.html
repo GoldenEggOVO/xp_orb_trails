@@ -114,6 +114,7 @@
         <pre class="tree"><code>xp_orb_trails/
 ├── defaults.json
 ├── packs/                    下载的 ZIP (2.1.0+)
+├── exports/                  导出的方案包（2.2.0）
 ├── profiles/                 可分享的外观方案
 ├── orb/
 │   ├── effects/              JSON 动画
@@ -141,6 +142,10 @@
         <p class="intro">一个方案包可以包含一个或多个方案及其使用的外观素材。2.1.0 的可选特效合集包含 24 个方案，例如「蝶群归形」「溪流鱼群」和「墨迹落印」。</p>
         <h3 id="install-a-pack">安装或更新 ZIP 方案包</h3>
         <ol class="steps"><li>从这里下载 ZIP 文件： <a href="https://github.com/GoldenEggOVO/xp_orb_trails/blob/26.3/examples/README.zh-CN.md">示例页面</a>。</li><li>选择 <strong>方案 → 打开方案包文件夹</strong>，将 ZIP 文件放入 <code>config/xp_orb_trails/packs/</code>。请保留 ZIP 压缩格式。</li><li>选择 <strong>文件方案 → 重新加载文件</strong>，然后选择带有该 ZIP 文件名的方案。更新时，用同名 ZIP 替换原文件，重新加载并再次应用方案。</li></ol>
+        <h3>方案、收藏与重新关联</h3>
+        <p>打开<strong>方案</strong>，搜索名称或按来源展开列表。已应用的方案会显示在顶部。修改过设置或更新过源文件时，选中方案重新应用才会覆盖手调内容。应用个人方案时，选择<strong>仅应用外观</strong>可以保留总开关、显示距离和数量上限。</p>
+        <p>在 ZIP 根目录放置 <code>pack.json</code>，内容如 <code>{"id":"mira.lanterns"}</code>。包 ID 长 1 到 64 个字符，以小写英文字母或数字开头，也可包含点、下划线和连字符。更新时保持 ID 不变，避免同时安装两个同 ID 的包。旧包改名后，选择<strong>重新关联缺失素材</strong>，确认来源再保存。</p>
+        <p>在<strong>文件诊断</strong>里检查路径和字段。编辑中的文件方案有错误时会保留上次可用的内容。修好后重新加载。一次最多读取 128 个 ZIP 和 16,384 个包内条目，优先移出不用的旧包。</p>
         <h3 id="advanced-effects">从现有特效开始修改</h3>
         <p>先选一个触发条件符合预期的方案，复制其 JSON 和外观素材。每次只改一个值，再进入世界查看效果。 <a href="https://github.com/GoldenEggOVO/xp_orb_trails/blob/26.3/examples/2.1.0example/README.zh-CN.md">特效合集指南</a> 列出了全部 24 个方案的触发条件。</p>
         <dl><dt id="topic-orb-body-and-pickup">经验球本体与拾取</dt><dd>使用 <code>advanced.body</code> 设置移动中的经验球本体，使用 <code>advanced.pickup</code> 设置拾取时的反应。例如「春日飞羽」让小鸟悬停或滑翔，拾取时撒出一阵花瓣。</dd>
@@ -154,12 +159,13 @@
       <section class="chapter" id="test-and-share-your-look" aria-labelledby="title-test-and-share-your-look">
         <h2 id="title-test-and-share-your-look">测试与分享</h2>
         <p class="intro">重新加载修改过的文件并再次应用方案，然后重播预览，再进入世界拾取一颗经验球。</p>
+        <p>调色时按 Esc 可以取消。预览不会保存设置，场景和地形相关特效请进世界查看。方案自带的拾取效果和附加闪光可以叠加，关闭附加闪光会保留方案效果。高负载时会降低细节。流动平滑度为零时，旧采样点不再移动。</p>
         <dl class="help">
         <dt id="topic-my-file-is-missing-from-the-menu">菜单里找不到我的文件</dt><dd>检查重新加载的结果和 <code>logs/latest.log</code>。文件方案和绘制特效都必须使用严格的 JSON 格式，并包含 <code>"version": 1</code>。检查素材用途、重复或未知的键，以及十六进制颜色值的拼写。如果修改后的特效或精灵文件无效，菜单可能仍显示上次成功加载的版本。</dd>
         <dt id="topic-the-original-orb-is-still-visible">原版经验球仍然可见</dt><dd>检查 <strong>显示原版经验球</strong> 选项和外观素材 ID。超出追踪距离或数量上限的经验球可能显示原版本体。关闭原版本体并将外观设为「无」，即可隐藏经验球本体。</dd>
         <dt id="topic-the-sheet-is-rejected">精灵图集加载失败</dt><dd>检查帧尺寸、文件名和图集裁剪信息。单张图集最多 1,024 帧，每边不超过 4,096 像素，总计不超过 4,194,304 像素。每个文件夹最多放一个描述文件。素材库最多支持 64 张图集，合计不超过 16,777,216 像素。</dd>
         <dt id="topic-some-particles-disappear-in-a-large-burst">大量粒子同时发射时，有些粒子消失了</dt><dd>每个特效最多八个图层，合计可绘制 96 个几何片段。每个圆环、圆弧或辐射形状的副本都会占用多个片段。每个发射器最多保留 64 个存活粒子，绘制上限为 384 个四边形。减少副本或分段数可以让更多粒子保持可见。</dd>
-        <dt id="topic-how-do-i-send-my-look-to-another-player">如何把自己的外观分享给其他玩家？</dt><dd>将方案 JSON 文件放入 <code>profiles/</code>，将自定义外观素材放入相应用途的目录： <code>orb/</code>, <code>pickup/</code> 或 <code>trail/</code>。将这些目录放在 ZIP 根目录。一个 ZIP 可以包含多个方案。分享更新时请沿用原文件名。</dd>
+        <dt id="topic-how-do-i-send-my-look-to-another-player">如何把自己的外观分享给其他玩家？</dt><dd>选择<strong>方案 → 导出当前方案</strong>，在 <code>exports/</code> 找到 ZIP。默认只导出当前外观和 <code>dependencies.json</code>，接收方需要自行安装列出的素材。如果所有素材都允许再分发，选择<strong>同时打包素材与许可文件</strong>，并核对作者的署名和许可要求。把 ZIP 放到一个全新实例的 <code>packs/</code> 里验证后再分享。</dd>
         <dt id="topic-how-do-i-use-a-zip-pack">如何使用 ZIP 方案包？</dt><dd>选择 <strong>方案 → 打开方案包文件夹</strong>，将 ZIP 文件放入打开的目录。点击 <strong>重新加载文件</strong>，选择带有方案包文件名的方案。更新时替换 ZIP，卸载时移除 ZIP，随后重新加载并选择方案。</dd></dl>
         <p><a href="https://github.com/GoldenEggOVO/xp_orb_trails/blob/26.3/examples/README.zh-CN.md">浏览示例方案包</a> · <a href="https://github.com/GoldenEggOVO/xp_orb_trails/raw/refs/heads/26.3/examples/2.0.0example/2.0.0example.zip">下载四个精灵图方案（.zip）</a></p>
       </section>
@@ -858,7 +864,7 @@
         <p id="count" role="status"></p><ul id="hits"></ul>
       <button id="clear" type="button">清除搜索</button>
     </section>
-    <footer><span class="scope">本 Wiki 以模组最新正式版为准（当前为 2.1.0）。</span><a href="#guide">图鉴首页 ↑</a><a href="https://github.com/GoldenEggOVO/xp_orb_trails/issues">反馈文档问题 ↗</a></footer>
+    <footer><span class="scope">本指南以 XP Orb Trails 2.2.0 为准。</span><a href="#guide">图鉴首页 ↑</a><a href="https://github.com/GoldenEggOVO/xp_orb_trails/issues">反馈文档问题 ↗</a></footer>
   </main>
 </div>
 </body>

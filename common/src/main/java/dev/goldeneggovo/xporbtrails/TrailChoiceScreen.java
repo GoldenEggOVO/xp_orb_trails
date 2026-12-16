@@ -12,6 +12,8 @@ final class TrailChoiceScreen extends Screen {
     }
     private final Screen parent;
     private final List<Choice> choices;
+    private String query = "";
+    private TrailSettingsList list;
     private int panelX, panelY, panelWidth, panelHeight;
 
     TrailChoiceScreen(Screen parent, Component title, List<Choice> choices) {
@@ -25,8 +27,29 @@ final class TrailChoiceScreen extends Screen {
         panelHeight = Math.min(height - 12, 72 + choices.size() * 24);
         panelX = (width - panelWidth) / 2;
         panelY = (height - panelHeight) / 2;
-        var list = addRenderableWidget(new TrailSettingsList(panelX + 6, panelY + 30, panelWidth - 12, panelHeight - 64));
+        int searchHeight = choices.size() > 8 ? 24 : 0;
+        if (searchHeight > 0) {
+            var search = new SettingsEditBox(font, panelX + 14, panelY + 26, panelWidth - 28, 20, TrailConfigScreen.text("search"));
+            search.setMaxLength(128);
+            search.setHint(TrailConfigScreen.text("search"));
+            search.setValue(query);
+            search.setResponder(value -> {
+                query = value;
+                list.clearRows();
+                populate();
+            });
+            addRenderableWidget(search);
+        }
+        list = addRenderableWidget(new TrailSettingsList(panelX + 6, panelY + 30 + searchHeight,
+                panelWidth - 12, panelHeight - 64 - searchHeight));
+        populate();
+        addRenderableWidget(new SettingsButton(width / 2 - 48, panelY + panelHeight - 27, 96,
+                Component.translatable("gui.back"), b -> onClose(), SettingsButton.Style.CONTROL, false));
+    }
+
+    private void populate() {
         for (Choice choice : choices) {
+            if (!MenuProfiles.matches(query, choice.label().getString())) continue;
             var button = new SettingsButton(0, 0, panelWidth - 24, choice.label(), b -> {
                 choice.select().run();
                 onClose();
@@ -37,8 +60,7 @@ final class TrailChoiceScreen extends Screen {
             }
             list.row(Component.empty(), button);
         }
-        addRenderableWidget(new SettingsButton(width / 2 - 48, panelY + panelHeight - 27, 96,
-                Component.translatable("gui.back"), b -> onClose(), SettingsButton.Style.CONTROL, false));
+        if (list.children().isEmpty()) list.note(TrailConfigScreen.text("no_results"));
     }
 
     @Override public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {

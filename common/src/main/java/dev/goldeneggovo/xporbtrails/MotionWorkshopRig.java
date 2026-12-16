@@ -20,6 +20,7 @@ final class MotionWorkshopRig {
         }
     }
     private final List<Joint> joints = new ArrayList<>();
+    private int faceCount;
 
     MotionWorkshopRig(JsonObject item) {
         var entries = array(item.get("joints"), 1, 24, "rig.joints");
@@ -36,6 +37,7 @@ final class MotionWorkshopRig {
             for (int i = 0; i < points.size(); i++) vertices[i] = vector(points.get(i));
             var polygons = array(obj.get("faces"), 1, 48, "joint.faces");
             int[][] faces = new int[polygons.size()][];
+            faceCount += faces.length;
             for (int i = 0; i < polygons.size(); i++) {
                 var indices = array(polygons.get(i), 3, 4, "joint face");
                 faces[i] = new int[indices.size()];
@@ -71,6 +73,7 @@ final class MotionWorkshopRig {
     }
 
     void draw(EffectFrame out, Vec3 center, Vec3 heading, double ticks, double scale) {
+        if (out.remaining() < faceCount) return;
         var poses = poses(Vec3.ZERO, heading, ticks);
         for (int i = 0; i < poses.length; i++) {
             var joint = joints.get(i);

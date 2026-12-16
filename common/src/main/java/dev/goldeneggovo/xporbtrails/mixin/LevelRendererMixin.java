@@ -21,7 +21,7 @@ public abstract class LevelRendererMixin {
         var modelView = RenderSystem.getModelViewStack();
         modelView.pushMatrix().mul(camera.viewRotationMatrix);
         try {
-            TrailRenderer.render(camera.pos);
+            TrailRenderer.render(camera.pos, camera.projectionMatrix);
         } finally {
             modelView.popMatrix();
         }

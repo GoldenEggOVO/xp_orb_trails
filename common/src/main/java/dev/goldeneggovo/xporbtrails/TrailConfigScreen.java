@@ -11,6 +11,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -18,10 +19,12 @@ import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
+import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Locale;
@@ -48,7 +51,12 @@ public final class TrailConfigScreen extends Screen {
     private double scroll;
     private int selectedColor = -1;
     private int selectedProfile = -1;
-    private TrailConfig.SavedProfile appliedProfile;
+    private Runnable undo;
+    private Button undoButton;
+    private boolean saveFailed, closeOnRetry;
+    private String profileSearch = "";
+    private boolean favoritesOnly;
+    private Component exportStatus;
     private String lastTrailArtwork;
     private Component fileReloadStatus = Component.empty();
     private Button activeTab;
@@ -65,7 +73,7 @@ public final class TrailConfigScreen extends Screen {
         this.openFolder = openFolder;
         preview = new TrailPreviewScreen(this);
     }
-    private static MutableComponent text(String key) { return Component.translatable("screen.xporbtrails." + key); }
+    static MutableComponent text(String key, Object... args) { return Component.translatable("screen.xporbtrails." + key, args); }
     private static MutableComponent tabLabel(Page page) { return text(page.name().toLowerCase(Locale.ROOT)); }
 
     @Override protected void init() {
@@ -95,14 +103,31 @@ public final class TrailConfigScreen extends Screen {
             addRenderableWidget(button);
         }
         int listWidth = (wide ? previewX - 12 : panelRight) - contentX - 16;
-        list = addRenderableWidget(new TrailSettingsList(contentX + 8, listY, listWidth, footerY - listY - 4));
-        switch (page) {
-            case ORB_BODY -> orbBody();
-            case TRAIL -> trail();
-            case PICKUP -> pickup();
-            case PROFILES -> profiles();
-            case GENERAL -> general();
+        if (undo != null) {
+            int undoWidth = Math.min(92, font.width(text("undo")) + 18);
+            undoButton = addRenderableWidget(new SettingsButton(panelRight - 8 - undoWidth, panelY + (wide ? 10 : 4),
+                    undoWidth, text("undo"), b -> {
+                        undo.run();
+                        changed();
+                        saveAndRefresh();
+                    }, Style.CONTROL, false));
         }
+        if (page == Page.PROFILES && (XpOrbTrailsClient.fileStyles().size() + XpOrbTrailsClient.CONFIG.savedProfiles.size() > 8
+                || !profileSearch.isEmpty())) {
+            var search = new SettingsEditBox(font, contentX + 16, listY, listWidth - 20, 20, text("search_profiles"));
+            search.setHint(text("search_profiles"));
+            search.setMaxLength(128);
+            search.setValue(profileSearch);
+            search.setResponder(value -> {
+                profileSearch = value;
+                list.clearRows();
+                populate();
+            });
+            addRenderableWidget(search);
+            listY += 24;
+        }
+        list = addRenderableWidget(new TrailSettingsList(contentX + 8, listY, listWidth, footerY - listY - 4));
+        populate();
         list.setScrollAmount(scroll);
         int footerButtons = page == Page.GENERAL ? 4 : 3;
         int fw = Math.min(100, (panelWidth - sidebarWidth - 8 * (footerButtons + 1)) / footerButtons);
@@ -129,13 +154,27 @@ public final class TrailConfigScreen extends Screen {
         addRenderableWidget(new SettingsButton(panelRight - 16 - fw * 2, buttonY, fw,
                 text(pickupPage ? "preview_pickup" : "open_preview"), b -> {
                     rememberScroll();
-                    XpOrbTrailsClient.saveConfig();
                     if (pickupPage) preview.replayPickup();
                     else preview.replay();
                     minecraft.setScreen(preview);
                 }, Style.CONTROL, false));
         addRenderableWidget(new SettingsButton(panelRight - 8 - fw, buttonY, fw, Component.translatable("gui.done"),
                 b -> onClose(), Style.PRIMARY, false));
+    }
+
+    private void populate() {
+        if (saveFailed) {
+            list.note(text("save_failed", XpOrbTrailsClient.configPath().toAbsolutePath().toString()).withStyle(ChatFormatting.RED));
+            list.actions(button(text("retry"), () -> save(closeOnRetry)),
+                    button(text("leave_unsaved"), () -> minecraft.setScreen(parent)));
+        }
+        switch (page) {
+            case ORB_BODY -> orbBody();
+            case TRAIL -> trail();
+            case PICKUP -> pickup();
+            case PROFILES -> profiles();
+            case GENERAL -> general();
+        }
     }
 
     private void openPage(Page next) {
@@ -148,17 +187,21 @@ public final class TrailConfigScreen extends Screen {
 
     private void orbBody() {
         TrailConfig c = XpOrbTrailsClient.CONFIG;
+        var effects = new MenuEffects(c);
+        if (!effects.body().isEmpty()) list.note(text("profile_body", modules(effects.body())));
         toggle("show_vanilla_orb", () -> c.showVanillaOrb, v -> c.showVanillaOrb = v);
         selectEffect(AssetRole.ORB, "flight_effect", c.flightEffect, v -> c.flightEffect = v);
         var sprite = XpOrbTrailsClient.sprite(AssetRole.ORB, c.flightEffect);
         var effect = XpOrbTrailsClient.effect(AssetRole.ORB, c.flightEffect);
-        if (sprite != null || effect != null) slider("orb_scale", c.orbScale, 0.25, 4, 2, v -> c.orbScale = v);
+        if (sprite != null || effect != null || effects.rig()) slider("orb_scale", c.orbScale, SettingRange.ORB_SCALE, 2, v -> c.orbScale = v);
         if (sprite != null) list.note(text("png_colors"));
         else if (effect != null && effect.usesTrailColors()) sharedColorsLink();
     }
 
     private void pickup() {
         TrailConfig c = XpOrbTrailsClient.CONFIG;
+        var effects = new MenuEffects(c);
+        if (!effects.pickup().isEmpty()) list.note(text("profile_pickup", modules(effects.pickup())));
         toggle("pickup_flash", () -> c.pickupFlash, v -> {
             c.pickupFlash = v;
             refresh();
@@ -166,12 +209,18 @@ public final class TrailConfigScreen extends Screen {
         });
         if (!c.pickupFlash) return;
         selectEffect(AssetRole.PICKUP, "flash_style", c.pickupFlashStyle, v -> c.pickupFlashStyle = v);
-        slider("pickup_flash_size", c.pickupFlashSize, 0.02, 8.34, 2, v -> c.pickupFlashSize = v);
-        slider("pickup_flash_strength", c.pickupFlashStrength, 0.1, 2.0, 2, v -> c.pickupFlashStrength = v);
+        if (!effects.extraFlash(c)) return;
+        if (XpOrbTrailsClient.sprite(AssetRole.PICKUP, c.pickupFlashStyle) == null
+                && XpOrbTrailsClient.effect(AssetRole.PICKUP, c.pickupFlashStyle) == null) {
+            list.note(text("missing_effect", c.pickupFlashStyle));
+            return;
+        }
+        slider("pickup_flash_size", c.pickupFlashSize, SettingRange.PICKUP_FLASH_SIZE, 2, v -> c.pickupFlashSize = v);
+        slider("pickup_flash_strength", c.pickupFlashStrength, SettingRange.PICKUP_FLASH_STRENGTH, 2, v -> c.pickupFlashStrength = v);
         if (XpOrbTrailsClient.sprite(AssetRole.PICKUP, c.pickupFlashStyle) != null) {
             list.note(text("pickup_png_timing"));
         } else {
-            slider("pickup_flash_duration", c.pickupFlashSeconds, 0.08, 1.0, 2, v -> c.pickupFlashSeconds = v);
+            slider("pickup_flash_duration", c.pickupFlashSeconds, SettingRange.PICKUP_FLASH_SECONDS, 2, v -> c.pickupFlashSeconds = v);
             var effect = XpOrbTrailsClient.effect(AssetRole.PICKUP, c.pickupFlashStyle);
             if (effect != null && effect.usesTrailColors()) sharedColorsLink();
         }
@@ -179,6 +228,29 @@ public final class TrailConfigScreen extends Screen {
 
     private void trail() {
         TrailConfig c = XpOrbTrailsClient.CONFIG;
+        var effects = new MenuEffects(c);
+        if (effects.replacesTrail()) {
+            list.note(text("profile_trail", modules(effects.trails())));
+            list.row(Component.empty(), button(text("ordinary_trail"), () -> {
+                undo = MenuProfiles.snapshot(c);
+                MenuEffects.ordinary(c);
+                saveAndRefresh();
+                focusRow("trail_type");
+            }));
+            if (effects.width()) slider("width", c.width, SettingRange.WIDTH, 2, v -> c.width = v);
+            else list.note(text("profile_width"));
+            if (effects.followsPath() || effects.motion()) {
+                slider("lifetime", c.lifetimeSeconds, SettingRange.LIFETIME_SECONDS, 2, v -> c.lifetimeSeconds = v);
+            }
+            if (effects.geometry() || effects.motion()) {
+                slider("pickup_fade", c.pickupFadeSeconds, SettingRange.PICKUP_FADE_SECONDS, 2, v -> c.pickupFadeSeconds = v);
+            }
+            if (effects.morph()) crossSection(c);
+            if (effects.sharedColors()) sharedColorsLink();
+            if (effects.followsPath()) animation(c);
+            if (effects.widthShape()) shape(c);
+            return;
+        }
         boolean body = "body".equals(c.trailSprite);
         boolean pngSelected = SpriteLibrary.isSpriteId(c.trailSprite);
         SpriteSheet sheet = XpOrbTrailsClient.sprite(AssetRole.TRAIL, c.trailSprite);
@@ -220,28 +292,21 @@ public final class TrailConfigScreen extends Screen {
             row("afterimage_source", button(source, () -> openPage(Page.ORB_BODY)));
         }
         if (stamps || body) {
-            slider("stamp_scale", c.stampScale, 0.20, 10, 2, v -> c.stampScale = v);
-            slider("stamp_spacing", c.stampSpacing, 0.25, 10, 2, v -> c.stampSpacing = v);
-            if (stamps) toggle("fixed_stamps", () -> c.fixedStamps, v -> c.fixedStamps = v);
+            slider("stamp_scale", c.stampScale, SettingRange.STAMP_SCALE, 2, v -> c.stampScale = v);
+            slider("stamp_spacing", c.stampSpacing, SettingRange.STAMP_SPACING, 2, v -> c.stampSpacing = v);
+            if (stamps) toggle("fixed_stamps", () -> c.fixedStamps, v -> {
+                c.fixedStamps = v;
+                refresh();
+                focusRow("fixed_stamps");
+            });
         } else {
-            slider("width", c.width, 0.02, 1.0, 2, v -> c.width = v);
+            slider("width", c.width, SettingRange.WIDTH, 2, v -> c.width = v);
             if (png) ribbonControls(c, sheet);
         }
-        slider("lifetime", c.lifetimeSeconds, 0.25, 10.0, 2, v -> c.lifetimeSeconds = v);
-        slider("pickup_fade", c.pickupFadeSeconds, 0.05, 3.0, 2, v -> c.pickupFadeSeconds = v);
+        slider("lifetime", c.lifetimeSeconds, SettingRange.LIFETIME_SECONDS, 2, v -> c.lifetimeSeconds = v);
+        slider("pickup_fade", c.pickupFadeSeconds, SettingRange.PICKUP_FADE_SECONDS, 2, v -> c.pickupFadeSeconds = v);
         if (!png && !body) {
-            if (c.crossSectionRadii.length != 0) {
-                toggle("custom_cross_section", () -> c.customCrossSectionEnabled, enabled -> {
-                    c.customCrossSectionEnabled = enabled;
-                    refresh();
-                    focusRow("custom_cross_section");
-                });
-            }
-            if (c.usesCustomCrossSection()) {
-                list.note(Component.translatable("screen.xporbtrails.custom_cross_section.points", c.crossSectionRadii.length));
-            } else {
-                slider("cross_section", c.crossSectionSides, 2, 32, 0, v -> c.crossSectionSides = (int) Math.round(v));
-            }
+            crossSection(c);
             sharedColorsLink();
         } else if (png) {
             list.note(text("png_colors"));
@@ -250,15 +315,48 @@ public final class TrailConfigScreen extends Screen {
             if (orbEffect != null && orbEffect.usesTrailColors()) sharedColorsLink();
         }
         toggle("flight_pulse", () -> c.flightPulse, v -> c.flightPulse = v);
+        if (!body && !(stamps && c.fixedStamps)) animation(c);
+        shape(c);
+    }
+
+    static Component modules(List<String> types) {
+        var result = Component.empty();
+        for (String type : types) {
+            if (!result.getSiblings().isEmpty()) result.append(" · ");
+            result.append(text(Language.getInstance().has("screen.xporbtrails.profile.lab_" + type)
+                    ? "profile.lab_" + type : "module." + type));
+        }
+        return result;
+    }
+
+    private void crossSection(TrailConfig c) {
+        if (c.crossSectionRadii.length != 0) {
+            toggle("custom_cross_section", () -> c.customCrossSectionEnabled, enabled -> {
+                c.customCrossSectionEnabled = enabled;
+                refresh();
+                focusRow("custom_cross_section");
+            });
+        }
+        if (c.usesCustomCrossSection()) {
+            list.note(text("custom_cross_section.points", c.crossSectionRadii.length));
+        } else {
+            slider("cross_section", c.crossSectionSides, SettingRange.CROSS_SECTION_SIDES, 0, v -> c.crossSectionSides = (int) Math.round(v));
+        }
+    }
+
+    private void animation(TrailConfig c) {
         group("animation", false, () -> {
-            slider("smoothness", c.smoothFlow, 0.0, 1.0, 2, v -> c.smoothFlow = v);
-            slider("motion_shift", c.motionShift, 0.0, 1.0, 2, v -> c.motionShift = v);
-            slider("camera_push", c.cameraPush, 0.0, 1.0, 2, v -> c.cameraPush = v);
+            slider("smoothness", c.smoothFlow, SettingRange.SMOOTH_FLOW, 2, v -> c.smoothFlow = v);
+            slider("motion_shift", c.motionShift, SettingRange.MOTION_SHIFT, 2, v -> c.motionShift = v);
+            slider("camera_push", c.cameraPush, SettingRange.CAMERA_PUSH, 2, v -> c.cameraPush = v);
         });
+    }
+
+    private void shape(TrailConfig c) {
         group("custom_shape", false, () -> {
-            slider("tail_width", c.tailWidthScale, 0.0, 1.5, 2, v -> c.tailWidthScale = v);
-            slider("middle_width", c.middleWidthScale, 0.0, 2.0, 2, v -> c.middleWidthScale = v);
-            slider("head_width", c.headWidthScale, 0.05, 2.0, 2, v -> c.headWidthScale = v);
+            slider("tail_width", c.tailWidthScale, SettingRange.TAIL_WIDTH_SCALE, 2, v -> c.tailWidthScale = v);
+            slider("middle_width", c.middleWidthScale, SettingRange.MIDDLE_WIDTH_SCALE, 2, v -> c.middleWidthScale = v);
+            slider("head_width", c.headWidthScale, SettingRange.HEAD_WIDTH_SCALE, 2, v -> c.headWidthScale = v);
         });
     }
 
@@ -298,7 +396,7 @@ public final class TrailConfigScreen extends Screen {
             row("ribbon_caps", mode);
         }
         if ("tile".equals(mapping) || "static".equals(mapping)) {
-            slider("ribbon_repeat_length", c.ribbonRepeatLength, 0.1, 4, 2, v -> c.ribbonRepeatLength = v);
+            slider("ribbon_repeat_length", c.ribbonRepeatLength, SettingRange.RIBBON_REPEAT_LENGTH, 2, v -> c.ribbonRepeatLength = v);
         }
     }
 
@@ -306,7 +404,7 @@ public final class TrailConfigScreen extends Screen {
         group("colors", true, () -> {
             select("color_mode", v -> text("mode." + v), c.colorMode, List.of("solid", "gradient", "rainbow"), v -> c.colorMode = v);
             if ("rainbow".equals(c.colorMode)) {
-                slider("rainbow_speed", c.rainbowSpeed, 0.02, 2.0, 2, v -> c.rainbowSpeed = v);
+                slider("rainbow_speed", c.rainbowSpeed, SettingRange.RAINBOW_SPEED, 2, v -> c.rainbowSpeed = v);
             } else {
                 color("start_color", c.startColor, v -> c.startColor = v);
                 if ("gradient".equals(c.colorMode)) {
@@ -314,7 +412,9 @@ public final class TrailConfigScreen extends Screen {
                     if (c.gradientStops.length > 0) {
                         list.row(Component.translatable("screen.xporbtrails.gradient_stops", c.gradientStops.length),
                                 button(text("clear_stops"), () -> {
-                                    c.gradientStops = new int[0]; changed(); saveAndRefresh();
+                                    undo = MenuProfiles.snapshot(c);
+                                    c.gradientStops = new int[0];
+                                    saveAndRefresh();
                                 }));
                     }
                 }
@@ -329,8 +429,10 @@ public final class TrailConfigScreen extends Screen {
         if (!"rainbow".equals(c.colorMode)) {
             Button save = button(text("save_preset"), () -> {
                 if (c.savedPresets.size() >= 12) return;
+                changed();
                 c.savedPresets.add(new TrailConfig.SavedPreset(
-                        nextSavedName("saved_preset_name", c.savedPresets.stream().map(p -> p.name).toList()), c.startColor, c.endColor, c.gradientStops));
+                        nextSavedName("saved_preset_name", c.savedPresets.stream().map(p -> p.name).toList()),
+                        c.startColor, c.endColor, c.gradientStops, c.colorMode));
                 saveAndRefresh();
             });
             save.setTooltip(Tooltip.create(text("save_preset.tip")));
@@ -341,14 +443,11 @@ public final class TrailConfigScreen extends Screen {
             int index = i;
             TrailConfig.SavedPreset preset = c.savedPresets.get(i);
             Button apply = button(Component.literal(preset.name).withStyle(ChatFormatting.WHITE), () -> {
-                if ("rainbow".equals(c.colorMode)) c.colorMode = "gradient";
-                c.startColor = preset.startColor;
-                c.endColor = preset.endColor;
-                c.gradientStops = preset.gradientStops.clone();
-                changed();
+                undo = MenuProfiles.snapshot(c);
+                MenuProfiles.applyPalette(c, preset);
                 saveAndRefresh();
-            }, preset.startColor, preset.endColor);
-            apply.setTooltip(Tooltip.create(text("apply_color.tip")));
+            }, MenuProfiles.swatches(preset));
+            apply.setTooltip(Tooltip.create(text("mode." + preset.colorMode).append("\n").append(text("apply_color.tip"))));
             list.actions(apply, button(text("manage_color"), () -> {
                 selectedColor = selectedColor == index ? -1 : index;
                 refresh();
@@ -361,16 +460,19 @@ public final class TrailConfigScreen extends Screen {
                 Button rename = button(text("rename_color"), () -> {
                     String value = name.getValue().trim();
                     if (value.isEmpty()) return;
+                    changed();
                     preset.name = value; saveAndRefresh();
                 });
                 rename.active = false;
                 name.setResponder(value -> rename.active = !value.isBlank() && !value.trim().equals(preset.name));
                 list.row(Component.empty(), rename);
-                list.row(Component.empty(), button(text("overwrite_color"), () -> {
-                    c.savedPresets.set(index, new TrailConfig.SavedPreset(preset.name, c.startColor, c.endColor, c.gradientStops));
+                if (!"rainbow".equals(c.colorMode)) list.row(Component.empty(), button(text("overwrite_color"), () -> {
+                    undo = () -> c.savedPresets.set(index, preset);
+                    c.savedPresets.set(index, new TrailConfig.SavedPreset(preset.name, c.startColor, c.endColor, c.gradientStops, c.colorMode));
                     saveAndRefresh();
                 }));
                 deleteButton("delete_color", "confirm_delete_color", () -> {
+                    changed();
                     c.savedPresets.remove(index); selectedColor = -1; saveAndRefresh();
                 });
             });
@@ -380,17 +482,88 @@ public final class TrailConfigScreen extends Screen {
     private void general() {
         TrailConfig c = XpOrbTrailsClient.CONFIG;
         toggle("enabled", () -> c.enabled, v -> c.enabled = v);
-        slider("effect_strength", c.effectStrength, 0.005, 2.0, 2, v -> c.effectStrength = v);
+        slider("effect_strength", c.effectStrength, SettingRange.EFFECT_STRENGTH, 2, v -> c.effectStrength = v);
         toggle("glow", () -> c.additiveGlow, v -> c.additiveGlow = v);
         colors(c);
         group("performance", false, () -> {
-            slider("range", c.renderRange, 4.0, 128.0, 0, v -> c.renderRange = v);
-            slider("cap", c.trailCap, 8.0, 256.0, 0, v -> c.trailCap = (int) Math.round(v));
+            slider("range", c.renderRange, SettingRange.RENDER_RANGE, 0, v -> c.renderRange = v);
+            slider("cap", c.trailCap, SettingRange.TRAIL_CAP, 0, v -> c.trailCap = (int) Math.round(v));
         });
     }
 
     private void profiles() {
         TrailConfig c = XpOrbTrailsClient.CONFIG;
+        var styles = XpOrbTrailsClient.fileStyles();
+        if (!c.activeProfileId.isEmpty()) {
+            var file = styles.stream().filter(s -> s.source().equals(c.activeProfileId)).findFirst().orElse(null);
+            var source = file == null ? c.savedProfiles.stream().filter(p -> personal(p).equals(c.activeProfileId))
+                    .findFirst().orElse(null) : file.settings();
+            Component name = file != null ? file.displayName()
+                    : source != null ? Component.literal(source.name)
+                    : c.activeProfileId.startsWith("personal/") ? text("saved_profiles")
+                    : Component.literal(MenuProfiles.fileName(c.activeProfileId));
+            boolean modified = MenuProfiles.modified(c);
+            boolean updated = source != null && MenuProfiles.updated(c, source);
+            var status = text(modified ? "profile_modified" : "profile_in_use");
+            if (source == null) status.append(" · ").append(text("profile_unavailable"));
+            else if (updated) status.append(" · ").append(text("profile_updated"));
+            if (file != null && file.stale()) status.append(" · ").append(text("profile_stale"));
+            if (PackReferences.missing(c)) status.append(" · ").append(text("profile_missing"));
+            list.note(status.withStyle(ChatFormatting.GOLD).append("\n").append(name.copy().withStyle(ChatFormatting.WHITE)));
+            if (file != null && (updated || modified)) {
+                list.row(Component.empty(), button(text("reapply"), () -> apply(file.source(), file.settings(), false)));
+            }
+        } else if (PackReferences.missing(c)) {
+            list.note(text("profile_missing").withStyle(ChatFormatting.GOLD));
+        }
+        if (!c.enabled) list.note(text("effects_disabled").withStyle(ChatFormatting.GOLD));
+        var diagnostics = XpOrbTrailsClient.diagnostics();
+        if (!diagnostics.isEmpty()) {
+            group("diagnostics", text("diagnostics", diagnostics.size()).withStyle(ChatFormatting.GOLD), false,
+                    () -> diagnostics.forEach(message -> list.note(Component.literal(message))));
+        }
+        var choices = PackReferences.choices(c);
+        if (!choices.isEmpty()) {
+            group("relink", false, () -> {
+                list.note(text("relink_hint"));
+                for (var choice : choices) {
+                    var label = Component.literal(choice.label());
+                    var relink = button(label, () -> {
+                        var previous = MenuProfiles.snapshot(c);
+                        var favorites = new java.util.ArrayList<>(c.favoriteProfiles);
+                        var saved = c.savedProfiles.stream().map(p -> {
+                            var copy = new TrailConfig.SavedProfile();
+                            copy.copySettings(p);
+                            return copy;
+                        }).toList();
+                        undo = () -> {
+                            previous.run();
+                            c.favoriteProfiles = favorites;
+                            for (int i = 0; i < saved.size(); i++) c.savedProfiles.get(i).copySettings(saved.get(i));
+                        };
+                        MenuProfiles.relink(c, choice);
+                        saveAndRefresh();
+                    });
+                    relink.setTooltip(Tooltip.create(label));
+                    list.row(Component.empty(), relink);
+                }
+            });
+        }
+        if (!c.favoriteProfiles.isEmpty() || favoritesOnly) {
+            list.row(Component.empty(), button(text(favoritesOnly ? "all_profiles" : "favorites_only"), () -> {
+                favoritesOnly = !favoritesOnly;
+                refresh();
+            }));
+        }
+        var groups = new LinkedHashMap<String, List<FileTrailStyles.Style>>();
+        for (var style : styles) {
+            if (matches(style.source(), style.displayName().getString(), style.name())) {
+                groups.computeIfAbsent(style.pack(), key -> new ArrayList<>()).add(style);
+            }
+        }
+        if (groups.isEmpty() && c.savedProfiles.stream().noneMatch(p -> matches(personal(p), p.name, null))) {
+            list.note(text("no_results"));
+        }
         group("file_styles", true, () -> {
             var reload = button(text("reload_styles"), () -> {
                 int errors = XpOrbTrailsClient.reloadFileStyles();
@@ -402,26 +575,68 @@ public final class TrailConfigScreen extends Screen {
             });
             reload.setTooltip(Tooltip.create(text("reload_styles.tip")));
             list.row(fileReloadStatus, reload);
-            var styles = XpOrbTrailsClient.fileStyles();
-            styles.stream().filter(s -> s.pack() != null).forEach(this::styleRow);
-            styles.stream().filter(s -> s.pack() == null).forEach(this::styleRow);
+            groups.forEach((pack, files) -> group(pack == null ? "local_profiles" : "pack:" + pack,
+                    pack == null ? text("local_profiles") : Component.literal(pack), true, () -> files.forEach(this::styleRow)));
         });
         group("saved_profiles", true, () -> savedProfiles(c));
+        group("export", false, () -> {
+            list.note(text("export_hint"));
+            list.row(Component.empty(), button(text("export_json"), () -> export(false)));
+            list.row(Component.empty(), button(text("export_assets"), () -> {
+                rememberScroll();
+                minecraft.setScreen(new ConfirmScreen(allowed -> {
+                    minecraft.setScreen(this);
+                    if (allowed) export(true);
+                }, text("export_assets"), text("export_permission"), text("export_confirm"), Component.translatable("gui.cancel")));
+            }));
+            if (exportStatus != null) list.note(exportStatus);
+        });
+    }
+
+    private void export(boolean includeAssets) {
+        try {
+            var path = XpOrbTrailsClient.exportProfile(includeAssets);
+            exportStatus = text("export_done", path.toAbsolutePath().toString()).withStyle(ChatFormatting.GREEN);
+        } catch (IOException ex) {
+            exportStatus = text("export_failed", ex.toString()).withStyle(ChatFormatting.RED);
+        }
+        refresh();
+        list.setScrollAmount(list.maxScrollAmount());
+    }
+
+    private boolean matches(String id, String name, String original) {
+        return (!favoritesOnly || XpOrbTrailsClient.CONFIG.favoriteProfiles.contains(id))
+                && MenuProfiles.matches(profileSearch, name, original, id);
+    }
+
+    private static String personal(TrailConfig.SavedProfile profile) {
+        return "personal/" + profile.id;
+    }
+
+    private Button favorite(String id) {
+        var favorites = XpOrbTrailsClient.CONFIG.favoriteProfiles;
+        return button(text(favorites.contains(id) ? "unfavorite" : "favorite"), () -> {
+            if (!favorites.remove(id)) favorites.add(id);
+            saveAndRefresh();
+        });
     }
 
     private void styleRow(FileTrailStyles.Style style) {
-        list.row(style.settings() == appliedProfile ? text("profile_in_use") : Component.empty(),
-                button(style.displayName(), () -> {
-                    apply(style.settings(), false);
-                    saveAndRefresh();
-                }));
+        if (style.stale()) list.note(text("profile_stale").withStyle(ChatFormatting.GOLD));
+        if (PackReferences.missing(style.settings())) list.note(text("profile_missing").withStyle(ChatFormatting.GOLD));
+        var apply = button(style.displayName(), () -> apply(style.source(), style.settings(), false));
+        apply.setTooltip(Tooltip.create(style.displayName().copy().append("\n").append(MenuProfiles.fileName(style.source()))));
+        list.actions(apply, favorite(style.source()));
     }
 
     private void savedProfiles(TrailConfig c) {
         for (int i = 0; i < c.savedProfiles.size(); i++) {
             int index = i;
             TrailConfig.SavedProfile p = c.savedProfiles.get(i);
-            list.row(Component.literal(p.name), button(text("manage_profile"), () -> {
+            if (!matches(personal(p), p.name, null)) continue;
+            var label = Component.literal(p.name);
+            if (PackReferences.missing(p)) label.append(" · ").append(text("profile_missing").withStyle(ChatFormatting.GOLD));
+            list.row(label, button(text("manage_profile"), () -> {
                 selectedProfile = index;
                 expandedGroups.put("edit_selected_profile", true);
                 refresh();
@@ -430,6 +645,9 @@ public final class TrailConfigScreen extends Screen {
         }
         Button save = button(text("save_profile"), () -> {
             if (c.savedProfiles.size() >= 8) return;
+            changed();
+            profileSearch = "";
+            favoritesOnly = false;
             c.savedProfiles.add(new TrailConfig.SavedProfile(
                     nextSavedName("saved_profile_name", c.savedProfiles.stream().map(p -> p.name).toList()), c));
             selectedProfile = c.savedProfiles.size() - 1;
@@ -441,19 +659,27 @@ public final class TrailConfigScreen extends Screen {
         save.active = c.savedProfiles.size() < 8;
         list.row(Component.empty(), save);
         if (selectedProfile < 0 || selectedProfile >= c.savedProfiles.size()) return;
-        group("edit_selected_profile", true, () -> editProfile(c, c.savedProfiles.get(selectedProfile)));
+        var selected = c.savedProfiles.get(selectedProfile);
+        if (matches(personal(selected), selected.name, null)) {
+            group("edit_selected_profile", true, () -> editProfile(c, selected));
+        }
     }
 
     private void editProfile(TrailConfig c, TrailConfig.SavedProfile selected) {
-        list.row(Component.empty(), button(text("apply_profile"), () -> {
-            apply(selected, true); saveAndRefresh();
-        }));
+        var id = personal(selected);
+        if (c.enabled != selected.enabled || c.renderRange != selected.renderRange || c.trailCap != selected.trailCap) {
+            list.note(text("global_changes", toggleLabel(c.enabled), toggleLabel(selected.enabled),
+                    c.renderRange, selected.renderRange, c.trailCap, selected.trailCap));
+        }
+        list.actions(button(text("apply_profile"), () -> apply(id, selected, true)), favorite(id));
+        list.row(Component.empty(), button(text("appearance_only"), () -> apply(id, selected, false)));
         EditBox name = new SettingsEditBox(font, 0, 0, 150, 20, text("profile_name"));
         name.setMaxLength(32); name.setValue(selected.name);
         row("profile_name", name);
         Button rename = button(text("rename_profile"), () -> {
             String value = name.getValue().trim();
             if (value.isEmpty()) return;
+            changed();
             selected.name = value;
             saveAndRefresh();
         });
@@ -461,27 +687,35 @@ public final class TrailConfigScreen extends Screen {
         name.setResponder(value -> rename.active = !value.isBlank() && !value.trim().equals(selected.name));
         list.row(Component.empty(), rename);
         list.row(Component.empty(), button(text("overwrite_profile"), () -> {
-            c.savedProfiles.set(selectedProfile, new TrailConfig.SavedProfile(selected.name, c)); saveAndRefresh();
+            int index = selectedProfile;
+            var replacement = new TrailConfig.SavedProfile(selected.name, c);
+            replacement.id = selected.id;
+            var previous = MenuProfiles.snapshot(c);
+            undo = () -> { c.savedProfiles.set(index, selected); previous.run(); };
+            c.savedProfiles.set(index, replacement);
+            if (id.equals(c.activeProfileId)) MenuProfiles.apply(c, id, replacement, true);
+            saveAndRefresh();
         }));
         deleteButton("delete_profile", "confirm_delete_profile", () -> {
-            c.savedProfiles.remove(selectedProfile); selectedProfile = -1; appliedProfile = null; saveAndRefresh();
+            changed();
+            c.savedProfiles.remove(selectedProfile);
+            c.favoriteProfiles.remove(id);
+            if (c.activeProfileId.equals(id)) c.activeProfileId = c.activeProfileDigest = c.activeSourceDigest = "";
+            selectedProfile = -1;
+            saveAndRefresh();
         });
     }
 
-    private void apply(TrailConfig.SavedProfile settings, boolean saved) {
+    private void apply(String id, TrailConfig.SavedProfile settings, boolean full) {
         TrailConfig c = XpOrbTrailsClient.CONFIG;
-        boolean enabled = c.enabled;
-        double renderRange = c.renderRange;
-        int trailCap = c.trailCap;
-        settings.applyTo(c);
-        if (!saved) {
-            c.enabled = enabled; c.renderRange = renderRange; c.trailCap = trailCap;
-        }
-        appliedProfile = settings;
+        undo = MenuProfiles.snapshot(c);
+        MenuProfiles.apply(c, id, settings, full);
+        saveAndRefresh();
     }
 
     private void resetPage() {
         TrailConfig c = XpOrbTrailsClient.CONFIG, d = XpOrbTrailsClient.defaults();
+        undo = MenuProfiles.snapshot(c);
         switch (page) {
             case ORB_BODY -> {
                 c.restoreAdvanced(d, "body");
@@ -515,7 +749,7 @@ public final class TrailConfigScreen extends Screen {
             }
             case PROFILES -> { return; }
         }
-        changed(); saveAndRefresh();
+        saveAndRefresh();
     }
 
     private void row(String key, AbstractWidget widget) {
@@ -539,11 +773,14 @@ public final class TrailConfigScreen extends Screen {
         list.row(Component.empty(), delete);
     }
     private void group(String key, boolean initiallyExpanded, Runnable children) {
+        group(key, text(key), initiallyExpanded, children);
+    }
+    private void group(String key, Component label, boolean initiallyExpanded, Runnable children) {
         boolean expanded = expandedGroups.getOrDefault(key, initiallyExpanded);
-        var fold = new SettingsButton(0, 0, 150, text(key), b -> {
+        var fold = new SettingsButton(0, 0, 150, label, b -> {
             expandedGroups.put(key, !expanded);
             refresh();
-            focusRow(key);
+            focusRow(label);
         }, Style.FOLD, expanded) {
             @Override protected MutableComponent createNarrationMessage() {
                 return getMessage().copy().append(" ").append(text(expanded ? "collapse" : "expand"));
@@ -569,8 +806,8 @@ public final class TrailConfigScreen extends Screen {
     private static MutableComponent toggleLabel(boolean on) {
         return Component.translatable(on ? "options.on" : "options.off");
     }
-    private void slider(String key, double value, double min, double max, int decimals, DoubleConsumer setter) {
-        row(key, new ConfigSlider(text(key), value, min, max, decimals, v -> { setter.accept(v); changed(); }));
+    private void slider(String key, double value, SettingRange range, int decimals, DoubleConsumer setter) {
+        row(key, new ConfigSlider(text(key), value, range.min(), range.max(), decimals, v -> { setter.accept(v); changed(); }));
     }
     static Component effectLabel(AssetRole role, String id) {
         if ("none".equals(id)) return Component.translatable("options.off");
@@ -585,18 +822,27 @@ public final class TrailConfigScreen extends Screen {
 
     private void selectEffect(AssetRole role, String key, String current, Consumer<String> setter) {
         var options = new ArrayList<String>();
-        if (role == AssetRole.ORB) options.add("none");
+        options.add("none");
         options.addAll(XpOrbTrailsClient.effects(role).keySet());
         options.addAll(XpOrbTrailsClient.sprites(role).keySet());
         select(key, id -> effectLabel(role, id), current, options, setter);
     }
 
     private void select(String key, Function<String, Component> label, String current, List<String> values, Consumer<String> setter) {
-        Button selector = button(label.apply(current), () -> {
-            List<TrailChoiceScreen.Choice> choices = new ArrayList<>();
-            for (String value : values) choices.add(new TrailChoiceScreen.Choice(label.apply(value), () -> { setter.accept(value); changed(); }));
-            choose(key, choices);
-        });
+        var names = new HashMap<String, Integer>();
+        for (String value : values) names.merge(label.apply(value).getString(), 1, Integer::sum);
+        List<TrailChoiceScreen.Choice> choices = new ArrayList<>();
+        Component selected = label.apply(current);
+        for (String value : values) {
+            Component display = label.apply(value);
+            if (names.get(display.getString()) > 1) {
+                var source = PackReferences.source(value);
+                display = display.copy().append(" · " + (source == null ? value : source));
+            }
+            if (value.equals(current)) selected = display;
+            choices.add(new TrailChoiceScreen.Choice(display, () -> { setter.accept(value); changed(); }));
+        }
+        Button selector = button(selected, () -> choose(key, choices));
         selector.active = !values.isEmpty();
         row(key, selector);
     }
@@ -613,7 +859,8 @@ public final class TrailConfigScreen extends Screen {
     }
     private void choose(String key, List<TrailChoiceScreen.Choice> choices) { rememberScroll(); minecraft.setScreen(new TrailChoiceScreen(this, text(key), choices)); }
     private void changed() {
-        appliedProfile = null;
+        undo = null;
+        if (undoButton != null) undoButton.visible = false;
     }
     private void rememberScroll() { if (list != null) scroll = list.scrollAmount(); }
     private static String nextSavedName(String key, List<String> names) {
@@ -624,11 +871,24 @@ public final class TrailConfigScreen extends Screen {
         return name;
     }
     private void refresh() { rememberScroll(); rebuildWidgets(); }
-    private void saveAndRefresh() { XpOrbTrailsClient.saveConfig(); refresh(); }
-    private void focusRow(String key) {
-        Component label = text(key);
+    private void saveAndRefresh() { save(false); }
+    private void save(boolean close) {
+        saveFailed = !XpOrbTrailsClient.saveConfig();
+        if (saveFailed) {
+            closeOnRetry = close;
+            scroll = 0;
+            rebuildWidgets();
+            focusRow("retry");
+            list.setScrollAmount(0);
+        } else if (close) {
+            minecraft.setScreen(parent);
+        } else refresh();
+    }
+    private void focusRow(String key) { focusRow(text(key)); }
+    private void focusRow(Component label) {
+        if (saveFailed && !label.equals(text("retry"))) return;
         for (var row : list.children()) {
-            if (row.matches(label)) {
+            if (!row.children().isEmpty() && row.matches(label)) {
                 if (row.getY() < list.getY() || row.getY() + row.getHeight() > list.getBottom()) {
                     list.setScrollAmount(list.scrollAmount() + row.getY() - list.getY() - 4);
                 }
@@ -669,7 +929,7 @@ public final class TrailConfigScreen extends Screen {
         }
         super.extractRenderState(graphics, mouseX, mouseY, delta);
     }
-    @Override public void onClose() { XpOrbTrailsClient.saveConfig(); minecraft.setScreen(parent); }
+    @Override public void onClose() { save(true); }
     @Override public boolean isPauseScreen() { return false; }
 
     private final class ConfigSlider extends AbstractSliderButton {

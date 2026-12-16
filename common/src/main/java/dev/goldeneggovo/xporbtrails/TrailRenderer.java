@@ -22,6 +22,7 @@ import net.minecraft.resources.Identifier;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import dev.goldeneggovo.xporbtrails.mixin.RenderPipelinesAccessor;
 import dev.goldeneggovo.xporbtrails.mixin.RenderTypeAccessor;
+import org.joml.Vector3d;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -53,6 +54,7 @@ public final class TrailRenderer {
     private static volatile List<RenderTrail> renderTrails = List.of();
     private static ClientLevel lastLevel;
     private static long effectTick;
+    private static volatile long frameNanos = effectNanos(0);
     private static volatile EffectFrame advancedFrame = new EffectFrame();
 
     private TrailRenderer() { }
@@ -60,6 +62,8 @@ public final class TrailRenderer {
     public static synchronized void updateWorld(ClientLevel level) {
         if (!XpOrbTrailsClient.CONFIG.enabled) level = null;
         if (lastLevel != level) {
+            effectTick = 0;
+            frameNanos = effectNanos(0);
             TRAILS.clear();
             renderTrails = List.of();
             advancedFrame = new EffectFrame();
@@ -73,6 +77,16 @@ public final class TrailRenderer {
 
     static long effectTick() {
         return effectTick;
+    }
+
+    // The client world tick stops during pause and does not follow server time corrections.
+    // Start above zero since zero marks absent pickup and disappearance events.
+    static long effectNanos(float partialTick) {
+        return (effectTick + 1) * 50_000_000L + Math.round(Math.clamp(partialTick, 0, 1) * 50_000_000.0);
+    }
+
+    private static long eventNanos() {
+        return Math.max(effectNanos(0), frameNanos);
     }
 
     public static synchronized void tickEffects(ClientLevel level) {
@@ -90,7 +104,8 @@ public final class TrailRenderer {
 
         Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().position();
         if (orb.position().distanceToSqr(camera) > cfg.renderRange * cfg.renderRange) {
-            TRAILS.remove(orb.getId());
+            Trail previous = TRAILS.get(orb.getId());
+            if (previous != null && !previous.pathInRange(camera, cfg)) TRAILS.remove(orb.getId());
             return;
         }
 
@@ -105,7 +120,8 @@ public final class TrailRenderer {
 
         Vec3 position = orb.getPosition(1.0F);
         Vec3 point = trailPoint(orb, position, cfg);
-        long now = System.nanoTime();
+        long now = eventNanos();
+        trail.profile = cfg.advanced;
         if (cfg.advanced.size() != 0) {
             BodyPickupEffects.tick(orb);
             SceneEffects.track(orb);
@@ -114,8 +130,7 @@ public final class TrailRenderer {
         trail.advancedState = AdvancedTrails.state(trail.advancedState, cfg);
         if (trail.advancedState != null)
             trail.advancedState.move(position.add(0, cfg.orbYOffset, 0), orb.getDeltaMovement().scale(20), now, orbSeed(orb));
-        trail.lastSeen = now;
-        trail.disappearedAt = 0L;
+        trail.resume();
         trail.useSource(FixedStampHistory.Source.selected(cfg));
         // The next rendered frame interpolates from this tick's starting position.
         CustomEffect flight = XpOrbTrailsClient.effect(AssetRole.ORB, cfg.flightEffect);
@@ -130,22 +145,39 @@ public final class TrailRenderer {
     public static synchronized boolean showsVanillaBody(ExperienceOrb orb) {
         TrailConfig cfg = XpOrbTrailsClient.CONFIG;
         if (!cfg.enabled) return true;
-        // Entity rendering can precede the first tick of a newly spawned orb.
-        if (orb.tickCount == 0 && (lastLevel != orb.level() || !TRAILS.containsKey(orb.getId()))
-                && orb.level().getEntity(orb.getId()) == orb) track(orb);
-        if (cfg.advanced.has("workshop") && PixelWorkshop.replacesVanilla(orb)) return false;
-        if (cfg.showVanillaOrb) return true;
-        if ("none".equals(cfg.flightEffect)) {
-            if (!cfg.advanced.has("body")) return false;
-            return !BodyPickupEffects.hasBody(cfg) || !TRAILS.containsKey(orb.getId());
-        }
         trimToCap(cfg.trailCap);
         Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().position();
-        boolean tracked = lastLevel == orb.level() && TRAILS.containsKey(orb.getId())
-                && orb.position().distanceToSqr(camera) <= cfg.renderRange * cfg.renderRange;
-        boolean artwork = tracked && (XpOrbTrailsClient.sprite(AssetRole.ORB, cfg.flightEffect) != null
-                || XpOrbTrailsClient.effect(AssetRole.ORB, cfg.flightEffect) != null);
-        return cfg.showsVanillaBody(artwork);
+        boolean nearby = orb.position().distanceToSqr(camera) <= cfg.renderRange * cfg.renderRange;
+        Trail trail = lastLevel == orb.level() ? TRAILS.get(orb.getId()) : null;
+        // Spawn, re-entry and a profile change can all precede the first tick using the new artwork.
+        if (nearby && (trail == null || trail.profile != cfg.advanced || trail.disappearedAt != 0)
+                && orb.level().getEntity(orb.getId()) == orb) {
+            track(orb);
+            trail = TRAILS.get(orb.getId());
+        }
+        if (!nearby) trail = null;
+        if (trail != null) trail.needsBody = false;
+        if (cfg.showVanillaOrb) {
+            if (trail == null || !cfg.advanced.has("workshop") || !PixelWorkshop.replacesVanilla(orb)) return true;
+            trail.needsBody = true;
+            return false;
+        }
+        return needsVanillaFallback(trail);
+    }
+
+    static boolean needsVanillaFallback(Trail trail) {
+        var cfg = XpOrbTrailsClient.CONFIG;
+        boolean body = cfg.advanced.has("body");
+        boolean workshopBody = cfg.advanced.has("workshop") && Workshop.hasBody();
+        if (!body && !workshopBody && "none".equals(cfg.flightEffect)) return false;
+        if (trail == null) return true;
+        if (XpOrbTrailsClient.effect(AssetRole.ORB, cfg.flightEffect) != null) return false;
+        boolean sprite = XpOrbTrailsClient.sprite(AssetRole.ORB, cfg.flightEffect) != null;
+        if (sprite && !PixelWorkshop.replacesFlightSprite()) return false;
+        if (!sprite && !(body && BodyPickupEffects.hasBody(cfg))
+                && !(workshopBody && (Workshop.options("rig") != null || PixelWorkshop.hasArtwork()))) return true;
+        trail.needsBody = true;
+        return false;
     }
 
     private static void trimToCap(int cap) {
@@ -182,7 +214,7 @@ public final class TrailRenderer {
             TRAILS.put(orb.getId(), trail);
         }
         trail.pickupSource = pickupSource;
-        trail.pickupAt = System.nanoTime();
+        trail.pickupAt = eventNanos();
         trail.pickupPosition = trailPoint(orb, orb.getPosition(1.0F), cfg);
         trail.pickupPath = null;
         trail.pickupMarks = List.of();
@@ -224,7 +256,7 @@ public final class TrailRenderer {
 
     static synchronized double bodySpriteAge(ExperienceOrb orb, long frameNanos) {
         var trail = TRAILS.get(orb.getId());
-        return trail == null ? 0 : (frameNanos - trail.startedAt) / 1.0E9;
+        return trail == null ? 0 : Math.max(0, frameNanos - trail.startedAt) / 1.0E9;
     }
 
     private static Vec3 trailPoint(ExperienceOrb orb, Vec3 position, TrailConfig cfg) {
@@ -244,23 +276,44 @@ public final class TrailRenderer {
         return point;
     }
 
+    private static EffectFrame allocateFrame(TrailConfig cfg, Vec3 camera, boolean advancedTrail) {
+        if (cfg.advanced.isEmpty()) return new EffectFrame();
+        var frame = EffectFrame.world(cfg.effectStrength);
+        boolean body = cfg.advanced.has("body") || Workshop.hasBody() || PixelWorkshop.replacesFlightSprite();
+        boolean path = advancedTrail || Workshop.replacesTrail();
+        if (!body && !path) return frame;
+        double total = 0;
+        for (var trail : TRAILS.values()) {
+            double distanceSq = trail.points.isEmpty() ? cfg.renderRange * cfg.renderRange
+                    : trail.points.getLast().position.distanceToSqr(camera);
+            trail.weight = 1 / (1 + distanceSq / 256);
+            total += trail.weight;
+        }
+        for (var entry : TRAILS.entrySet())
+            frame.reserve(entry.getKey(), TRAILS.size(), entry.getValue().weight, total, body, path);
+        return frame;
+    }
+
     public static synchronized void extract(ClientLevel level, Vec3 camera, float partialTick) {
-        long now = System.nanoTime();
         TrailConfig cfg = XpOrbTrailsClient.CONFIG;
         updateWorld(level);
+        trimToCap(cfg.trailCap);
+        partialTick = Math.clamp(partialTick, 0, 1);
         SceneOptics.extract(level, camera, partialTick, TRAILS.keySet());
         if (!cfg.enabled || level == null) return;
-        EffectFrame frame = new EffectFrame();
+        long now = effectNanos(partialTick);
+        boolean advancedTrail = AdvancedTrails.enabled(cfg);
+        boolean crumble = AdvancedTrails.crumbles(cfg);
+        boolean workshopTrail = Workshop.replacesTrail();
+        EffectFrame frame = allocateFrame(cfg, camera, advancedTrail);
         BodyPickupEffects.extract(frame, level, partialTick);
         SceneEffects.extract(frame, level, partialTick);
         Workshop.extract(frame, level, partialTick, now);
-        trimToCap(cfg.trailCap);
         long lifetime = (long) (cfg.lifetimeSeconds * 1_000_000_000L);
 
         double rangeSq = cfg.renderRange * cfg.renderRange;
         var fixedSource = FixedStampHistory.Source.selected(cfg);
-        boolean advancedTrail = AdvancedTrails.enabled(cfg);
-        boolean needsCurve = advancedTrail || (!Workshop.replacesTrail() && fixedSource == null && !"body".equals(cfg.trailSprite));
+        boolean needsCurve = advancedTrail || (fixedSource == null && !"body".equals(cfg.trailSprite));
         CustomEffect flight = XpOrbTrailsClient.effect(AssetRole.ORB, cfg.flightEffect);
         boolean drawFlight = flight != null
                 || XpOrbTrailsClient.sprite(AssetRole.ORB, cfg.flightEffect) != null;
@@ -270,7 +323,6 @@ public final class TrailRenderer {
         double flashSeconds = pickup == null ? cfg.pickupFlashSeconds : pickup.durationMillis() / 1000.0;
         List<RenderTrail> snapshot = new ArrayList<>(TRAILS.size());
 
-        partialTick = Math.max(0.0F, Math.min(1.0F, partialTick));
         Iterator<Map.Entry<Integer, Trail>> iterator = TRAILS.entrySet().iterator();
         while (iterator.hasNext()) {
             Map.Entry<Integer, Trail> entry = iterator.next();
@@ -284,27 +336,36 @@ public final class TrailRenderer {
             ExperienceOrb liveOrb = level.getEntity(entry.getKey()) instanceof ExperienceOrb orb
                     && orb.isAlive() && !orb.isRemoved() ? orb : null;
             Vec3 position = liveOrb != null ? liveOrb.position()
-                    : trail.points.isEmpty() ? trail.pickupPosition : trail.points.get(trail.points.size() - 1).position;
+                    : !trail.points.isEmpty() ? trail.points.getLast().position
+                    : !trail.frozenSamples.isEmpty() ? trail.frozenSamples.getLast().position : trail.pickupPosition;
             if (position != null && position.distanceToSqr(camera) > rangeSq) {
-                iterator.remove();
-                continue;
+                if (!trail.pathInRange(camera, cfg)) {
+                    iterator.remove();
+                    continue;
+                }
+                // The head has left the range. Keep fading any still-visible portion of the path.
+                liveOrb = null;
             }
             trail.advancedState = AdvancedTrails.state(trail.advancedState, cfg);
             trail.expireAdvanced(now, lifetime, trail.startedAt, cfg);
             Vec3 orbPosition = liveOrb == null ? null : liveOrb.getPosition(partialTick);
             Vec3 livePoint = liveOrb == null ? null : trailPoint(liveOrb, orbPosition, cfg);
             if (liveOrb != null) {
-                trail.disappearedAt = 0L;
+                trail.resume();
+                if (trail.needsBody) frame.body(entry.getKey()).fallbackOrb(
+                        orbPosition, liveOrb.getIcon(), liveOrb.tickCount + partialTick);
                 if (flight != null && flight.emitter != null) {
                     trail.updateFlight(flight, liveOrb, orbPosition.add(0, cfg.orbYOffset, 0), now);
                 }
                 if (fixedSource != null) trail.recordStamps(liveOrb, orbPosition, now, partialTick);
             } else if (trail.disappearedAt == 0L) {
-                trail.disappearedAt = now;
+                trail.disappear(now, lifetime);
             }
+            trail.needsBody = false;
             var emissions = trail.emissions(now, flight, cfg.pickupFlash ? pickupEffect : null);
             boolean advancedParticles = trail.advancedState != null && trail.advancedState.alive(now);
-            if (advancedParticles) trail.advancedState.appendParticles(frame, now, cfg.effectStrength);
+            var path = frame.trail(entry.getKey());
+            boolean workshopReplaced = workshopTrail && path.size() > 0;
             boolean pendingDebris = trail.advancedState != null && trail.advancedState.usesExpiry() && !trail.points.isEmpty();
             boolean keepParticles = pendingDebris || advancedParticles || !emissions.isEmpty() || !trail.pickups.isEmpty();
             long fadeNow = trail.disappearedAt == 0L ? now : trail.disappearedAt;
@@ -316,8 +377,9 @@ public final class TrailRenderer {
             boolean flashVisible = cfg.pickupFlash && (pickup != null || pickupEffect != null) && flashProgress >= 0.0 && flashProgress < 1.0;
             if (trail.pickupPath != null) {
                 if (flashVisible && pickupEffect != null && pickupEffect.reflow) {
+                    if (advancedParticles) trail.advancedState.appendParticles(path, now, cfg.effectStrength);
                     snapshot.add(new RenderTrail(trail.pickupPath, trail.pickupMarks, fixedSource, trail.pickupAt, 1.0, flashProgress,
-                            trail.pickupPosition, orbPosition, trail.startedAt, emissions, false));
+                            trail.pickupPosition, orbPosition, trail.startedAt, emissions, workshopReplaced, trail.detail));
                     continue;
                 }
                 trail.pickupPath = null;
@@ -327,35 +389,38 @@ public final class TrailRenderer {
                     continue;
                 }
             }
-            if (!(drawFlight && liveOrb != null) && !flashVisible && !keepParticles
-                    && ((trail.points.isEmpty() && now - trail.lastSeen > lifetime)
-                    || disappearanceFade <= 0.001)) {
+            var marks = trail.fixed.snapshot(fadeNow - lifetime);
+            boolean hasPath = trail.points.size() >= 2 || (!crumble && !trail.frozenSamples.isEmpty());
+            if (liveOrb == null && !flashVisible && !keepParticles
+                    && ((!hasPath && marks.isEmpty() && !workshopReplaced) || disappearanceFade <= 0.001)) {
                 iterator.remove();
                 continue;
             }
-            var marks = trail.fixed.snapshot(fadeNow - lifetime);
-            if (trail.points.size() >= 2 || !marks.isEmpty() || flashVisible || !emissions.isEmpty() || (drawFlight && orbPosition != null)) {
-                List<Sample> samples = needsCurve ? trail.samples(livePoint) : List.of();
-                boolean replace = advancedTrail && AdvancedTrails.append(frame, samples, orbPosition, now,
+            if (hasPath || !marks.isEmpty() || flashVisible || !emissions.isEmpty() || (drawFlight && orbPosition != null)) {
+                List<Sample> samples = needsCurve && (!workshopReplaced || advancedTrail)
+                        ? trail.samples(livePoint) : List.of();
+                boolean replace = advancedTrail && AdvancedTrails.append(path, samples, orbPosition, crumble ? now : fadeNow,
                         trail.startedAt, disappearanceFade, cfg);
                 snapshot.add(new RenderTrail(samples, marks, fixedSource, fadeNow, disappearanceFade, flashProgress, trail.pickupPosition,
-                        orbPosition, trail.startedAt, emissions, replace));
+                        orbPosition, trail.startedAt, emissions, replace || workshopReplaced, trail.detail));
             }
+            if (advancedParticles) trail.advancedState.appendParticles(path, now, cfg.effectStrength);
         }
+        frameNanos = now;
         advancedFrame = frame;
         renderTrails = List.copyOf(snapshot);
     }
 
-    public static void render(Vec3 camera) {
+    public static void render(Vec3 camera, org.joml.Matrix4f projection) {
         if (!XpOrbTrailsClient.CONFIG.enabled) return;
         List<RenderTrail> snapshot = renderTrails;
-        SceneOptics.render(camera);
+        SceneOptics.render(camera, projection);
         EffectFrame extra = advancedFrame;
         if (snapshot.isEmpty() && extra.size() == 0) return;
 
         TrailConfig cfg = XpOrbTrailsClient.CONFIG;
         RenderType type = cfg.additiveGlow ? WorldBuffers.ADDITIVE_TYPE : WorldBuffers.ALPHA_TYPE;
-        VertexConsumer vertices = WorldBuffers.VERTICES.getBuffer(type);
+        VertexConsumer plainVertices = WorldBuffers.VERTICES.getBuffer(type);
 
         long lifetime = (long) (cfg.lifetimeSeconds * 1_000_000_000L);
         CustomEffect flight = XpOrbTrailsClient.effect(AssetRole.ORB, cfg.flightEffect);
@@ -366,19 +431,29 @@ public final class TrailRenderer {
         var fixedSource = FixedStampHistory.Source.selected(cfg);
         boolean drawSprites = extra.size() != 0 || trailSprite != null || flightSprite != null || pickupSprite != null
                 || (fixedSource != null && fixedSource.vanilla());
-        if (drawSprites) SpriteRenderer.begin(cfg.additiveGlow);
+        VertexConsumer vertices = drawSprites ? SpriteRenderer.begin(cfg.additiveGlow, plainVertices) : plainVertices;
         extra.draw(vertices, camera);
-        long now = System.nanoTime();
+        long now = frameNanos;
         double flightSeconds = now / 1.0E9;
         double flightProgress = TrailEffects.flightProgress(flightSeconds, cfg.pulseSpeed);
-        boolean workshopTrail = Workshop.replacesTrail();
         boolean drawFlightSprite = flightSprite != null && !PixelWorkshop.replacesFlightSprite();
+        int sides = cfg.usesCustomCrossSection() ? cfg.crossSectionRadii.length : cfg.crossSectionSides;
+        int tubeCount = 0, totalWeight = 0;
+        if (sides > 2 && trailSprite == null && fixedSource == null && !"body".equals(cfg.trailSprite)) {
+            double pixelsPerBlock = Math.abs(projection.m11()) * Minecraft.getInstance().getWindow().getHeight() * .5;
+            for (var trail : snapshot) {
+                if (trail.replacesTrail || trail.samples.size() < 2) continue;
+                totalWeight += trail.detail.measure(trail.samples, camera, pixelsPerBlock, cfg.width);
+                tubeCount++;
+            }
+        }
         for (RenderTrail trail : snapshot) {
             boolean flash = cfg.pickupFlash && (pickup != null || pickupSprite != null) && trail.flashProgress >= 0 && trail.flashProgress < 1
                     && trail.pickupPosition != null;
             double reflow = flash && pickup != null && pickup.reflow ? trail.flashProgress : -1;
             boolean pulse = cfg.flightPulse && trail.orbPosition != null && !flash;
-            if (!trail.replacesTrail && !workshopTrail) {
+            if (!trail.replacesTrail) {
+                long spriteNow = trail.orbPosition == null && reflow < 0 ? trail.now : now;
                 if ("body".equals(cfg.trailSprite) || fixedSource != null) {
                     if (fixedSource != null && fixedSource.equals(trail.fixedSource)) {
                         emitFixedStamps(trail.marks, trail.now, cfg, trail.opacity, reflow, pulse, (mark, scale, alpha) -> {
@@ -389,7 +464,7 @@ public final class TrailRenderer {
                             }
                             if (fixedSource.sprite() != null) {
                                 var sheet = fixedSource.sprite();
-                                var frame = mark.spriteFrame(sheet, now, trail.startedAt, fixedSource.body(), fixedSource.vanilla());
+                                var frame = mark.spriteFrame(sheet, spriteNow, trail.startedAt, fixedSource.body(), fixedSource.vanilla());
                                 if (frame != null) SpriteRenderer.world(sheet, frame, mark.position(), camera,
                                         (fixedSource.body() ? 2 * TrailEffects.flightSize(cfg) : 0.30) * scale, alpha);
                             } else if (fixedSource.vector() != null) {
@@ -400,17 +475,20 @@ public final class TrailRenderer {
                         });
                     }
                 } else if (trailSprite != null && "ribbon".equals(cfg.trailSpriteMode)) {
-                    var frame = trailSprite.frameAt((now - trail.startedAt) / 1.0E9, trailSprite.loop());
+                    var frame = trailSprite.frameAt((spriteNow - trail.startedAt) / 1.0E9, trailSprite.loop());
                     if (frame != null && trail.samples.size() >= 2) {
                         SpriteRenderer.worldRibbon(trailSprite, frame, trail.samples, camera, trail.now, cfg,
                                 trail.opacity, reflow, pulse);
                     }
                 } else if (trailSprite != null) {
-                    emitTrailStamps(trailSprite, trail.samples, trail.now, now, cfg, trail.opacity, reflow, pulse, 1,
+                    emitTrailStamps(trailSprite, trail.samples, trail.now, spriteNow, cfg, trail.opacity, reflow, pulse, 1,
                             (frame, position, size, alpha) -> SpriteRenderer.world(trailSprite, frame, position, camera, size, alpha));
                 } else {
-                    appendStyledTube(vertices, trail.samples, camera, trail.now, lifetime, cfg, cfg.effectStrength * trail.opacity,
-                            reflow, pulse);
+                    int spans = trail.samples.size() - 1;
+                    int segments = tubeCount == 0 ? spans : trail.detail.segments(spans, sides, tubeCount, totalWeight);
+                    emitStyledTube((x, y, z, color) -> vertices.addVertex(x, y, z).setColor(color),
+                            trail.samples, camera, trail.now, lifetime, cfg, cfg.effectStrength * trail.opacity,
+                            reflow, pulse, RING_A, RING_B, segments);
                 }
             }
             if (drawFlightSprite && trail.orbPosition != null) {
@@ -550,7 +628,14 @@ public final class TrailRenderer {
     static void emitStyledTube(TubeVertexSink out, List<Sample> samples, Vec3 camera,
                                long now, long lifetime, TrailConfig config, double opacity,
                                double reflowProgress, boolean flightPulse, double[] previousRing, double[] ring) {
-        if (samples.size() < 2) return;
+        emitStyledTube(out, samples, camera, now, lifetime, config, opacity, reflowProgress, flightPulse,
+                previousRing, ring, samples.size() - 1);
+    }
+
+    static void emitStyledTube(TubeVertexSink out, List<Sample> samples, Vec3 camera,
+                               long now, long lifetime, TrailConfig config, double opacity,
+                               double reflowProgress, boolean flightPulse, double[] previousRing, double[] ring, int segments) {
+        if (segments < 1) return;
         boolean custom = config.usesCustomCrossSection();
         int faces = custom ? config.crossSectionRadii.length : Math.clamp(config.crossSectionSides, 2, 32);
         int lastSample = samples.size() - 1;
@@ -563,10 +648,11 @@ public final class TrailRenderer {
                 : flightPulse ? TrailEffects.pulseFront(seconds, config.pulseSpeed) : 0;
         double bandWidth = reflow ? TrailEffects.reflowBandWidth(config.pickupFlashSize) : 0.12;
         int previousColor = 0;
-        Vec3 normal = null, binormal = new Vec3(0, 0, 1);
-        Vec3 previousRight = null;
+        Vector3d normal = new Vector3d();
+        Vector3d binormal = faces == 2 ? null : new Vector3d(0, 0, 1);
 
-        for (int i = 0; i < samples.size(); i++) {
+        for (int step = 0; step <= segments; step++) {
+            int i = step * lastSample / segments;
             Sample sample = samples.get(i);
             double progress = i / (double) lastSample;
             double age = clamp((now - sample.time) / (double) lifetime);
@@ -594,20 +680,16 @@ public final class TrailRenderer {
                 radius *= 1 + 0.28 * light;
             }
 
-            Vec3 direction = tangent(samples, i);
             if (faces == 2) {
-                previousRight = billboardRight(direction, camera.subtract(sample.position), previousRight);
-                Vec3 right = previousRight.scale(radius);
-                ring[0] = sample.position.x + right.x - camera.x;
-                ring[1] = sample.position.y + right.y - camera.y;
-                ring[2] = sample.position.z + right.z - camera.z;
-                ring[3] = sample.position.x - right.x - camera.x;
-                ring[4] = sample.position.y - right.y - camera.y;
-                ring[5] = sample.position.z - right.z - camera.z;
+                billboardSide(samples, i, camera, normal);
+                ring[0] = sample.position.x + normal.x * radius - camera.x;
+                ring[1] = sample.position.y + normal.y * radius - camera.y;
+                ring[2] = sample.position.z + normal.z * radius - camera.z;
+                ring[3] = sample.position.x - normal.x * radius - camera.x;
+                ring[4] = sample.position.y - normal.y * radius - camera.y;
+                ring[5] = sample.position.z - normal.z * radius - camera.z;
             } else {
-                normal = normal == null ? initialNormal(direction)
-                        : normalized(normal.subtract(direction.scale(normal.dot(direction))), initialNormal(direction));
-                binormal = normalized(direction.cross(normal), binormal);
+                tubeAxes(tangent(samples, i), normal, binormal);
                 double[] circle = CIRCLE_DIRECTIONS[faces];
                 for (int face = 0; face < faces; face++) {
                     double vertexRadius = custom ? radius * config.crossSectionRadii[face] : radius;
@@ -620,7 +702,8 @@ public final class TrailRenderer {
             }
             if (i > 0 && (!reflow || progress > front)) {
                 // Cut the crossing segment at the moving light even on a two-point path.
-                double cut = reflow ? front * lastSample - (i - 1) : 0;
+                int previous = (step - 1) * lastSample / segments;
+                double cut = reflow ? (front * lastSample - previous) / (i - previous) : 0;
                 if (cut > 0) {
                     for (int k = 0; k < faces * 3; k++) previousRing[k] += (ring[k] - previousRing[k]) * cut;
                     previousColor = color;
@@ -655,6 +738,25 @@ public final class TrailRenderer {
     private static void vertex(TubeVertexSink out, double[] ring, int face, int color) {
         int offset = face * 3;
         out.vertex((float) ring[offset], (float) ring[offset + 1], (float) ring[offset + 2], color);
+    }
+
+    // Reuse one side vector for the whole strip. Only degenerate spans need the full fallback.
+    private static void billboardSide(List<Sample> samples, int i, Vec3 camera, Vector3d right) {
+        Vec3 start = samples.get(Math.max(0, i - 1)).position;
+        Vec3 end = samples.get(Math.min(samples.size() - 1, i + 1)).position;
+        Vec3 p = samples.get(i).position;
+        double x = end.x - start.x, y = end.y - start.y, z = end.z - start.z;
+        double vx = camera.x - p.x, vy = camera.y - p.y, vz = camera.z - p.z;
+        double rx = y * vz - z * vy, ry = z * vx - x * vz, rz = x * vy - y * vx;
+        double lengthSq = x * x + y * y + z * z, sideSq = rx * rx + ry * ry + rz * rz;
+        if (lengthSq < 1e-8 || sideSq <= 1e-12 * lengthSq) {
+            Vec3 previous = i == 0 ? null : new Vec3(right.x, right.y, right.z);
+            Vec3 side = billboardRight(tangent(samples, i), camera.subtract(p), previous);
+            right.set(side.x, side.y, side.z);
+        } else {
+            double scale = (right.dot(rx, ry, rz) < 0 ? -1 : 1) / Math.sqrt(sideSq);
+            right.set(rx * scale, ry * scale, rz * scale);
+        }
     }
 
     static Vec3 billboardRight(Vec3 tangent, Vec3 view, Vec3 previous) {
@@ -709,6 +811,17 @@ public final class TrailRenderer {
         return result.lengthSqr() < 1.0E-8 ? new Vec3(0, 1, 0) : result.normalize();
     }
 
+    private static void tubeAxes(Vec3 direction, Vector3d normal, Vector3d binormal) {
+        double dot = normal.x * direction.x + normal.y * direction.y + normal.z * direction.z;
+        normal.sub(direction.x * dot, direction.y * dot, direction.z * dot);
+        double length = normal.length();
+        if (length <= 1e-6) {
+            Vec3 first = initialNormal(direction);
+            normal.set(first.x, first.y, first.z);
+        } else normal.mul(1 / length);
+        binormal.set(direction.x, direction.y, direction.z).cross(normal).normalize();
+    }
+
     private static Vec3 initialNormal(Vec3 tangent) {
         Vec3 axis = Math.abs(tangent.y) < 0.92 ? new Vec3(0, 1, 0) : new Vec3(1, 0, 0);
         return normalized(tangent.cross(axis), new Vec3(1, 0, 0));
@@ -729,7 +842,7 @@ public final class TrailRenderer {
         List<Sample> result = new ArrayList<>(lastIndex * CURVE_STEPS + 1);
         // Only the final two Catmull-Rom segments depend on the interpolated head.
         int firstSegment = previous == null ? 0 : Math.max(0, lastIndex - 2);
-        if (firstSegment > 0) result.addAll(previous.subList(0, firstSegment * CURVE_STEPS));
+        for (int i = 0; i < firstSegment * CURVE_STEPS; i++) result.add(previous.get(i));
         for (int i = firstSegment; i < lastIndex; i++) {
             Point p0 = originalPoints.get(Math.max(0, i - 1));
             Point p1 = originalPoints.get(i);
@@ -801,14 +914,18 @@ public final class TrailRenderer {
     }
 
     static final class Trail {
+        final TrailDetail detail = new TrailDetail();
         AdvancedTrails.State advancedState;
         final List<Point> points = new ArrayList<>();
         private List<Sample> cachedSamples;
         final FixedStampHistory fixed = new FixedStampHistory();
         FixedStampHistory.Source fixedSource;
         List<FixedStampHistory.Mark> pickupMarks = List.of();
-        final long startedAt = System.nanoTime();
-        long lastSeen;
+        final long startedAt = eventNanos();
+        Object profile;
+        boolean needsBody;
+        double weight;
+        private List<Sample> frozenSamples = List.of();
         long disappearedAt;
         long pickupAt;
         Object pickupSource;
@@ -884,7 +1001,38 @@ public final class TrailRenderer {
             }
         }
 
+        void resume() {
+            disappearedAt = 0L;
+            frozenSamples = List.of();
+        }
+
+        boolean pathInRange(Vec3 camera, TrailConfig cfg) {
+            double range = cfg.renderRange + cfg.width * 2;
+            var path = pickupPath != null ? pickupPath : samples(null);
+            for (int i = 1; i < path.size(); i++) {
+                if (TrailDetail.distanceSquared(camera, path.get(i - 1).position, path.get(i).position) <= range * range)
+                    return true;
+            }
+            if (fixedSource != null) {
+                for (var mark : fixed.snapshot(Long.MIN_VALUE))
+                    if (camera.distanceToSqr(mark.position()) <= range * range) return true;
+            }
+            return false;
+        }
+
+        void disappear(long now, long lifetime) {
+            if (disappearedAt != 0L) return;
+            disappearedAt = now;
+            // Keep the visible interpolation separate from the expiring nodes that spawn debris.
+            int first = 0;
+            while (first < points.size() && points.get(first).time < now - lifetime) first++;
+            if (points.size() - first >= 2)
+                frozenSamples = first == 0 && cachedSamples != null ? cachedSamples
+                        : sampleCurve(points.subList(first, points.size()), null, null);
+        }
+
         void expireAdvanced(long now, long lifetime, long seed, TrailConfig cfg) {
+            if (disappearedAt != 0 && AdvancedTrails.crumbles(cfg)) frozenSamples = List.of();
             if (advancedState != null && advancedState.usesExpiry()) {
                 for (int i = 0; i < points.size(); i++) {
                     Point p = points.get(i);
@@ -899,6 +1047,7 @@ public final class TrailRenderer {
         }
 
         List<Sample> samples(Vec3 livePoint) {
+            if (!frozenSamples.isEmpty()) return frozenSamples;
             if (points.size() < 2) return List.of();
             cachedSamples = sampleCurve(points, livePoint, cachedSamples);
             return cachedSamples;
@@ -936,6 +1085,7 @@ public final class TrailRenderer {
         }
 
         void flow(double strength) {
+            if (strength <= 0) return;
             cachedSamples = null;
             int lastPoint = points.size() - 1;
             double rate = 0.008 + strength * 0.055;
@@ -956,5 +1106,6 @@ public final class TrailRenderer {
     }
     private record RenderTrail(List<Sample> samples, List<FixedStampHistory.Mark> marks, FixedStampHistory.Source fixedSource,
                                long now, double opacity, double flashProgress,
-                               Vec3 pickupPosition, Vec3 orbPosition, long startedAt, List<EffectEmission.Frame> emissions, boolean replacesTrail) { }
+                               Vec3 pickupPosition, Vec3 orbPosition, long startedAt, List<EffectEmission.Frame> emissions,
+                               boolean replacesTrail, TrailDetail detail) { }
 }
