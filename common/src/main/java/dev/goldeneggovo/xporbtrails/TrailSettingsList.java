@@ -25,6 +25,12 @@ final class TrailSettingsList extends ContainerObjectSelectionList<TrailSettings
     @Override protected void extractListBackground(GuiGraphicsExtractor graphics) { }
     @Override protected void extractListSeparators(GuiGraphicsExtractor graphics) { }
 
+    void clearRows() {
+        setFocused(null);
+        clearEntries();
+        setScrollAmount(0);
+    }
+
     @Override protected void extractScrollbar(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         if (!scrollable()) return;
         int x = scrollBarX();

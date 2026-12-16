@@ -13,6 +13,7 @@ import java.util.function.IntConsumer;
 public final class ColorPickerScreen extends Screen {
     private final Screen parent;
     private final IntConsumer consumer;
+    private final int original;
     private float hue;
     private float saturation;
     private float brightness;
@@ -29,6 +30,7 @@ public final class ColorPickerScreen extends Screen {
         super(Component.translatable("screen.xporbtrails.color_picker"));
         this.parent = parent;
         this.consumer = consumer;
+        original = color;
         float[] hsv = rgbToHsv(color);
         hue = hsv[0]; saturation = hsv[1]; brightness = hsv[2];
     }
@@ -44,7 +46,7 @@ public final class ColorPickerScreen extends Screen {
         hexY = hueY + 31;
         String draft = hexBox == null ? hex(currentColor()) : hexBox.getValue();
         done = new SettingsButton(center - 80, panelY + panelHeight - 25, 160, Component.translatable("gui.done"),
-                b -> onClose(), SettingsButton.Style.PRIMARY, false);
+                b -> minecraft.gui.setScreen(parent), SettingsButton.Style.PRIMARY, false);
         hexBox = new SettingsEditBox(font, center - 80, hexY, 134, 20, Component.translatable("screen.xporbtrails.hex"));
         hexBox.setMaxLength(7);
         hexBox.setValue(draft);
@@ -146,7 +148,10 @@ public final class ColorPickerScreen extends Screen {
         }
     }
 
-    @Override public void onClose() { if (minecraft != null) minecraft.gui.setScreen(parent); }
+    @Override public void onClose() {
+        consumer.accept(original);
+        if (minecraft != null) minecraft.gui.setScreen(parent);
+    }
     @Override public boolean isPauseScreen() { return false; }
     private static boolean validHex(String value) { return value.matches("#?[0-9a-fA-F]{6}"); }
     private int currentColor() { return TrailEffects.hsvToRgb(hue, saturation, brightness); }

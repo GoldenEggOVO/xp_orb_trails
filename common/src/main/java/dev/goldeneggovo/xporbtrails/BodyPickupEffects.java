@@ -80,7 +80,7 @@ final class BodyPickupEffects {
             state = new Live(orb);
             live.put(orb.getId(), state);
         }
-        if (state.lastTick == orb.tickCount) return;
+        if (state.lastTick == orb.tickCount && (!tracksBody || state.motion != null)) return;
         Vec3 at = orb.position().add(0, config.orbYOffset, 0);
         long seed = orb.getUUID().getLeastSignificantBits() ^ orb.getUUID().getMostSignificantBits();
         if (tracksBody) {
@@ -135,6 +135,7 @@ final class BodyPickupEffects {
         Vec3 camera = Minecraft.getInstance().gameRenderer.mainCamera().position();
         double range = config.renderRange * config.renderRange;
         float partial = Math.clamp(partialTick, 0, 1);
+        boolean renderBody = config.showVanillaOrb || hasBody(config);
         var iterator = live.values().iterator();
         while (iterator.hasNext()) {
             Live state = iterator.next();
@@ -144,7 +145,8 @@ final class BodyPickupEffects {
                 iterator.remove();
                 continue;
             }
-            if (state.motion != null) state.motion.draw(frame, orb.getPosition(partial).add(0, config.orbYOffset, 0), partial);
+            if (renderBody && state.motion != null)
+                state.motion.draw(frame.body(orb.getId()), orb.getPosition(partial).add(0, config.orbYOffset, 0), partial);
             if (state.drift != null) state.drift.draw(frame, partial);
         }
         if (!bursts.isEmpty()) {

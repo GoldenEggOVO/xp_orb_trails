@@ -8,7 +8,7 @@ dependencies {
 }
 
 tasks.named('test') {
-    dependsOn ':effectCollectionZip', ':spriteExamplesZip'
+    dependsOn ':verifyExamples'
     def collection = rootProject.file('examples/2.1.0example/2.1.0example.zip')
     def sprites = rootProject.file('examples/2.0.0example/2.0.0example.zip')
     inputs.file(collection)

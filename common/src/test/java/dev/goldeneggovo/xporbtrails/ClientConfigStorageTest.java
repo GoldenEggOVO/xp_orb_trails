@@ -61,6 +61,8 @@ class ClientConfigStorageTest {
         var profile = XpOrbTrailsClient.CONFIG.savedProfiles.getFirst();
         assertEquals(0.4, profile.width);
         assertEquals(1.13, profile.effectStrength);
+        assertTrue(Files.readString(config).contains("unknownKey"));
+        assertTrue(XpOrbTrailsClient.saveConfig());
         String saved = Files.readString(config);
         assertFalse(saved.contains("configVersion"));
         assertFalse(saved.contains("unknownKey"));

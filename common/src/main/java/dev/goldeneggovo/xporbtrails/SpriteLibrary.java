@@ -11,12 +11,9 @@ import org.slf4j.LoggerFactory;
 
 import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;
-import javax.imageio.stream.FileImageInputStream;
-import javax.imageio.stream.ImageInputStream;
 import javax.imageio.stream.MemoryCacheImageInputStream;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
@@ -40,6 +37,7 @@ final class SpriteLibrary {
     private static final int MAX_TOTAL_PIXELS = 16 * 1024 * 1024;
     private static final int MAX_JSON_BYTES = 1024 * 1024;
     private final Path directory;
+    private final Map<String, String> fingerprints = new TreeMap<>();
     private volatile RoleAssets<SpriteSheet> assets = new RoleAssets<>(Map.of());
 
     SpriteLibrary(Path directory) {
@@ -62,8 +60,8 @@ final class SpriteLibrary {
         return reload(Map.of());
     }
 
-    synchronized int reload(Map<String, Path> packed) {
-        List<Map.Entry<String, Path>> folders;
+    synchronized int reload(Map<String, PresetPacks.Source> packed) {
+        List<Map.Entry<String, PresetPacks.Source>> folders;
         Map<String, SpriteSheet> sheets = assets.all;
         int errors = 0;
         try {
@@ -71,29 +69,52 @@ final class SpriteLibrary {
             var sources = AssetFiles.find(directory, "sprites", EXAMPLE);
             sources.putAll(packed);
             folders = sources.entrySet().stream()
-                    .sorted(Comparator.comparing(entry -> !sheets.containsKey(entry.getKey()))).toList();
+                    .sorted(Comparator.<Map.Entry<String, PresetPacks.Source>, Boolean>comparing(entry -> !sheets.containsKey(entry.getKey()))
+                            .thenComparing(PresetPacks.Source.ORDER)).toList();
         } catch (IOException | UncheckedIOException exception) {
-            LOGGER.warn("Could not read sprite directory {}: {}", directory, exception.getMessage());
+            PackDiagnostics.warn("Could not read sprite directory " + directory + ": " + exception.getMessage());
             return errors + 1;
         }
         Map<String, SpriteSheet> loaded = new TreeMap<>();
         int availablePixels = MAX_TOTAL_PIXELS;
+        long decodeTime = 0;
+        int decodedPixels = 0, reused = 0;
+        var budget = new AssetFiles.Budget(512, 128);
+        for (var entry : sheets.entrySet()) {
+            if (!PackReferences.unreadable(entry.getKey())) continue;
+            loaded.put(entry.getKey(), entry.getValue());
+            availablePixels -= entry.getValue().width() * entry.getValue().height();
+        }
         for (var entry : folders) {
             SpriteSheet previous = sheets.get(entry.getKey());
             if (previous != null) availablePixels -= previous.width() * previous.height();
         }
         for (var entry : folders) {
-            Path folder = entry.getValue();
-            String stem = folder.getFileName().toString();
             String id = entry.getKey();
             SpriteSheet previous = sheets.get(id);
             if (previous != null) availablePixels += previous.width() * previous.height();
             SpriteSheet sheet;
             try {
+                Path folder = entry.getValue().open();
+                String stem = folder.getFileName().toString();
                 if (stem.contains(":") || !isSpriteId(id)) throw new IOException("Expected a folder name matching [a-z0-9_-]{1,64}");
-                sheet = loadFolder(folder, stem, availablePixels, loaded.size());
+                var files = files(folder, budget, loaded.size());
+                if (files == null) continue;
+                String fingerprint = files.fingerprint();
+                if (previous != null && fingerprint.equals(fingerprints.get(id))) {
+                    sheet = previous;
+                    reused++;
+                } else {
+                    long started = System.nanoTime();
+                    sheet = files.decode(stem, availablePixels);
+                    decodeTime += System.nanoTime() - started;
+                    decodedPixels += sheet.width() * sheet.height();
+                    fingerprints.put(id, fingerprint);
+                }
+                PackReferences.track(id, fingerprint);
             } catch (IOException | UncheckedIOException | InvalidPathException exception) {
-                LOGGER.warn("Could not load sprite {}: {}", folder, exception.getMessage());
+                PackDiagnostics.warn(entry.getValue().label() + ": " + exception.getMessage()
+                        + (previous == null ? " (skipped)" : " (using previous sprite)"));
                 sheet = previous;
                 errors++;
             }
@@ -102,11 +123,29 @@ final class SpriteLibrary {
                 availablePixels -= sheet.width() * sheet.height();
             }
         }
+        fingerprints.keySet().retainAll(loaded.keySet());
         assets = new RoleAssets<>(loaded);
+        LOGGER.debug("Reused {} atlases, decoded {} pixels in {} ms", reused, decodedPixels, decodeTime / 1e6);
         return errors;
     }
 
-    private static SpriteSheet loadFolder(Path folder, String stem, int availablePixels, int loadedCount) throws IOException {
+    record SheetFiles(String image, byte[] png, String descriptor, byte[] json, JsonObject settings) {
+        String fingerprint() {
+            return PackReferences.digest(json, png);
+        }
+
+        SpriteSheet decode(String stem, int availablePixels) throws IOException {
+            ImageReader reader = ImageIO.getImageReadersByFormatName("PNG").next();
+            try (var stream = new MemoryCacheImageInputStream(new ByteArrayInputStream(png))) {
+                reader.setInput(stream, true, true);
+                return SpriteSheet.read(reader, settings, stem, availablePixels);
+            } finally {
+                reader.dispose();
+            }
+        }
+    }
+
+    static SheetFiles files(Path folder, AssetFiles.Budget budget, int loadedCount) throws IOException {
         Path json = null, singlePng = null;
         int pngCount = 0;
         try (var paths = Files.list(folder)) {
@@ -126,7 +165,8 @@ final class SpriteLibrary {
         }
         if (json == null && pngCount == 0) return null;
         if (loadedCount >= MAX_SHEETS) throw new IOException("At most " + MAX_SHEETS + " sprite atlases can be loaded");
-        JsonObject descriptor = json == null ? new JsonObject() : readJson(json);
+        byte[] descriptorBytes = json == null ? new byte[0] : budget.read(json, MAX_JSON_BYTES);
+        JsonObject descriptor = json == null ? new JsonObject() : readJson(descriptorBytes);
         JsonObject imageFields = descriptor.has("meta") ? SpriteSheet.object(descriptor.get("meta"), "meta") : descriptor;
         Path png = null;
         if (imageFields.has("image")) {
@@ -145,37 +185,18 @@ final class SpriteLibrary {
             if (pngCount != 1) throw new IOException("Expected one PNG, or a descriptor naming an existing PNG");
             png = singlePng;
         }
-        if (Files.size(png) > 32 * 1024 * 1024) throw new IOException("PNG exceeds 32 MiB");
-        ImageReader reader = ImageIO.getImageReadersByFormatName("PNG").next();
-        try (var stream = imageStream(png)) {
-            reader.setInput(stream, true, true);
-            return SpriteSheet.read(reader, descriptor, stem, availablePixels);
-        } finally {
-            reader.dispose();
-        }
+        return new SheetFiles(png.getFileName().toString(), budget.read(png, 32 * 1024 * 1024),
+                json == null ? null : json.getFileName().toString(), descriptorBytes, descriptor);
     }
 
-    private static ImageInputStream imageStream(Path png) throws IOException {
-        if (png.getFileSystem() == java.nio.file.FileSystems.getDefault()) return new FileImageInputStream(png.toFile());
-        try (var input = Files.newInputStream(png)) {
-            byte[] bytes = input.readNBytes(32 * 1024 * 1024 + 1);
-            if (bytes.length > 32 * 1024 * 1024) throw new IOException("PNG exceeds 32 MiB");
-            return new MemoryCacheImageInputStream(new ByteArrayInputStream(bytes));
-        }
-    }
-
-    private static JsonObject readJson(Path path) throws IOException {
-        try (InputStream input = Files.newInputStream(path)) {
-            byte[] bytes = input.readNBytes(MAX_JSON_BYTES + 1);
-            if (bytes.length > MAX_JSON_BYTES) throw new IOException("Sprite descriptor exceeds 1 MiB");
-            try (var json = new JsonReader(new InputStreamReader(new ByteArrayInputStream(bytes), StandardCharsets.UTF_8.newDecoder()))) {
-                json.setStrictness(Strictness.STRICT);
-                JsonObject result = SpriteSheet.object(JsonParser.parseReader(json), "sprite descriptor");
-                if (json.peek() != JsonToken.END_DOCUMENT) throw new IOException("Unexpected data after JSON descriptor");
-                return result;
-            } catch (JsonParseException exception) {
-                throw new IOException("Invalid sprite descriptor: " + exception.getMessage(), exception);
-            }
+    private static JsonObject readJson(byte[] bytes) throws IOException {
+        try (var json = new JsonReader(new InputStreamReader(new ByteArrayInputStream(bytes), StandardCharsets.UTF_8.newDecoder()))) {
+            json.setStrictness(Strictness.STRICT);
+            JsonObject result = SpriteSheet.object(JsonParser.parseReader(json), "sprite descriptor");
+            if (json.peek() != JsonToken.END_DOCUMENT) throw new IOException("Unexpected data after JSON descriptor");
+            return result;
+        } catch (JsonParseException exception) {
+            throw new IOException("Invalid sprite descriptor: " + exception.getMessage(), exception);
         }
     }
 }

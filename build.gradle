@@ -5,26 +5,54 @@ plugins {
     id 'net.neoforged.moddev' version "${moddevgradle_version}" apply false
 }
 
-tasks.register('effectCollectionZip', Zip) {
-    def samples = layout.projectDirectory.dir('examples/2.1.0example')
-    from samples.dir('pack')
-    from samples.file('README.md')
-    from samples.file('README.zh-CN.md')
-    destinationDirectory = samples
-    archiveFileName = '2.1.0example.zip'
-    includeEmptyDirs = false
-    preserveFileTimestamps = false
-    reproducibleFileOrder = true
+def verifyExamples = tasks.register('verifyExamples') {
+    group = 'verification'
+    description = 'Compare committed sample ZIP contents with their editable sources.'
 }
 
-tasks.register('spriteExamplesZip', Zip) {
-    def samples = layout.projectDirectory.dir('examples/2.0.0example')
-    from samples.dir('pack')
-    destinationDirectory = samples
-    archiveFileName = '2.0.0example.zip'
-    includeEmptyDirs = false
-    preserveFileTimestamps = false
-    reproducibleFileOrder = true
+['2.1.0example': 'effectCollectionZip', '2.0.0example': 'spriteExamplesZip'].each { sample, refresh ->
+    def samples = layout.projectDirectory.dir("examples/$sample")
+    def committed = samples.file(sample + '.zip')
+    def candidate = tasks.register("assemble${refresh.capitalize()}", Zip) {
+        from samples.dir('pack')
+        if (sample == '2.1.0example') {
+            from samples.file('README.md')
+            from samples.file('README.zh-CN.md')
+        }
+        destinationDirectory = layout.buildDirectory.dir('examples')
+        archiveFileName = committed.asFile.name
+        includeEmptyDirs = false
+        preserveFileTimestamps = false
+        reproducibleFileOrder = true
+    }
+    tasks.register(refresh, Copy) {
+        from candidate.flatMap { it.archiveFile }
+        into samples
+    }
+    verifyExamples.configure {
+        dependsOn candidate
+        inputs.file(committed)
+        doLast {
+            def digest = { File file ->
+                new java.util.zip.ZipFile(file).withCloseable { zip ->
+                    def entries = [:]
+                    zip.entries().each { item ->
+                        if (!item.directory) {
+                            if (entries.containsKey(item.name)) throw new GradleException("Duplicate entry: ${item.name}")
+                            entries[item.name] = zip.getInputStream(item).withCloseable { stream ->
+                                java.security.MessageDigest.getInstance('SHA-256').digest(stream.bytes).encodeHex().toString()
+                            }
+                        }
+                    }
+                    entries
+                }
+            }
+            def actual = digest(committed.asFile)
+            def expected = digest(candidate.get().archiveFile.get().asFile)
+            def differences = (actual.keySet() + expected.keySet()).findAll { actual[it] != expected[it] }
+            if (differences) throw new GradleException("$sample is stale: $differences. Run $refresh to regenerate it.")
+        }
+    }
 }
 
 subprojects {

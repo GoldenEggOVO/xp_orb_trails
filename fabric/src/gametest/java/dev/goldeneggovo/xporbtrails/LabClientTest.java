@@ -44,10 +44,13 @@ final class LabClientTest {
     }
 
     static void apply(String filename) {
-        var style =
-                filename.equals("Comet Pennant")
-                        ? XpOrbTrailsClient.fileStyles().stream().filter(s -> s.pack() == null && s.name().equals(filename)).findFirst().orElseThrow()
-                        : EffectCollectionClientTest.profile(filename);
+        var style = switch (filename) {
+            case "standard", "Comet Pennant" -> XpOrbTrailsClient.fileStyles().stream()
+                    .filter(s -> s.pack() == null && (filename.equals(s.name())
+                            || ("screen.xporbtrails.profile." + filename).equals(s.nameKey())))
+                    .findFirst().orElseThrow(() -> new AssertionError("Missing local profile " + filename));
+            default -> EffectCollectionClientTest.profile(filename);
+        };
         var c = new TrailConfig();
         style.settings().applyTo(c);
         XpOrbTrailsClient.CONFIG = c;
@@ -134,9 +137,46 @@ final class LabClientTest {
                         if (!XpOrbTrailsClient.CONFIG.advanced.equals(p.settings().advanced))
                             throw new AssertionError(p.name());
                     });
+            if (p.name().equals("lab-ink")) {
+                ctx.clickScreenButton("screen.xporbtrails.pickup");
+                checkRow(ctx, "pickup_flash_size", false);
+                TrailClientTest.click(ctx, "screen.xporbtrails.flash_style");
+                TrailClientTest.click(ctx, "screen.xporbtrails.flash_style.star");
+                checkRow(ctx, "pickup_flash_size", true);
+                TrailClientTest.click(ctx, "screen.xporbtrails.flash_style");
+                TrailClientTest.click(ctx, "options.off");
+                checkRow(ctx, "pickup_flash_size", false);
+                ctx.runOnClient(client -> {
+                    var c = XpOrbTrailsClient.CONFIG;
+                    if (!c.pickupFlash || !"none".equals(c.pickupFlashStyle) || !c.advanced.equals(p.settings().advanced))
+                        throw new AssertionError("Turning off an extra flash must preserve the ink effect");
+                });
+                ctx.clickScreenButton("screen.xporbtrails.profiles");
+            }
+            if (p.name().equals("lab-brush") || p.name().equals("lab-morph")) {
+                ctx.clickScreenButton("screen.xporbtrails.trail");
+                checkRow(ctx, "width", false);
+                checkRow(ctx, "trail_type", false);
+                checkRow(ctx, "cross_section", p.name().equals("lab-morph"));
+                TrailClientTest.click(ctx, "screen.xporbtrails.ordinary_trail");
+                checkRow(ctx, "width", true);
+                TrailClientTest.click(ctx, "screen.xporbtrails.undo");
+                checkRow(ctx, "width", false);
+                ctx.clickScreenButton("screen.xporbtrails.profiles");
+            }
         }
         ctx.takeScreenshot("effect-collection-profiles-zh");
         System.out.println("XPORB_LAB applied " + profiles.size() + " profiles in Chinese");
+    }
+
+    private static void checkRow(ClientGameTestContext ctx, String key, boolean expected) {
+        ctx.runOnClient(client -> {
+            var label = net.minecraft.network.chat.Component.translatable("screen.xporbtrails." + key);
+            var list = client.gui.screen().children().stream().filter(TrailSettingsList.class::isInstance)
+                    .map(TrailSettingsList.class::cast).findFirst().orElseThrow();
+            if (list.children().stream().anyMatch(row -> row.matches(label)) != expected)
+                throw new AssertionError("Unexpected control visibility for " + key);
+        });
     }
 
     static void events(ClientGameTestContext ctx, TestSingleplayerContext world) {

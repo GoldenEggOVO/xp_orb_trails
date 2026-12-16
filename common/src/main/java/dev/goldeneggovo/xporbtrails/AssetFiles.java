@@ -22,7 +22,36 @@ final class AssetFiles {
 
     private AssetFiles() {}
 
-    static Map<String, Path> find(Path root, String kind, String example) throws IOException {
+    static byte[] read(Path file, int maxBytes) throws IOException {
+        if (!Files.isRegularFile(file, NOFOLLOW_LINKS)) throw new IOException("Expected a regular file: " + file);
+        try (var stream = Files.newInputStream(file)) {
+            byte[] bytes = stream.readNBytes(maxBytes + 1);
+            if (bytes.length > maxBytes) throw new IOException(file.getFileName() + " exceeds " + maxBytes + " bytes");
+            return bytes;
+        }
+    }
+
+    static final class Budget {
+        private int remainingBytes;
+        private int remainingFiles;
+
+        Budget(int files, int mebibytes) {
+            remainingFiles = files;
+            remainingBytes = mebibytes * 1024 * 1024;
+        }
+
+        byte[] read(Path file, int perFile) throws IOException {
+            long size = Files.size(file);
+            if (remainingFiles-- <= 0 || size > remainingBytes)
+                throw new IOException("Combined library budget exceeded");
+            if (size > perFile) throw new IOException(file.getFileName() + " exceeds " + perFile + " bytes");
+            byte[] bytes = AssetFiles.read(file, Math.min(remainingBytes, perFile));
+            remainingBytes -= bytes.length;
+            return bytes;
+        }
+    }
+
+    static Map<String, PresetPacks.Source> find(Path root, String kind, String example) throws IOException {
         boolean sprites = kind.equals("sprites");
         Map<String, Map<String, List<String>>> catalog = sprites ? spriteCatalog() : Map.of();
         String prefix = sprites ? "sprite:" : "file:";
@@ -49,7 +78,9 @@ final class AssetFiles {
                     "/assets/xporbtrails/effects/" + role.folder + "/");
             collect(directory, prefix + role.folder + "/", sprites, entries);
         }
-        return entries;
+        var result = new TreeMap<String, PresetPacks.Source>();
+        entries.forEach((id, path) -> result.put(id, new PresetPacks.Source(path)));
+        return result;
     }
 
     private static Map<String, Map<String, List<String>>> spriteCatalog() throws IOException {
@@ -127,7 +158,7 @@ final class AssetFiles {
             paths.forEach(path -> {
                 String name = path.getFileName().toString();
                 if (sprites && Files.isDirectory(path, NOFOLLOW_LINKS)) entries.put(prefix + name, path);
-                if (!sprites && name.endsWith(".json") && Files.isRegularFile(path)) {
+                if (!sprites && name.endsWith(".json") && Files.isRegularFile(path, NOFOLLOW_LINKS)) {
                     entries.put(prefix + name.substring(0, name.length() - 5), path);
                 }
             });

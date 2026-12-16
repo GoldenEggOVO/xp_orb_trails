@@ -13,11 +13,11 @@ import java.util.List;
 import java.util.Locale;
 
 public final class LabTimings {
-    private static final int BASE = 320100, ORBS = 48, CAPACITY = 32000;
+    private static final int BASE = 320100, CAPACITY = 32000;
     private static final long[] intervals = new long[CAPACITY], renderer = new long[CAPACITY];
     private static boolean running, sampling;
     private static long last, start;
-    private static int frames, draws, tick;
+    private static int frames, draws, tick, orbs;
 
     public static void beforeRender() {
         if (!sampling) return;
@@ -43,7 +43,7 @@ public final class LabTimings {
                     "Throttled benchmark: "
                             + client.getFramerateLimitTracker().getThrottleReason());
         tick++;
-        for (int i = 0; i < ORBS; i++) {
+        for (int i = 0; i < orbs; i++) {
             int slot = (tick + 3 * i) % 52;
             double t = slot / 52., a = i * 2.39996323 + tick * .028;
             var pos =
@@ -110,58 +110,66 @@ public final class LabTimings {
                         "off");
         int round = 0;
         try {
-            for (var mode : modes) {
-                ctx.runOnClient(
-                        c -> {
-                            running = false;
-                            for (int i = 0; i < ORBS; i++)
-                                c.level.removeEntity(BASE + i, Entity.RemovalReason.DISCARDED);
-                            TrailRenderer.updateWorld(null);
-                            if (mode.equals("off")) {
-                                XpOrbTrailsClient.CONFIG = new TrailConfig();
-                                XpOrbTrailsClient.CONFIG.enabled = false;
-                            } else LabClientTest.apply(mode);
-                            running = true;
-                            tick = 0;
-                        });
-                ctx.waitTicks(36);
-                ctx.runOnClient(
-                        c -> {
-                            last = start = 0;
-                            frames = draws = 0;
-                            sampling = true;
-                        });
-                // Force rendered frames even when the Fabric test driver skips idle rendering.
-                for (int i = 0; i < 60; i++) ctx.waitTicks(1);
-                int run = ++round;
-                ctx.runOnClient(
-                        c -> {
-                            sampling = false;
-                            running = false;
-                            if (frames < 10 || draws < 10)
-                                throw new AssertionError("Too few measured frames " + frames);
-                            System.out.printf(
-                                    Locale.ROOT,
-                                    "XPORB_FRAMES run=%d mode=%s orbs=%d resolution=%dx%d frames=%d"
-                                            + " interval_p50=%.3f interval_p95=%.3f render_p50=%.3f"
-                                            + " render_p95=%.3f%n",
-                                    run,
-                                    mode,
-                                    ORBS,
-                                    c.getWindow().getWidth(),
-                                    c.getWindow().getHeight(),
-                                    frames,
-                                    percentile(intervals, frames, .5),
-                                    percentile(intervals, frames, .95),
-                                    percentile(renderer, draws, .5),
-                                    percentile(renderer, draws, .95));
-                        });
+            for (int size : new int[] {1, 32, 96, 256, 48}) {
+                var scenarios = size == 48 ? modes : List.of("off", "standard",
+                        "workshop-observatory", "lab-relief", "lab-ink", "lab-morph");
+                for (var mode : scenarios) {
+                    ctx.runOnClient(
+                            c -> {
+                                running = false;
+                                for (int i = 0; i < orbs; i++)
+                                    c.level.removeEntity(BASE + i, Entity.RemovalReason.DISCARDED);
+                                orbs = size;
+                                TrailRenderer.updateWorld(null);
+                                if (mode.equals("off")) {
+                                    XpOrbTrailsClient.CONFIG = new TrailConfig();
+                                    XpOrbTrailsClient.CONFIG.enabled = false;
+                                } else LabClientTest.apply(mode);
+                                XpOrbTrailsClient.CONFIG.trailCap = Math.max(XpOrbTrailsClient.CONFIG.trailCap, size);
+                                running = true;
+                                tick = 0;
+                            });
+                    ctx.waitTicks(36);
+                    ctx.runOnClient(
+                            c -> {
+                                last = start = 0;
+                                frames = draws = 0;
+                                sampling = true;
+                            });
+                    // Force rendered frames even when the Fabric test driver skips idle rendering.
+                    for (int i = 0; i < 60; i++) ctx.waitTicks(1);
+                    int run = ++round;
+                    ctx.runOnClient(
+                            c -> {
+                                sampling = false;
+                                running = false;
+                                if (frames < 10 || draws < 10)
+                                    throw new AssertionError("Too few measured frames " + frames);
+                                System.out.printf(
+                                        Locale.ROOT,
+                                        "XPORB_FRAMES run=%d mode=%s orbs=%d resolution=%dx%d frames=%d"
+                                                + " interval_p50=%.3f interval_p95=%.3f interval_p99=%.3f"
+                                                + " render_p50=%.3f render_p95=%.3f render_p99=%.3f%n",
+                                        run,
+                                        mode,
+                                        orbs,
+                                        c.getWindow().getWidth(),
+                                        c.getWindow().getHeight(),
+                                        frames,
+                                        percentile(intervals, frames, .5),
+                                        percentile(intervals, frames, .95),
+                                        percentile(intervals, frames, .99),
+                                        percentile(renderer, draws, .5),
+                                        percentile(renderer, draws, .95),
+                                        percentile(renderer, draws, .99));
+                            });
+                }
             }
         } finally {
             ctx.runOnClient(
                     c -> {
                         sampling = running = false;
-                        for (int i = 0; i < ORBS; i++)
+                        for (int i = 0; i < orbs; i++)
                             c.level.removeEntity(BASE + i, Entity.RemovalReason.DISCARDED);
                     });
         }

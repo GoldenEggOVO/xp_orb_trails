@@ -46,7 +46,18 @@ in `<loader>/build/libs/`. Do not install source or client-test JARs.
 Forge's launcher may provision an additional Java toolchain; the mod and
 Minecraft use Java 25.
 
-Run the graphical client checks separately:
+Run the local verification matrix with Python 3.10 or later. Pass any number of checkout paths, or omit them to check this checkout.
+
+```sh
+python gradle/verify.py
+python gradle/verify.py ../mc-26.1 ../mc-26.2 ../mc-26.3 --offline
+```
+
+Each checkout writes logs and `results.json` to `build/verification/`. A skipped graphical check is listed separately. Add `--clients` only in disposable checkouts with the probe worlds below. This option launches Minecraft and replaces Fabric test runs. For each preconfigured shader state, run separately with `--shader-mods /path/to/mods --expect-shaders true` or `false`. Check the reported scene name and receipt.
+
+Ordinary tests compare the committed example ZIPs with fresh archives under `build/examples/`. After editing the sources intentionally, run `./gradlew effectCollectionZip spriteExamplesZip` to refresh the tracked archives and review the diff.
+
+Run individual graphical client checks separately:
 
 ```sh
 ./gradlew -Ploaders=fabric -PclientTests :fabric:runClientGameTest

@@ -106,6 +106,8 @@ Open **Config** in Mod Menu on Fabric, or the mod’s config button on the **Mod
 
 Choose **General → Open Config Folder** to edit PNGs and JSON files. To install a shared pack, open **Profiles → Open Packs Folder**, drop in the ZIP, then click **File Profiles → Reload Files** and select a profile.
 
+In the **2.2.0 preview**, search and favorite profiles or relink artwork from a renamed pack. Choose **Profiles → Export Current Profile** to save a ZIP with a dependency list. Include artwork only when you have permission to share it.
+
 - [Download example packs and read the ZIP installation guide](examples/README.md)
 - [Make your first profile](https://goldeneggovo.github.io/xp_orb_trails/wiki/#make-your-first-file-profile)
 - [Import a PNG or sprite sheet](https://goldeneggovo.github.io/xp_orb_trails/wiki/#bring-your-own-sprite)

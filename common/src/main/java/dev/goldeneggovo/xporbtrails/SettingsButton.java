@@ -25,10 +25,10 @@ class SettingsButton extends Button {
     }
 
     @Override protected MutableComponent createNarrationMessage() {
-        if (swatches.length != 2) return super.createNarrationMessage();
+        if (swatches.length < 2) return super.createNarrationMessage();
         var label = getMessage().copy()
                 .append(", ").append(Component.translatable("screen.xporbtrails.start_color")).append(" #%06X".formatted(swatches[0]))
-                .append(", ").append(Component.translatable("screen.xporbtrails.end_color")).append(" #%06X".formatted(swatches[1]));
+                .append(", ").append(Component.translatable("screen.xporbtrails.end_color")).append(" #%06X".formatted(swatches[swatches.length - 1]));
         return wrapDefaultNarrationMessage(label);
     }
 
@@ -55,12 +55,13 @@ class SettingsButton extends Button {
         int textY = y + (height - font.lineHeight) / 2;
         int ink = !active ? 0xFF94A19B : style == Style.PRIMARY ? 0xFFF5F7F5
                 : style == Style.DELETE ? 0xFFFFC8BF : TEXT;
-        int swatchSpace = swatches.length * 9;
+        int swatchSpace = swatches.length > 1 ? swatches.length + 4 : swatches.length * 9;
         int textX = x + Math.max(5, (width - font.width(label) - swatchSpace) / 2);
         for (int rgb : swatches) {
-            graphics.fill(textX, middle - 3, textX + 6, middle + 3, 0xFF000000 | rgb);
-            textX += 9;
+            graphics.fill(textX, middle - 3, textX + (swatches.length == 1 ? 6 : 1), middle + 3, 0xFF000000 | rgb);
+            textX += swatches.length == 1 ? 9 : 1;
         }
+        if (swatches.length > 1) textX += 4;
         switch (style) {
             case SIDEBAR, QUIET -> textX = x + 8;
             case FOLD -> {
@@ -82,7 +83,7 @@ class SettingsButton extends Button {
             graphics.text(font, label, textX, textY, ink, false);
         } else {
             graphics.textRendererForWidget(this, GuiGraphicsExtractor.HoveredTextEffects.NONE)
-                    .acceptScrollingWithDefaultCenter(label, x + 5 + swatchSpace, getRight() - 5, y, getBottom());
+                    .acceptScrollingWithDefaultCenter(label, style == Style.FOLD ? textX : x + 5 + swatchSpace, getRight() - 5, y, getBottom());
         }
     }
 }

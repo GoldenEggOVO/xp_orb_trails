@@ -4,13 +4,11 @@ import com.google.gson.Strictness;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonToken;
 import net.minecraft.network.chat.Component;
-import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.io.ByteArrayInputStream;
 import java.io.InputStreamReader;
-import java.io.Reader;
 import java.io.UncheckedIOException;
 import java.math.BigDecimal;
 import java.nio.file.Files;
@@ -19,6 +17,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -27,15 +26,15 @@ import java.util.function.Supplier;
 import java.util.regex.Pattern;
 
 final class FileTrailStyles {
-    record Style(String name, String nameKey, TrailConfig.SavedProfile settings, String pack) {
+    record Style(String name, String nameKey, TrailConfig.SavedProfile settings, String pack, String source, boolean stale) {
         Component displayName() {
             var label = nameKey == null ? Component.literal(name) : Component.translatableWithFallback(nameKey, name);
             return pack == null ? label : label.append(" · " + pack);
         }
     }
 
-    private static final Logger LOGGER = LoggerFactory.getLogger("XP Orb Trails");
     private static final String RESOURCES = "/assets/xporbtrails/profiles/";
+    private static final int MAX_PROFILES = 512;
     private static final Pattern RGB = Pattern.compile("#[0-9a-fA-F]{6}");
     private final Path directory;
     private final Supplier<TrailConfig> defaults;
@@ -55,67 +54,74 @@ final class FileTrailStyles {
     }
 
     int reload(List<PresetPacks.Profile> packed) {
+        long started = System.nanoTime();
         int errors = 0;
         try {
             Files.createDirectories(directory);
             AssetFiles.installTemplates(directory, directory.resolve(".installed"), RESOURCES);
             ProfileUpgrades.retireProfiles(directory);
         } catch (IOException | UncheckedIOException exception) {
-            LOGGER.warn("Could not install bundled trail profiles: {}", exception.getMessage());
+            PackDiagnostics.warn("Could not install bundled trail profiles: " + exception.getMessage());
             errors++;
         }
-        List<Style> loaded = new ArrayList<>();
-        List<Path> files;
+        var profiles = new ArrayList<PresetPacks.Profile>();
         try {
-            files = jsonFiles(directory);
+            for (Path file : jsonFiles(directory)) {
+                profiles.add(new PresetPacks.Profile(new PresetPacks.Source(file), null, Map.of(), "profiles/" + file.getFileName()));
+            }
         } catch (IOException | UncheckedIOException exception) {
-            LOGGER.warn("Could not read trail profiles directory {}: {}", directory, exception.getMessage());
+            PackDiagnostics.warn("Could not read trail profiles directory " + directory + ": " + exception.getMessage());
             return errors + 1;
         }
-        for (Path file : files) {
-            try {
-                loaded.add(read(file, null, Map.of()));
-            } catch (IOException exception) {
-                LOGGER.warn("Skipping trail style {}: {}", file, exception.getMessage());
-                errors++;
+        profiles.addAll(packed);
+        var previous = new HashMap<String, Style>();
+        var loaded = new ArrayList<Style>();
+        for (var style : styles) {
+            previous.put(style.source, style);
+            if (style.pack != null && PackReferences.unreadablePack(style.pack)) {
+                loaded.add(new Style(style.name, style.nameKey, style.settings, style.pack, style.source, true));
             }
         }
-        for (var profile : packed) {
+        var budget = new AssetFiles.Budget(MAX_PROFILES - loaded.size(), 16);
+        for (var profile : profiles) {
+            String label = profile.file().label();
             try {
-                loaded.add(read(profile.file(), profile.pack(), profile.references()));
-            } catch (IOException | UncheckedIOException exception) {
-                LOGGER.warn("Skipping profile {} in {}: {}", profile.file(), profile.pack(), exception.getMessage());
+                var style = read(profile, budget);
+                loaded.add(style);
+                for (String warning : AdvancedSettings.warnings(style.settings.advanced)) {
+                    PackDiagnostics.warn(label + ": " + warning);
+                }
+            } catch (IOException | UncheckedIOException | IllegalArgumentException exception) {
+                var old = loaded.size() < MAX_PROFILES ? previous.get(profile.source()) : null;
+                if (old != null) loaded.add(new Style(old.name, old.nameKey, old.settings, profile.pack(), old.source, true));
+                PackDiagnostics.warn(label + ": " + exception.getMessage() + (old != null ? " (using previous profile)" : " (skipped)"));
                 errors++;
             }
         }
         styles = List.copyOf(loaded);
+        LoggerFactory.getLogger("XP Orb Trails").debug("Read {} profiles in {} ms", profiles.size(), (System.nanoTime() - started) / 1e6);
         return errors;
     }
 
     static List<Path> jsonFiles(Path directory) throws IOException {
         try (var entries = Files.list(directory)) {
             return entries.filter(path -> path.getFileName().toString().endsWith(".json"))
-                    .filter(Files::isRegularFile).sorted(Comparator.comparing(Path::getFileName)).toList();
+                    .filter(path -> Files.isRegularFile(path, java.nio.file.LinkOption.NOFOLLOW_LINKS))
+                    .sorted(Comparator.comparing(Path::getFileName)).toList();
         }
     }
 
-    private static Reader profileReader(Path file, boolean packed) throws IOException {
-        if (!packed) return Files.newBufferedReader(file);
-        try (var in = Files.newInputStream(file)) {
-            byte[] bytes = in.readNBytes(1024 * 1024 + 1);
-            if (bytes.length > 1024 * 1024) throw new IOException("Packed profile exceeds 1 MiB");
-            return new InputStreamReader(new ByteArrayInputStream(bytes), StandardCharsets.UTF_8.newDecoder());
-        }
-    }
-
-    private Style read(Path file, String pack, Map<String, String> references) throws IOException {
+    private Style read(PresetPacks.Profile profile, AssetFiles.Budget budget) throws IOException {
+        Path file = profile.file().open();
+        var references = profile.references();
+        byte[] bytes = budget.read(file, 1024 * 1024);
         TrailConfig config = defaults.get();
         String filename = file.getFileName().toString();
         String stem = filename.substring(0, filename.length() - ".json".length());
         String name = stem;
         String nameKey = null;
         Set<String> seen = new HashSet<>();
-        try (JsonReader json = new JsonReader(profileReader(file, pack != null))) {
+        try (JsonReader json = new JsonReader(new InputStreamReader(new ByteArrayInputStream(bytes), StandardCharsets.UTF_8.newDecoder()))) {
             json.setStrictness(Strictness.STRICT);
             expect(json, JsonToken.BEGIN_OBJECT);
             json.beginObject();
@@ -140,44 +146,44 @@ final class FileTrailStyles {
                     case "startColor" -> config.startColor = color(json);
                     case "endColor" -> config.endColor = color(json);
                     case "gradientStops" -> config.gradientStops = gradientStops(json);
-                    case "rainbowSpeed" -> config.rainbowSpeed = number(json, 0.02, 2.0);
-                    case "width" -> config.width = number(json, 0.02, 1.0);
-                    case "crossSectionSides" -> config.crossSectionSides = integer(json, 2, 32);
+                    case "rainbowSpeed" -> config.rainbowSpeed = number(json, SettingRange.RAINBOW_SPEED);
+                    case "width" -> config.width = number(json, SettingRange.WIDTH);
+                    case "crossSectionSides" -> config.crossSectionSides = integer(json, SettingRange.CROSS_SECTION_SIDES);
                     case "crossSectionRadii" -> config.crossSectionRadii = CrossSectionRadii.readProfile(json);
                     case "customCrossSectionEnabled" -> config.customCrossSectionEnabled = bool(json);
-                    case "tailWidthScale" -> config.tailWidthScale = number(json, 0, 1.5);
-                    case "middleWidthScale" -> config.middleWidthScale = number(json, 0, 2.0);
-                    case "headWidthScale" -> config.headWidthScale = number(json, 0.05, 2.0);
-                    case "lifetimeSeconds" -> config.lifetimeSeconds = number(json, 0.25, 10.0);
-                    case "pickupFadeSeconds" -> config.pickupFadeSeconds = number(json, 0.05, 3.0);
-                    case "effectStrength" -> config.effectStrength = number(json, 0.005, 2.0);
+                    case "tailWidthScale" -> config.tailWidthScale = number(json, SettingRange.TAIL_WIDTH_SCALE);
+                    case "middleWidthScale" -> config.middleWidthScale = number(json, SettingRange.MIDDLE_WIDTH_SCALE);
+                    case "headWidthScale" -> config.headWidthScale = number(json, SettingRange.HEAD_WIDTH_SCALE);
+                    case "lifetimeSeconds" -> config.lifetimeSeconds = number(json, SettingRange.LIFETIME_SECONDS);
+                    case "pickupFadeSeconds" -> config.pickupFadeSeconds = number(json, SettingRange.PICKUP_FADE_SECONDS);
+                    case "effectStrength" -> config.effectStrength = number(json, SettingRange.EFFECT_STRENGTH);
                     case "additiveGlow" -> config.additiveGlow = bool(json);
-                    case "motionShift" -> config.motionShift = number(json, 0, 1.0);
-                    case "cameraPush" -> config.cameraPush = number(json, 0, 1.0);
-                    case "smoothFlow" -> config.smoothFlow = number(json, 0, 1.0);
+                    case "motionShift" -> config.motionShift = number(json, SettingRange.MOTION_SHIFT);
+                    case "cameraPush" -> config.cameraPush = number(json, SettingRange.CAMERA_PUSH);
+                    case "smoothFlow" -> config.smoothFlow = number(json, SettingRange.SMOOTH_FLOW);
                     case "pickupFlash" -> config.pickupFlash = bool(json);
                     case "pickupFlashStyle" -> config.pickupFlashStyle = effect(json, AssetRole.PICKUP);
-                    case "pickupFlashStrength" -> config.pickupFlashStrength = number(json, 0.1, 2.0);
-                    case "pickupFlashSeconds" -> config.pickupFlashSeconds = number(json, 0.08, 1.0);
-                    case "pickupFlashSize" -> config.pickupFlashSize = number(json, 0.02, 8.34);
+                    case "pickupFlashStrength" -> config.pickupFlashStrength = number(json, SettingRange.PICKUP_FLASH_STRENGTH);
+                    case "pickupFlashSeconds" -> config.pickupFlashSeconds = number(json, SettingRange.PICKUP_FLASH_SECONDS);
+                    case "pickupFlashSize" -> config.pickupFlashSize = number(json, SettingRange.PICKUP_FLASH_SIZE);
                     case "flightPulse" -> config.flightPulse = bool(json);
                     case "flightEffect" -> config.flightEffect = effect(json, AssetRole.ORB);
                     case "showVanillaOrb" -> config.showVanillaOrb = bool(json);
-                    case "orbScale" -> config.orbScale = number(json, 0.25, 4.0);
+                    case "orbScale" -> config.orbScale = number(json, SettingRange.ORB_SCALE);
                     case "trailSpriteMode" -> config.trailSpriteMode = choice(json, List.of("stamps", "ribbon"));
                     case "fixedStamps" -> config.fixedStamps = bool(json);
                     case "ribbonMapping" -> config.ribbonMapping = choice(json, TrailConfig.RIBBON_MAPPINGS);
-                    case "ribbonRepeatLength" -> config.ribbonRepeatLength = number(json, 0.1, 4.0);
-                    case "stampSpacing" -> config.stampSpacing = number(json, 0.25, 10.0);
-                    case "stampScale" -> config.stampScale = number(json, 0.20, 10.0);
+                    case "ribbonRepeatLength" -> config.ribbonRepeatLength = number(json, SettingRange.RIBBON_REPEAT_LENGTH);
+                    case "stampSpacing" -> config.stampSpacing = number(json, SettingRange.STAMP_SPACING);
+                    case "stampScale" -> config.stampScale = number(json, SettingRange.STAMP_SCALE);
                     case "trailSprite" -> {
                         String id = string(json);
                         if (!TrailConfig.validTrailArtwork(id)) throw new IOException("trailSprite must be none, body, or sprite:trail/<id>");
                         config.trailSprite = id;
                     }
-                    case "pulseSpeed" -> config.pulseSpeed = number(json, 0.1, 4.0);
-                    case "shardCount" -> config.shardCount = integer(json, 3, 16);
-                    case "spiralTurns" -> config.spiralTurns = number(json, 0.15, 2.0);
+                    case "pulseSpeed" -> config.pulseSpeed = number(json, SettingRange.PULSE_SPEED);
+                    case "shardCount" -> config.shardCount = integer(json, SettingRange.SHARD_COUNT);
+                    case "spiralTurns" -> config.spiralTurns = number(json, SettingRange.SPIRAL_TURNS);
                     default -> throw new IOException("Unknown style field " + field);
                 }
             }
@@ -197,7 +203,7 @@ final class FileTrailStyles {
                 seen.contains("customCrossSectionEnabled"));
         nameKey = AssetNames.translationKey(seen.contains("name") ? name : null, nameKey,
                 "screen.xporbtrails.profile." + stem);
-        return new Style(name, nameKey, new TrailConfig.SavedProfile(name, config), pack);
+        return new Style(name, nameKey, new TrailConfig.SavedProfile(name, config), profile.pack(), profile.source(), false);
     }
 
     private static int[] gradientStops(JsonReader json) throws IOException {
@@ -241,6 +247,14 @@ final class FileTrailStyles {
     private static boolean bool(JsonReader json) throws IOException {
         expect(json, JsonToken.BOOLEAN);
         return json.nextBoolean();
+    }
+
+    private static double number(JsonReader json, SettingRange range) throws IOException {
+        return number(json, range.min(), range.max());
+    }
+
+    private static int integer(JsonReader json, SettingRange range) throws IOException {
+        return integer(json, (int) range.min(), (int) range.max());
     }
 
     private static double number(JsonReader json, double min, double max) throws IOException {
