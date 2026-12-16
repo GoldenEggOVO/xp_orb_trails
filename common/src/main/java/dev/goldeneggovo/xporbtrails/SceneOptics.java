@@ -22,6 +22,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.phys.Vec3;
 import org.lwjgl.system.MemoryStack;
+import org.joml.Matrix4f;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -74,6 +75,8 @@ final class SceneOptics {
             frame = null;
             return;
         }
+        settings = new Settings(settings.heat, settings.radius, (float) (settings.strength * config.effectStrength),
+                settings.speed, settings.color, settings.maxOrbs);
         double rangeSq = config.renderRange * config.renderRange;
         var nearby = new ArrayList<Source>(settings.maxOrbs);
         for (int id : trackedIds) {
@@ -96,13 +99,29 @@ final class SceneOptics {
         sources.add(index, new Source(point, distanceSq));
     }
 
-    static void render(Vec3 camera) {
+    static boolean visible(Matrix4f clip, Vec3 camera, Vec3 point, float radius) {
+        // Bound the entire influence volume. Do not discard sources crossing the near plane.
+        return clip.testSphere((float) (point.x - camera.x), (float) (point.y - camera.y),
+                (float) (point.z - camera.z), radius + 0.001f);
+    }
+
+    static void render(Vec3 camera, Matrix4f projection) {
         Frame current = frame;
         if (current == null) {
             releaseCopy();
             return;
         }
         if (current.sources.isEmpty()) return;
+        var view = RenderSystem.getModelViewMatrixCopy();
+        var clip = new Matrix4f(projection).mul(view);
+        boolean onScreen = false;
+        for (Source source : current.sources) {
+            if (visible(clip, camera, source.position, current.settings.radius)) {
+                onScreen = true;
+                break;
+            }
+        }
+        if (!onScreen) return;
         RenderTarget target = Minecraft.getInstance().gameRenderer.mainRenderTarget();
         GpuTexture color = target.getColorTexture();
         GpuTexture depth = target.getDepthTexture();
@@ -122,7 +141,7 @@ final class SceneOptics {
         encoder.copyTextureToTexture(color, sceneCopy.getColorTexture(), 0, 0, 0, 0, 0, target.width, target.height);
         var samplers = RenderSystem.getSamplerCache();
         try (var stack = MemoryStack.stackPush()) {
-            var data = Std140Builder.onStack(stack, UNIFORM_BYTES).putMat4f(RenderSystem.getModelViewMatrixCopy());
+            var data = Std140Builder.onStack(stack, UNIFORM_BYTES).putMat4f(view);
             for (var source : current.sources) {
                 Vec3 point = source.position;
                 data.putVec4((float) (point.x - camera.x), (float) (point.y - camera.y),

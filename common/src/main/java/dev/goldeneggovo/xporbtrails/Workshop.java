@@ -88,6 +88,11 @@ final class Workshop {
         return options("morph") != null || selected.containsKey("brush");
     }
 
+    static boolean hasBody() {
+        select();
+        return selected.containsKey("rig") || selected.containsKey("directional") || selected.containsKey("relief");
+    }
+
     private static void select() {
         var next = XpOrbTrailsClient.CONFIG.advanced.get("workshop");
         if (source == next) return;

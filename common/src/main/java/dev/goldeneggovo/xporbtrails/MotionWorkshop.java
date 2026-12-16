@@ -17,7 +17,13 @@ import java.util.Set;
 
 final class MotionWorkshop {
     static final Set<String> TYPES = Set.of("rig", "brush", "morph", "hoops", "hand");
-    private record Live(ExperienceOrb orb, MotionWorkshopPath path) {}
+    private static final class Live {
+        final ExperienceOrb orb;
+        final MotionWorkshopPath path = new MotionWorkshopPath();
+        double disappearedAt = -1;
+
+        Live(ExperienceOrb orb) { this.orb = orb; }
+    }
     private record Replay(MotionWorkshopPath path, double tick) {}
     private record Flight(int player, InteractionHand hand, Vec3 start, double tick) {}
     private static final Map<Integer, Live> live = new LinkedHashMap<>();
@@ -84,7 +90,7 @@ final class MotionWorkshop {
         var state = live.get(orb.getId());
         if (state == null || state.orb != orb) {
             if (state == null && live.size() >= cfg.trailCap) return;
-            state = new Live(orb, new MotionWorkshopPath());
+            state = new Live(orb);
             live.put(orb.getId(), state);
         }
         state.path.sample(orb.position().add(0, cfg.orbYOffset, 0), TrailRenderer.effectTick(), pen, hoops, cfg.lifetimeSeconds * 20);
@@ -94,11 +100,15 @@ final class MotionWorkshop {
         var cfg = XpOrbTrailsClient.CONFIG;
         double now = TrailRenderer.effectTick();
         Vec3 start = orb.position().add(0, cfg.orbYOffset, 0);
-        var state = live.remove(orb.getId());
+        var state = live.get(orb.getId());
         if (Workshop.options("hoops") != null && state != null && state.orb == orb && !state.path.rings.isEmpty()) {
             state.path.sample(start, now, options("brush"), options("hoops"), cfg.lifetimeSeconds * 20);
             if (replays.size() >= cfg.trailCap) replays.removeFirst();
-            replays.add(new Replay(state.path, now));
+            var replay = new MotionWorkshopPath();
+            replay.nodes.addAll(state.path.nodes);
+            replay.rings.addAll(state.path.rings);
+            replays.add(new Replay(replay, now));
+            state.path.rings.clear();
         }
         if (!cfg.pickupFlash || !(orb.level().getEntity(collector) instanceof Player player)) return;
         var hand = options("hand");
@@ -132,19 +142,25 @@ final class MotionWorkshop {
         double range = cfg.renderRange * cfg.renderRange;
         for (var it = live.values().iterator(); it.hasNext();) {
             Live s = it.next();
-            if (s.orb.isRemoved() || level.getEntity(s.orb.getId()) != s.orb || camera.distanceToSqr(s.orb.position()) > range) {
+            boolean alive = !s.orb.isRemoved() && level.getEntity(s.orb.getId()) == s.orb;
+            if (!alive && s.disappearedAt < 0) s.disappearedAt = now;
+            double fade = alive ? 1 : 1 - TrailEffects.smooth((now - s.disappearedAt) / (cfg.pickupFadeSeconds * 20));
+            if ((!alive && (fade <= .001 || (pen == OrbEffectOptions.EMPTY && morph == OrbEffectOptions.EMPTY)))
+                    || camera.distanceToSqr(s.orb.position()) > range) {
                 it.remove();
                 continue;
             }
-            Vec3 center = s.orb.getPosition(partial).add(0, cfg.orbYOffset, 0);
-            if (rig != null) {
+            Vec3 center = alive ? s.orb.getPosition(partial).add(0, cfg.orbYOffset, 0) : null;
+            if (alive && rig != null) {
                 Vec3 heading = s.path.nodes.getLast().tangent();
-                rig.draw(out, center, heading, s.orb.tickCount + partial + (s.orb.getId() & 15),
+                rig.draw(out.body(s.orb.getId()), center, heading, s.orb.tickCount + partial + (s.orb.getId() & 15),
                         cfg.orbScale * rigOptions.number("scale", 1, .1, 4));
             }
-            if (pen != OrbEffectOptions.EMPTY) s.path.drawBrush(out, pen, cfg, now, center);
-            if (morph != OrbEffectOptions.EMPTY) s.path.drawMorph(out, morph, cfg, now, center);
-            if (hoops != OrbEffectOptions.EMPTY) s.path.drawHoops(out, hoops, -1);
+            double ageTime = alive ? now : s.disappearedAt;
+            var path = out.trail(s.orb.getId());
+            if (pen != OrbEffectOptions.EMPTY) s.path.drawBrush(path, pen, cfg, ageTime, center, fade);
+            if (morph != OrbEffectOptions.EMPTY) s.path.drawMorph(path, morph, cfg, ageTime, center, fade);
+            if (alive && hoops != OrbEffectOptions.EMPTY) s.path.drawHoops(out, hoops, -1);
         }
         for (var it = replays.iterator(); it.hasNext();) {
             var replay = it.next();

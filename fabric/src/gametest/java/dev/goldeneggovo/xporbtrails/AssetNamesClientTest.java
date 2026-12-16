@@ -22,6 +22,7 @@ final class AssetNamesClientTest {
                         mc.gui.setScreen(XpOrbTrailsClient.createConfigScreen(parent));
                     });
                     context.clickScreenButton("screen.xporbtrails.profiles");
+                    if (zh) verifySearch(context);
                     context.runOnClient(mc -> {
                         for (var style : EffectCollectionClientTest.profiles()) {
                             String label = style.displayName().getString();
@@ -49,6 +50,36 @@ final class AssetNamesClientTest {
             if (!language.equals(context.computeOnClient(mc -> mc.getLanguageManager().getSelected())))
                 StarfallClientTest.language(context, language);
         }
+    }
+
+    private static void verifySearch(ClientGameTestContext context) {
+        context.runOnClient(mc -> {
+            var screen = mc.gui.screen();
+            screen.resize(427, 240);
+            var search = (net.minecraft.client.gui.components.EditBox) TrailClientTest.findControl(screen, "screen.xporbtrails.search_profiles");
+            search.setValue("溪中锦鲤");
+            var list = screen.children().stream().filter(TrailSettingsList.class::isInstance)
+                    .map(TrailSettingsList.class::cast).findFirst().orElseThrow();
+            var favorite = net.minecraft.network.chat.Component.translatable("screen.xporbtrails.favorite");
+            if (list.children().stream().filter(r -> r.matches(favorite)).count() != 1)
+                throw new AssertionError("The search must select one localized profile");
+            var profile = list.children().stream().filter(r -> r.matches(favorite)).findFirst().orElseThrow();
+            var first = (net.minecraft.client.gui.components.AbstractWidget) profile.children().getFirst();
+            var last = (net.minecraft.client.gui.components.AbstractWidget) profile.children().getLast();
+            if (!first.getMessage().getString().contains("溪中锦鲤") || first.getRight() >= last.getX() || last.getRight() > list.getRight())
+                throw new AssertionError("A long localized profile and its favorite action must fit without overlap");
+        });
+        TrailClientTest.click(context, "screen.xporbtrails.favorite");
+        TrailClientTest.click(context, "screen.xporbtrails.reload_styles");
+        context.runOnClient(mc -> {
+            var screen = mc.gui.screen();
+            if (XpOrbTrailsClient.CONFIG.favoriteProfiles.size() != 1)
+                throw new AssertionError("Reload must preserve the favorite");
+            TrailClientTest.findControl(screen, "screen.xporbtrails.unfavorite");
+            ((net.minecraft.client.gui.components.EditBox) TrailClientTest.findControl(screen, "screen.xporbtrails.search_profiles"))
+                    .setValue("");
+            screen.resize(mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
+        });
     }
 
     private static void artwork(ClientGameTestContext context, String tab, String setting, String expected) {

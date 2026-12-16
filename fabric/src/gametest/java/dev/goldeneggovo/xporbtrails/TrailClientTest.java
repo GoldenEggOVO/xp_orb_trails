@@ -22,23 +22,28 @@ public final class TrailClientTest implements FabricClientGameTest {
     public void runTest(ClientGameTestContext context) {
         if (Boolean.getBoolean("xporb.collectionGallery")) {
             EffectCollectionClientTest.withPack(context, () -> EffectCollectionClientTest.gallery(context));
+            passed("gallery");
             return;
         }
         if (System.getProperty("xporb.testPack") != null) {
             EffectCollectionClientTest.withPack(context, () ->
                     PresetPackClientTest.run(context, java.nio.file.Path.of(System.getProperty("xporb.testPack"))));
+            passed("external");
             return;
         }
         if (Boolean.getBoolean("xporb.labProbe")) {
             EffectCollectionClientTest.withPack(context, () -> LabClientTest.run(context));
+            passed(System.getProperty("xporb.labPart", "all"));
             return;
         }
         if (Boolean.getBoolean("xporb.advancedProbe")) {
             EffectCollectionClientTest.withPack(context, () -> AdvancedSceneClientTest.run(context));
+            passed("advanced");
             return;
         }
         if (Boolean.getBoolean("xporb.shaderProbe")) {
             ShaderTrailClientTest.run(context);
+            passed("shaders-" + Boolean.getBoolean("xporb.expectShaders"));
             return;
         }
         if (Boolean.getBoolean("xporb.probeRestart")) {
@@ -62,6 +67,7 @@ public final class TrailClientTest implements FabricClientGameTest {
                         "Saved profiles must survive a client restart");
             });
             if (!failures.isEmpty()) throw new AssertionError(String.join("; ", failures));
+            passed("restart");
             return;
         }
         AssetNamesClientTest.run(context);
@@ -114,8 +120,10 @@ public final class TrailClientTest implements FabricClientGameTest {
             check(XpOrbTrailsClient.CONFIG.width == 0.1, "File profiles must still apply their appearance");
             XpOrbTrailsClient.CONFIG.enabled = true;
         });
+        var beforePreview = configModifiedTime();
         context.clickScreenButton("screen.xporbtrails.open_preview");
         context.waitForScreen(TrailPreviewScreen.class);
+        check(beforePreview.equals(configModifiedTime()), "Opening a preview must not write the draft");
         for (int sides : new int[]{2, 3, 8, 32}) {
             context.runOnClient(client -> {
                 XpOrbTrailsClient.CONFIG.crossSectionSides = sides;
@@ -163,6 +171,9 @@ public final class TrailClientTest implements FabricClientGameTest {
         });
         context.waitTicks(3);
         context.takeScreenshot("menu-pickup-small");
+        click(context, "screen.xporbtrails.undo");
+        context.runOnClient(client -> check(!XpOrbTrailsClient.CONFIG.pickupFlash, "Undo must restore the previous pickup page"));
+        context.clickScreenButton("screen.xporbtrails.reset");
         context.clickScreenButton("screen.xporbtrails.trail");
         slideCrossSection(context, 1.0);
         context.runOnClient(client -> check(XpOrbTrailsClient.CONFIG.crossSectionSides == 32,
@@ -247,6 +258,9 @@ public final class TrailClientTest implements FabricClientGameTest {
             });
             context.takeScreenshot("saved-color-edit");
             verifySwatches(context, "menu-swatches-saved", new SwatchRow("Renamed Color", 0x123456, 0xABCDEF));
+            click(context, "screen.xporbtrails.undo");
+            context.runOnClient(client -> check(XpOrbTrailsClient.CONFIG.savedPresets.getFirst().startColor == 0,
+                    "Undo must restore the saved palette without changing the current colors"));
         }
         var beforeDelete = configModifiedTime();
         click(context, "screen.xporbtrails.delete_color");
@@ -319,6 +333,7 @@ public final class TrailClientTest implements FabricClientGameTest {
                 && !XpOrbTrailsClient.CONFIG.pickupFlash, "General reset covers performance and preserves pickup"));
         context.runOnClient(client -> {
             XpOrbTrailsClient.CONFIG.savedProfiles.add(new TrailConfig.SavedProfile("Regression", new TrailConfig()));
+            XpOrbTrailsClient.CONFIG.renderRange = 83;
             XpOrbTrailsClient.CONFIG.width = 0.33;
             XpOrbTrailsClient.CONFIG.effectStrength = 0.91;
         });
@@ -326,12 +341,24 @@ public final class TrailClientTest implements FabricClientGameTest {
         click(context, "screen.xporbtrails.manage_profile");
         context.runOnClient(client -> check(XpOrbTrailsClient.CONFIG.width == 0.33,
                 "Managing a profile must not overwrite unsaved settings"));
+        click(context, "screen.xporbtrails.appearance_only");
+        context.runOnClient(client -> check(XpOrbTrailsClient.CONFIG.width == .1 && XpOrbTrailsClient.CONFIG.renderRange == 83,
+                "Appearance only must preserve the current render range"));
+        click(context, "screen.xporbtrails.undo");
+        click(context, "screen.xporbtrails.apply_profile");
+        context.runOnClient(client -> check(XpOrbTrailsClient.CONFIG.renderRange == new TrailConfig().renderRange,
+                "Applying a complete profile must restore its render range"));
+        click(context, "screen.xporbtrails.undo");
+        click(context, "screen.xporbtrails.overwrite_profile");
+        click(context, "screen.xporbtrails.undo");
+        context.runOnClient(client -> check(XpOrbTrailsClient.CONFIG.savedProfiles.getFirst().width == .1
+                        && XpOrbTrailsClient.CONFIG.width == .33, "Undo must restore the selected profile independently"));
         click(context, "screen.xporbtrails.overwrite_profile");
         context.runOnClient(client -> {
             check(XpOrbTrailsClient.CONFIG.savedProfiles.getFirst().effectStrength == 0.91,
                     "Overwriting a profile must capture the merged strength");
-            widgets(client.gui.screen()).stream().filter(w -> w instanceof net.minecraft.client.gui.components.EditBox)
-                    .map(w -> (net.minecraft.client.gui.components.EditBox) w).findFirst().orElseThrow().setValue("Renamed");
+            ((net.minecraft.client.gui.components.EditBox) findControl(client.gui.screen(), "screen.xporbtrails.profile_name"))
+                    .setValue("Renamed");
         });
         click(context, "screen.xporbtrails.rename_profile");
         context.runOnClient(client -> check("Renamed".equals(XpOrbTrailsClient.CONFIG.savedProfiles.getFirst().name),
@@ -468,6 +495,15 @@ public final class TrailClientTest implements FabricClientGameTest {
         click(context, "screen.xporbtrails.mode.gradient");
         context.takeScreenshot("menu-choice-chinese");
         context.clickScreenButton("gui.back");
+        int beforePicker = context.computeOnClient(client -> XpOrbTrailsClient.CONFIG.startColor);
+        click(context, "screen.xporbtrails.start_color");
+        context.runOnClient(client -> {
+            var screen = client.gui.screen();
+            ((net.minecraft.client.gui.components.EditBox) findControl(screen, "screen.xporbtrails.hex")).setValue("#45210B");
+            check(XpOrbTrailsClient.CONFIG.startColor == 0x45210B, "Color picker must preview edits immediately");
+            screen.keyPressed(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE, 0, 0));
+            check(XpOrbTrailsClient.CONFIG.startColor == beforePicker, "Escape must cancel the color change");
+        });
         click(context, "screen.xporbtrails.start_color");
         context.waitForScreen(ColorPickerScreen.class);
         context.runOnClient(client -> {
@@ -542,6 +578,7 @@ public final class TrailClientTest implements FabricClientGameTest {
         });
         context.takeScreenshot("menu-file-style-comet-pennant");
         verifyEditableFiles(context);
+        verifyFailedSave(context);
         context.runOnClient(client -> {
             client.getWindow().setWindowed(854, 480);
             XpOrbTrailsClient.CONFIG = originalConfig.get();
@@ -715,6 +752,11 @@ public final class TrailClientTest implements FabricClientGameTest {
             XpOrbTrailsClient.saveConfig();
         });
         if (!failures.isEmpty()) throw new AssertionError(String.join("; ", failures));
+        passed("client");
+    }
+
+    private static void passed(String scenario) {
+        System.out.println("XOT-PASS " + scenario);
     }
 
     static void closeWorld(ClientGameTestContext context, TestSingleplayerContext world) {
@@ -804,6 +846,35 @@ public final class TrailClientTest implements FabricClientGameTest {
             return java.nio.file.Files.getLastModifiedTime(net.fabricmc.loader.api.FabricLoader.getInstance()
                     .getConfigDir().resolve("xp_orb_trails.json"));
         } catch (java.io.IOException exception) { throw new AssertionError(exception); }
+    }
+
+    private void verifyFailedSave(ClientGameTestContext context) {
+        context.runOnClient(client -> {
+            var parent = client.gui.screen();
+            var draft = new TrailConfigScreen(parent);
+            client.gui.setScreen(draft);
+            var path = XpOrbTrailsClient.configPath();
+            double width = XpOrbTrailsClient.CONFIG.width;
+            try {
+                var field = XpOrbTrailsClient.class.getDeclaredField("configPath");
+                field.setAccessible(true);
+                try {
+                    // The real JSON is a file, so a child path cannot be created.
+                    field.set(null, path.resolve("save-failure-probe.json"));
+                    draft.onClose();
+                    check(client.gui.screen() == draft && XpOrbTrailsClient.CONFIG.width == width,
+                            "A failed save must leave the draft open");
+                    findControl(draft, "screen.xporbtrails.retry");
+                } finally {
+                    field.set(null, path);
+                }
+            } catch (ReflectiveOperationException error) {
+                throw new AssertionError(error);
+            }
+        });
+        click(context, "screen.xporbtrails.retry");
+        context.runOnClient(client -> check(client.gui.screen() instanceof TrailConfigScreen
+                && !((boolean) field(client.gui.screen(), "saveFailed")), "Retry should save and return to the parent"));
     }
 
     private void verifyPreviewAccuracy() {

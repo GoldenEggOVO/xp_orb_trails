@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.2.0 (unreleased)
+
+- Search and favorite profiles, track local edits and apply just the appearance of a saved profile.
+- Export a profile with a list of required files or include artwork and licenses with permission. Packs can declare a stable ID in `pack.json`.
+- Relink missing artwork, inspect file diagnostics and keep the last valid profile while editing. An invalid effect no longer clears unrelated settings.
+- Cancel color edits, undo changes, save the color mode and preview without writing to disk. Failed saves keep the draft open.
+- Keep profile pickup effects when disabling the extra flash. See which settings a profile controls.
+- Preserve fading trails, match trail colors and strength more consistently, and share rendering capacity across nearby orbs.
+- Reduce hidden relief faces, reuse unchanged sprite sheets and sort translucent artwork together.
+
 ## 2.1.0 — Minecraft 26.2
 
 - Install a creator’s ZIP from **Profiles → Open Packs Folder** and reload files. Each pack can share its profiles and artwork together.

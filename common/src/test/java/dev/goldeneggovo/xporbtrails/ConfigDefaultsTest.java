@@ -66,6 +66,10 @@ class ConfigDefaultsTest {
         JsonObject expected = gson.toJsonTree(new TrailConfig()).getAsJsonObject();
         expected.remove("savedProfiles");
         expected.remove("savedPresets");
+        expected.remove("favoriteProfiles");
+        expected.remove("activeProfileId");
+        expected.remove("activeProfileDigest");
+        expected.remove("activeSourceDigest");
         assertEquals(expected, gson.fromJson(Files.readString(file), JsonObject.class));
     }
 }

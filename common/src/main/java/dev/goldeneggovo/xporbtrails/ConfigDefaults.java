@@ -60,6 +60,7 @@ final class ConfigDefaults {
                     merged.add(entry.getKey(), value);
                 }
             }
+            if (merged.has("advanced")) AdvancedSettings.validate(merged.getAsJsonObject("advanced"));
             TrailConfig valid = JSON.fromJson(merged, TrailConfig.class).sanitized();
             if (!merged.getAsJsonArray("crossSectionRadii").isEmpty() && valid.crossSectionRadii.length == 0) {
                 throw new JsonParseException("Invalid crossSectionRadii in defaults");
@@ -67,7 +68,7 @@ final class ConfigDefaults {
             selected = JSON.toJsonTree(valid).getAsJsonObject();
             return 0;
         } catch (IOException | JsonParseException | IllegalArgumentException exception) {
-            LOGGER.warn("Cannot load setting defaults from {}", file, exception);
+            PackDiagnostics.warn(file + ": " + exception.getMessage() + " (using last valid defaults)");
             return 1;
         }
     }

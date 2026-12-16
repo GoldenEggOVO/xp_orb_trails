@@ -114,6 +114,7 @@
         <pre class="tree"><code>xp_orb_trails/
 ├── defaults.json
 ├── packs/                    Downloaded ZIPs (2.1.0+)
+├── exports/                  Exported profiles (2.2.0)
 ├── profiles/                 Shareable looks
 ├── orb/
 │   ├── effects/              JSON animations
@@ -141,6 +142,10 @@
         <p class="intro">A pack combines one or more profiles with the artwork they use. The optional Effect Collection for 2.1.0 has 24 profiles, including Butterfly Homecoming, River Procession and Surface Prints.</p>
         <h3 id="install-a-pack">Install or update a ZIP</h3>
         <ol class="steps"><li>Download the ZIP from the <a href="https://github.com/GoldenEggOVO/xp_orb_trails/tree/26.3/examples">examples page</a>.</li><li>Choose <strong>Profiles → Open Packs Folder</strong> and place the ZIP in <code>config/xp_orb_trails/packs/</code> while it is still compressed.</li><li>Choose <strong>File Profiles → Reload Files</strong> and select a profile marked with the ZIP filename. To update it, replace the ZIP under the same name, reload, and apply the profile again.</li></ol>
+        <h3>Profiles, favorites and relinking</h3>
+        <p>Search by name, expand a source or show favorites on <strong>Profiles</strong>. The active profile appears first. After a local edit or source update, reapply it only when you want to replace your changes. For a personal profile, choose <strong>Apply Appearance Only</strong> to keep your enable switch, range and orb limit.</p>
+        <p>Give a pack a stable identity with <code>pack.json</code> at its root, for example <code>{"id":"mira.lanterns"}</code>. Use 1 to 64 lowercase letters, digits, dots, underscores or hyphens, starting with a letter or digit. Keep this ID across updates. Install one copy per ID. If you renamed a legacy ZIP, use <strong>Relink Missing Artwork</strong> and check the source before saving.</p>
+        <p>Check paths and fields in <strong>File Diagnostics</strong>. A file profile that fails during editing keeps its last good settings until you fix it and reload. Move unused packs out before reaching 128 ZIPs or 16,384 archive entries.</p>
         <h3 id="advanced-effects">Build on a working effect</h3>
         <p>Start with a profile whose trigger matches what you want to draw. Copy its JSON and artwork, then change one value and try it in your world. The <a href="https://github.com/GoldenEggOVO/xp_orb_trails/tree/26.3/examples/2.1.0example">Effect Collection guide</a> lists all 24 triggers.</p>
         <dl><dt id="topic-orb-body-and-pickup">Orb body and pickup</dt><dd>Use <code>advanced.body</code> for a moving body and <code>advanced.pickup</code> for its response to collection. Spring Flight combines a bird that hovers or glides with a burst of falling petals.</dd>
@@ -154,12 +159,13 @@
       <section class="chapter" id="test-and-share-your-look" aria-labelledby="title-test-and-share-your-look">
         <h2 id="title-test-and-share-your-look">Test &amp; share</h2>
         <p class="intro">Reload edited files, apply the profile again, then replay the preview and collect an orb in a world.</p>
+        <p>Press Esc to cancel a color edit. Previewing leaves your file unchanged. Check terrain and world effects in game. You can turn off the extra pickup flash while keeping a profile’s pickup effect. Crowded scenes reduce detail. Set flow smoothing to zero to leave existing samples in place.</p>
         <dl class="help">
         <dt id="topic-my-file-is-missing-from-the-menu">My file is missing from the menu.</dt><dd>Check the reload result and <code>logs/latest.log</code>. File profiles and drawn effects require strict JSON with <code>"version": 1</code>. Check the role, duplicate or unknown keys, and hex color spelling. An invalid edit to an existing effect or sprite can leave its last working version visible.</dd>
         <dt id="topic-the-original-orb-is-still-visible">The original orb is still visible.</dt><dd>Check <strong>Show Vanilla Orb</strong> and the artwork ID. An orb outside the tracking range or count limit can use the vanilla body. Turning the vanilla body off and deliberately selecting no artwork hides it.</dd>
         <dt id="topic-the-sheet-is-rejected">The sheet is rejected.</dt><dd>Check frame dimensions, the filename, and atlas trim information. Each sheet supports up to 1,024 frames, 4,096 pixels per side and 4,194,304 pixels total. Use at most one descriptor per folder. The library supports 64 atlases and 16,777,216 pixels combined.</dd>
         <dt id="topic-some-particles-disappear-in-a-large-burst">Some particles disappear in a large burst.</dt><dd>Each effect has a geometry budget of 96 pieces across up to eight layers. Rings, arcs and radial shapes spend several pieces per copy. An emitter keeps at most 64 live particles with a 384-quad budget. Reduce copies or segments to keep more particles visible.</dd>
-        <dt id="topic-how-do-i-send-my-look-to-another-player">How do I send my look to another player?</dt><dd>Put your JSON files in <code>profiles/</code> and your custom artwork under <code>orb/</code>, <code>pickup/</code> or <code>trail/</code>. Zip those folders together at the top level. One ZIP can include multiple profiles. Keep the filename when sharing an update.</dd>
+        <dt id="topic-how-do-i-send-my-look-to-another-player">How do I send my look to another player?</dt><dd>Choose <strong>Profiles → Export Current Profile</strong>. Find the ZIP in <code>exports/</code>. The default package contains your current look and <code>dependencies.json</code>. Recipients need the listed artwork. If you have permission to redistribute every file, choose <strong>Include Artwork and Licenses</strong>, check credits and license terms and test the ZIP in a fresh instance’s <code>packs/</code> folder.</dd>
         <dt id="topic-how-do-i-use-a-zip-pack">How do I use a ZIP pack?</dt><dd>Choose <strong>Profiles → Open Packs Folder</strong> in the footer and put the ZIP there. Click <strong>Reload Files</strong> and select a profile labeled with the pack filename. Replace the ZIP to update it, or remove it to uninstall, then reload and select a profile.</dd></dl>
         <p><a href="https://github.com/GoldenEggOVO/xp_orb_trails/tree/26.3/examples">Browse example packs</a> · <a href="https://github.com/GoldenEggOVO/xp_orb_trails/raw/refs/heads/26.3/examples/2.0.0example/2.0.0example.zip">Download four sprite profiles (.zip)</a></p>
       </section>
@@ -858,7 +864,7 @@
         <p id="count" role="status"></p><ul id="hits"></ul>
       <button id="clear" type="button">Clear search</button>
     </section>
-    <footer><span class="scope">This wiki follows the latest stable mod release (2.1.0).</span><a href="#guide">Field guide ↑</a><a href="https://github.com/GoldenEggOVO/xp_orb_trails/issues">Report a documentation issue ↗</a></footer>
+    <footer><span class="scope">This guide covers XP Orb Trails 2.2.0.</span><a href="#guide">Field guide ↑</a><a href="https://github.com/GoldenEggOVO/xp_orb_trails/issues">Report a documentation issue ↗</a></footer>
   </main>
 </div>
 </body>

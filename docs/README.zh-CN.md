@@ -73,6 +73,8 @@
 
 安装方案时，打开**方案 → 打开方案包文件夹**，放入 ZIP，再点**文件方案 → 重新加载文件**并选择方案。编辑自己的 JSON 或 PNG 时，可在**通用 → 打开配置文件夹**找到对应目录。
 
+**2.2.0 本地测试版** 支持搜索、收藏和重新关联素材。打开 **方案 → 导出当前方案** 即可生成 ZIP。默认导出外观及依赖清单，确认有分发权限后可以附带素材。
+
 - [下载示例并查看 ZIP 安装说明](../examples/README.zh-CN.md)
 - [查看 24 套效果的触发条件](../examples/2.1.0example/README.zh-CN.md)
 - [在中文 Wiki 中制作第一个方案](https://goldeneggovo.github.io/xp_orb_trails/wiki/zh-cn.html#make-your-first-file-profile)

@@ -4,13 +4,21 @@ import com.google.gson.annotations.JsonAdapter;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.UUID;
+import java.util.function.Consumer;
 
 public final class TrailConfig extends ProfileSettings {
     public double pointSpacing = 0.18;
     public double orbYOffset = 0.175;
     public List<SavedPreset> savedPresets = new ArrayList<>();
     public List<SavedProfile> savedProfiles = new ArrayList<>();
+
+    public String activeProfileId = "";
+    public String activeProfileDigest = "";
+    public String activeSourceDigest = "";
+    public List<String> favoriteProfiles = new ArrayList<>();
 
     void restoreAdvanced(TrailConfig defaults, String... sections) {
         var updated = advanced.deepCopy();
@@ -27,18 +35,39 @@ public final class TrailConfig extends ProfileSettings {
     }
 
     public TrailConfig sanitized() {
+        return sanitized(message -> org.slf4j.LoggerFactory.getLogger("XP Orb Trails").warn("{}", message));
+    }
+
+    TrailConfig sanitized(Consumer<String> diagnostic) {
         var defaults = new TrailConfig();
-        sanitizeSettings(defaults);
-        pointSpacing = Math.clamp(finite(pointSpacing, defaults.pointSpacing), 0.03, 1.0);
+        sanitizeSettings(defaults, diagnostic);
+        if (activeProfileId == null) activeProfileId = "";
+        if (activeProfileDigest == null) activeProfileDigest = "";
+        if (activeSourceDigest == null) activeSourceDigest = "";
+        if (favoriteProfiles == null) favoriteProfiles = new ArrayList<>();
+        favoriteProfiles = new ArrayList<>(favoriteProfiles.stream().filter(id -> id != null && !id.isBlank()).distinct().toList());
+        pointSpacing = SettingRange.POINT_SPACING.clamp(pointSpacing, defaults.pointSpacing);
         orbYOffset = finite(orbYOffset, defaults.orbYOffset);
         if (savedPresets == null) savedPresets = new ArrayList<>();
         savedPresets.removeIf(p -> p == null || p.name == null || p.name.isBlank());
         if (savedPresets.size() > 12) savedPresets = new ArrayList<>(savedPresets.subList(0, 12));
-        for (SavedPreset preset : savedPresets) preset.gradientStops = validStops(preset.gradientStops);
+        for (SavedPreset preset : savedPresets) {
+            preset.gradientStops = validStops(preset.gradientStops);
+            if (!validColorMode(preset.colorMode)) preset.colorMode = "gradient";
+        }
         if (savedProfiles == null) savedProfiles = new ArrayList<>();
         savedProfiles.removeIf(p -> p == null || p.name == null || p.name.isBlank());
         if (savedProfiles.size() > 8) savedProfiles = new ArrayList<>(savedProfiles.subList(0, 8));
-        for (SavedProfile profile : savedProfiles) profile.sanitizeSettings(defaults);
+        var ids = new HashSet<String>();
+        for (int i = 0; i < savedProfiles.size(); i++) {
+            SavedProfile profile = savedProfiles.get(i);
+            if (profile.id == null || profile.id.isBlank() || !ids.add(profile.id)) {
+                profile.id = UUID.randomUUID().toString();
+                ids.add(profile.id);
+            }
+            String prefix = "savedProfiles[" + i + "].";
+            profile.sanitizeSettings(defaults, message -> diagnostic.accept(prefix + message));
+        }
         return this;
     }
 
@@ -48,8 +77,15 @@ public final class TrailConfig extends ProfileSettings {
         public int endColor;
         public int[] gradientStops = {};
 
+        public String colorMode = "gradient";
+
         public SavedPreset() { }
         public SavedPreset(String name, int startColor, int endColor, int... gradientStops) {
+            this(name, startColor, endColor, gradientStops, "gradient");
+        }
+
+        public SavedPreset(String name, int startColor, int endColor, int[] gradientStops, String colorMode) {
+            this.colorMode = validColorMode(colorMode) ? colorMode : "gradient";
             this.name = name;
             this.startColor = startColor;
             this.endColor = endColor;
@@ -59,6 +95,8 @@ public final class TrailConfig extends ProfileSettings {
 
     public static final class SavedProfile extends ProfileSettings {
         public String name;
+
+        public String id = UUID.randomUUID().toString();
 
         public SavedProfile() { }
 
@@ -168,47 +206,51 @@ abstract class ProfileSettings {
         additiveGlow = other.additiveGlow;
     }
 
+    static boolean validColorMode(String mode) {
+        return "solid".equals(mode) || "gradient".equals(mode) || "rainbow".equals(mode);
+    }
+
     final void sanitizeSettings(ProfileSettings defaults) {
+        sanitizeSettings(defaults, message -> org.slf4j.LoggerFactory.getLogger("XP Orb Trails").warn("{}", message));
+    }
+
+    final void sanitizeSettings(ProfileSettings defaults, Consumer<String> diagnostic) {
         if (advanced == null) advanced = new com.google.gson.JsonObject();
         if (!advanced.isEmpty()) {
             ProfileUpgrades.removeRetiredEffects(advanced);
-            try { AdvancedSettings.validate(advanced); }
-            catch (IllegalArgumentException invalid) {
-                org.slf4j.LoggerFactory.getLogger("XP Orb Trails").warn("Ignoring invalid advanced settings: {}", invalid.getMessage());
-                advanced = new com.google.gson.JsonObject();
-            }
+            AdvancedSettings.recover(advanced, diagnostic);
         }
-        trailCap = Math.clamp(trailCap, 8, 256);
-        renderRange = Math.clamp(finite(renderRange, defaults.renderRange), 4.0, 128.0);
-        lifetimeSeconds = Math.clamp(finite(lifetimeSeconds, defaults.lifetimeSeconds), 0.25, 10.0);
-        width = Math.clamp(finite(width, defaults.width), 0.02, 1.0);
-        crossSectionSides = Math.clamp(crossSectionSides, 2, 32);
+        trailCap = SettingRange.TRAIL_CAP.clamp(trailCap);
+        renderRange = SettingRange.RENDER_RANGE.clamp(renderRange, defaults.renderRange);
+        lifetimeSeconds = SettingRange.LIFETIME_SECONDS.clamp(lifetimeSeconds, defaults.lifetimeSeconds);
+        width = SettingRange.WIDTH.clamp(width, defaults.width);
+        crossSectionSides = SettingRange.CROSS_SECTION_SIDES.clamp(crossSectionSides);
         if (!CrossSectionRadii.valid(crossSectionRadii)) crossSectionRadii = CrossSectionRadii.NONE;
-        motionShift = Math.clamp(finite(motionShift, defaults.motionShift), 0.0, 1.0);
-        cameraPush = Math.clamp(finite(cameraPush, defaults.cameraPush), 0.0, 1.0);
-        smoothFlow = Math.clamp(finite(smoothFlow, defaults.smoothFlow), 0.0, 1.0);
-        pickupFadeSeconds = Math.clamp(finite(pickupFadeSeconds, defaults.pickupFadeSeconds), 0.05, 3.0);
-        if (!"solid".equals(colorMode) && !"gradient".equals(colorMode) && !"rainbow".equals(colorMode)) colorMode = "gradient";
-        rainbowSpeed = Math.clamp(finite(rainbowSpeed, defaults.rainbowSpeed), 0.02, 2.0);
-        effectStrength = Math.clamp(finite(effectStrength, defaults.effectStrength), 0.005, 2.0);
-        tailWidthScale = Math.clamp(finite(tailWidthScale, defaults.tailWidthScale), 0.0, 1.5);
-        middleWidthScale = Math.clamp(finite(middleWidthScale, defaults.middleWidthScale), 0.0, 2.0);
-        headWidthScale = Math.clamp(finite(headWidthScale, defaults.headWidthScale), 0.05, 2.0);
-        pickupFlashStrength = Math.clamp(finite(pickupFlashStrength, defaults.pickupFlashStrength), 0.1, 2.0);
-        pickupFlashSeconds = Math.clamp(finite(pickupFlashSeconds, defaults.pickupFlashSeconds), 0.08, 1.0);
-        pickupFlashSize = Math.clamp(finite(pickupFlashSize, defaults.pickupFlashSize), 0.02, 8.34);
+        motionShift = SettingRange.MOTION_SHIFT.clamp(motionShift, defaults.motionShift);
+        cameraPush = SettingRange.CAMERA_PUSH.clamp(cameraPush, defaults.cameraPush);
+        smoothFlow = SettingRange.SMOOTH_FLOW.clamp(smoothFlow, defaults.smoothFlow);
+        pickupFadeSeconds = SettingRange.PICKUP_FADE_SECONDS.clamp(pickupFadeSeconds, defaults.pickupFadeSeconds);
+        if (!validColorMode(colorMode)) colorMode = "gradient";
+        rainbowSpeed = SettingRange.RAINBOW_SPEED.clamp(rainbowSpeed, defaults.rainbowSpeed);
+        effectStrength = SettingRange.EFFECT_STRENGTH.clamp(effectStrength, defaults.effectStrength);
+        tailWidthScale = SettingRange.TAIL_WIDTH_SCALE.clamp(tailWidthScale, defaults.tailWidthScale);
+        middleWidthScale = SettingRange.MIDDLE_WIDTH_SCALE.clamp(middleWidthScale, defaults.middleWidthScale);
+        headWidthScale = SettingRange.HEAD_WIDTH_SCALE.clamp(headWidthScale, defaults.headWidthScale);
+        pickupFlashStrength = SettingRange.PICKUP_FLASH_STRENGTH.clamp(pickupFlashStrength, defaults.pickupFlashStrength);
+        pickupFlashSeconds = SettingRange.PICKUP_FLASH_SECONDS.clamp(pickupFlashSeconds, defaults.pickupFlashSeconds);
+        pickupFlashSize = SettingRange.PICKUP_FLASH_SIZE.clamp(pickupFlashSize, defaults.pickupFlashSize);
         if (!"none".equals(pickupFlashStyle) && !isExternalEffect(pickupFlashStyle, AssetRole.PICKUP)) pickupFlashStyle = DEFAULT_PICKUP_STYLE;
         if (!isExternalEffect(flightEffect, AssetRole.ORB)) flightEffect = "none";
         if (!validTrailArtwork(trailSprite)) trailSprite = "none";
         if (!"ribbon".equals(trailSpriteMode)) trailSpriteMode = "stamps";
         if (ribbonMapping == null || !RIBBON_MAPPINGS.contains(ribbonMapping)) ribbonMapping = "stretch";
-        ribbonRepeatLength = Math.clamp(finite(ribbonRepeatLength, defaults.ribbonRepeatLength), 0.1, 4.0);
-        orbScale = Math.clamp(finite(orbScale, defaults.orbScale), 0.25, 4.0);
-        stampSpacing = Math.clamp(finite(stampSpacing, defaults.stampSpacing), 0.25, 10.0);
-        stampScale = Math.clamp(finite(stampScale, defaults.stampScale), 0.20, 10.0);
-        pulseSpeed = Math.clamp(finite(pulseSpeed, defaults.pulseSpeed), 0.1, 4.0);
-        shardCount = Math.clamp(shardCount, 3, 16);
-        spiralTurns = Math.clamp(finite(spiralTurns, defaults.spiralTurns), 0.15, 2.0);
+        ribbonRepeatLength = SettingRange.RIBBON_REPEAT_LENGTH.clamp(ribbonRepeatLength, defaults.ribbonRepeatLength);
+        orbScale = SettingRange.ORB_SCALE.clamp(orbScale, defaults.orbScale);
+        stampSpacing = SettingRange.STAMP_SPACING.clamp(stampSpacing, defaults.stampSpacing);
+        stampScale = SettingRange.STAMP_SCALE.clamp(stampScale, defaults.stampScale);
+        pulseSpeed = SettingRange.PULSE_SPEED.clamp(pulseSpeed, defaults.pulseSpeed);
+        shardCount = SettingRange.SHARD_COUNT.clamp(shardCount);
+        spiralTurns = SettingRange.SPIRAL_TURNS.clamp(spiralTurns, defaults.spiralTurns);
         gradientStops = validStops(gradientStops);
     }
 
