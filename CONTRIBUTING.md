@@ -27,6 +27,8 @@ supply the configuration directory, events, key binding, and settings-screen
 factory. User-facing text uses matching keys in `en_us.json` and `zh_cn.json`.
 Each Minecraft branch retains its own render backend and API types.
 
+After editing wiki CSS or JavaScript, run `python gradle/wiki_assets.py` and commit both updated HTML files. Use `python gradle/wiki_assets.py --check` to verify their cache keys without writing files.
+
 ## Build and validation
 
 Use JDK 25 and the checked-in wrapper (`gradlew.bat` on Windows):
