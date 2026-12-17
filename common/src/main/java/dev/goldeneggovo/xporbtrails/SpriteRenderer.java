@@ -9,19 +9,21 @@ import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.CompareOp;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
-import dev.goldeneggovo.xporbtrails.mixin.RenderPipelinesAccessor;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.BindGroupLayouts;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.client.renderer.StagedVertexBuffer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
-import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import com.mojang.blaze3d.platform.NativeImage;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureHandle;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix3x2f;
@@ -131,17 +133,21 @@ final class SpriteRenderer {
         if (white != null) return white;
         textureOwner = Minecraft.getInstance();
         var id = Identifier.fromNamespaceAndPath("xporbtrails", "dynamic/white");
-        var texture = new DynamicTexture(id::toString, 1, 1, false);
+        try (var pixels = new NativeImage(1, 1, false)) {
+            pixels.setPixel(0, 0, -1);
+            return white = upload(id, pixels);
+        }
+    }
+
+    private static Atlas upload(Identifier id, NativeImage pixels) {
+        var texture = TextureResources.from2dImage(id::toString, pixels);
         try {
-            texture.getPixels().setPixel(0, 0, -1);
-            texture.upload();
-            texture.getPixels().close();
-            textureOwner.getTextureManager().register(id, texture);
+            textureOwner.getTextureManager().registerProvider(id, new ExternalTextureProvider(texture));
+            return new Atlas(id, texture, pixels.getWidth(), pixels.getHeight());
         } catch (RuntimeException | Error e) {
             texture.close();
             throw e;
         }
-        return white = new Atlas(id, texture, 1, 1);
     }
 
     private static void emitBatch(VertexConsumer out, Atlas atlas, Matrix4f view) {
@@ -185,15 +191,15 @@ final class SpriteRenderer {
             var transforms = RenderSystem.getDynamicUniforms().writeTransform(
                     view, Pipelines.WHITE, Pipelines.ZERO, Pipelines.IDENTITY);
             try (var pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
-                    () -> "XP Orb Sprites", colorTarget, Optional.empty(), target.getDepthTextureView(), OptionalDouble.empty())) {
-                pass.setPipeline(RenderSystem.getCompiledPipeline(additive ? Pipelines.ADDITIVE : Pipelines.ALPHA));
+                    () -> "XP Orb Sprites", RenderPassLayouts.COLOR_DEPTH, colorTarget, Optional.empty(), target.getDepthTextureView(), OptionalDouble.empty())) {
+                pass.setPipeline(RenderSystem.getCompiledPipeline(additive ? Pipelines.ADDITIVE : Pipelines.ALPHA, pass.activeSubpass()));
                 RenderSystem.bindDefaultUniforms(pass);
                 pass.setUniform("DynamicTransforms", transforms);
                 for (var draw : draws) {
                     var info = buffer.getExecuteInfo(draw.command);
                     if (info == null) continue;
                     var atlas = draw.atlas;
-                    pass.setUniform("Sampler0", atlas.texture.getTextureView(), atlas.texture.getSampler());
+                    pass.setUniform("Sampler0", atlas.texture.textureView(), atlas.texture.sampler());
                     pass.setVertexBuffer(0, info.vertexBuffer().slice());
                     pass.setIndexBuffer(info.indexBuffer(), info.indexType());
                     pass.drawIndexed(info.indexCount(), 1, info.firstIndex(), info.baseVertex(), 0);
@@ -252,13 +258,13 @@ final class SpriteRenderer {
         });
         if (edges.isEmpty()) return;
         var pose = new Matrix3x2f(graphics.pose());
-        var texture = TextureSetup.singleTexture(atlas.texture.getTextureView(), atlas.texture.getSampler());
-        var pipeline = cfg.additiveGlow ? Pipelines.GUI_ADDITIVE : RenderPipelines.GUI_TEXTURED;
+        var texture = TextureSetup.singleTexture(atlas.texture.textureView(), atlas.texture.sampler());
+        var pipeline = cfg.additiveGlow ? Pipelines.GUI_ADDITIVE : GuiPipeline.TEXTURED;
         textureOwner.gameRenderer.gameRenderState().guiRenderState.addGuiElement(new GuiRibbon(
                 pipeline, texture, canvas.transformMaxBounds(pose), pose, edges, map.v0(), map.v1()));
     }
 
-    private record GuiRibbon(RenderPipeline pipeline, TextureSetup textureSetup, ScreenRectangle scissorArea,
+    private record GuiRibbon(GuiPipeline pipeline, TextureSetup textureSetup, ScreenRectangle scissorArea,
                              Matrix3x2f pose, List<SpriteRibbon.Edge> edges, float v0, float v1)
             implements GuiElementRenderState {
         @Override public ScreenRectangle bounds() { return scissorArea; }
@@ -294,7 +300,7 @@ final class SpriteRenderer {
         pose.pushMatrix();
         try {
             pose.translate(x, y).rotate((float) rotation).scale(scale).translate((float) -frame.pivotX(), (float) -frame.pivotY());
-            var pipeline = XpOrbTrailsClient.CONFIG.additiveGlow ? Pipelines.GUI_ADDITIVE : RenderPipelines.GUI_TEXTURED;
+            var pipeline = XpOrbTrailsClient.CONFIG.additiveGlow ? Pipelines.GUI_ADDITIVE : GuiPipeline.TEXTURED;
             graphics.blit(pipeline, atlas.id, frame.offsetX(), frame.offsetY(), frame.x(), frame.y(),
                     frame.width(), frame.height(), sheet.width(), sheet.height(), argb);
         } finally {
@@ -318,25 +324,17 @@ final class SpriteRenderer {
         if (client == null || client.getTextureManager() == null) return null;
         textureOwner = client;
         var id = Identifier.fromNamespaceAndPath("xporbtrails", "dynamic/sprite_" + textureSerial++);
-        // DynamicTexture uses a nearest sampler. Keep a single GPU copy shared by GUI and world draws.
         long uploadStart = System.nanoTime();
-        var texture = new DynamicTexture(id::toString, sheet.width(), sheet.height(), false);
-        try {
-            var pixels = texture.getPixels();
+        Atlas atlas;
+        try (var pixels = new NativeImage(sheet.width(), sheet.height(), false)) {
             var image = sheet.image();
             int[] row = new int[sheet.width()];
             for (int y = 0; y < sheet.height(); y++) {
                 image.getRGB(0, y, row.length, 1, row, 0, row.length);
                 for (int x = 0; x < row.length; x++) pixels.setPixel(x, y, row[x]);
             }
-            texture.upload();
-            pixels.close();
-            client.getTextureManager().register(id, texture);
-        } catch (RuntimeException | Error e) {
-            texture.close();
-            throw e;
+            atlas = upload(id, pixels);
         }
-        Atlas atlas = new Atlas(id, texture, sheet.width(), sheet.height());
         ATLASES.put(sheet, atlas);
         LOGGER.debug("Prepared and submitted {}x{} sprite in {} µs", sheet.width(), sheet.height(),
                 (System.nanoTime() - uploadStart) / 1000);
@@ -350,7 +348,7 @@ final class SpriteRenderer {
             var live = XpOrbTrailsClient.sprites().values();
             ATLASES.entrySet().removeIf(entry -> {
                 if (live.contains(entry.getKey())) return false;
-                owner.getTextureManager().release(entry.getValue().id);
+                entry.getValue().release();
                 return true;
             });
         });
@@ -358,8 +356,8 @@ final class SpriteRenderer {
 
     static void close() {
         if (textureOwner != null) {
-            for (Atlas atlas : ATLASES.values()) textureOwner.getTextureManager().release(atlas.id);
-            if (white != null) textureOwner.getTextureManager().release(white.id);
+            for (Atlas atlas : ATLASES.values()) atlas.release();
+            if (white != null) white.release();
             white = null;
             ATLASES.clear();
             textureOwner = null;
@@ -376,12 +374,18 @@ final class SpriteRenderer {
 
     private static final class Atlas {
         final Identifier id;
-        final AbstractTexture texture;
+        final TextureHandle texture;
         final int width, height;
         final List<Quad> quads = new ArrayList<>();
         final List<Consumer<VertexConsumer>> ribbons = new ArrayList<>();
 
-        Atlas(Identifier id, AbstractTexture texture, int width, int height) {
+        void release() {
+            textureOwner.getTextureManager().release(id);
+            // ExternalTextureProvider leaves GPU lifetime to the owner.
+            if (texture instanceof TextureResources resources) resources.close();
+        }
+
+        Atlas(Identifier id, TextureHandle texture, int width, int height) {
             this.id = id;
             this.texture = texture;
             this.width = width;
@@ -397,7 +401,7 @@ final class SpriteRenderer {
                 BlendFactor.ONE, BlendFactor.ONE_MINUS_SRC_ALPHA);
         static final RenderPipeline ALPHA = make("sprite_alpha", BlendFunction.TRANSLUCENT, true);
         static final RenderPipeline ADDITIVE = make("sprite_additive", GLOW, true);
-        static final RenderPipeline GUI_ADDITIVE = make("sprite_gui_additive", GLOW, false);
+        static final GuiPipeline GUI_ADDITIVE = GuiPipeline.of(() -> make("sprite_gui_additive", GLOW, false));
 
         private static RenderPipeline make(String name, BlendFunction blend, boolean world) {
             var builder = RenderPipeline.builder()
@@ -412,7 +416,7 @@ final class SpriteRenderer {
                     .withCull(false)
                     .withColorTargetState(new ColorTargetState(blend));
             if (world) builder.withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false));
-            return RenderPipelinesAccessor.xporbtrails$register(builder.build());
+            return builder.build();
         }
     }
 }

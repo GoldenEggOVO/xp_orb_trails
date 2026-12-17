@@ -51,18 +51,19 @@ Install on your **Minecraft client** using Java 25 or newer. Choose one **2.2.0*
 
 | Minecraft | Fabric | Forge | NeoForge |
 | --- | --- | --- | --- |
+| [26.4](https://github.com/GoldenEggOVO/xp_orb_trails/tree/26.4) | [Fabric JAR](https://github.com/GoldenEggOVO/xp_orb_trails/releases/download/v2.2.0/xp_orb_trails-fabric-2.2.0%2B26.4.jar) | [Forge JAR](https://github.com/GoldenEggOVO/xp_orb_trails/releases/download/v2.2.0/xp_orb_trails-forge-2.2.0%2B26.4.jar) | [NeoForge JAR](https://github.com/GoldenEggOVO/xp_orb_trails/releases/download/v2.2.0/xp_orb_trails-neoforge-2.2.0%2B26.4.jar) |
 | [26.3](https://github.com/GoldenEggOVO/xp_orb_trails/tree/26.3) | [Fabric JAR](https://github.com/GoldenEggOVO/xp_orb_trails/releases/download/v2.2.0/xp_orb_trails-fabric-2.2.0%2B26.3.jar) | [Forge JAR](https://github.com/GoldenEggOVO/xp_orb_trails/releases/download/v2.2.0/xp_orb_trails-forge-2.2.0%2B26.3.jar) | [NeoForge JAR](https://github.com/GoldenEggOVO/xp_orb_trails/releases/download/v2.2.0/xp_orb_trails-neoforge-2.2.0%2B26.3.jar) |
 | [26.2](https://github.com/GoldenEggOVO/xp_orb_trails/tree/26.2) | [Fabric JAR](https://github.com/GoldenEggOVO/xp_orb_trails/releases/download/v2.2.0/xp_orb_trails-fabric-2.2.0%2B26.2.jar) | [Forge JAR](https://github.com/GoldenEggOVO/xp_orb_trails/releases/download/v2.2.0/xp_orb_trails-forge-2.2.0%2B26.2.jar) | [NeoForge JAR](https://github.com/GoldenEggOVO/xp_orb_trails/releases/download/v2.2.0/xp_orb_trails-neoforge-2.2.0%2B26.2.jar) |
 | [26.1 / 26.1.1 / 26.1.2](https://github.com/GoldenEggOVO/xp_orb_trails/tree/26.1) | [Fabric JAR](https://github.com/GoldenEggOVO/xp_orb_trails/releases/download/v2.2.0/xp_orb_trails-fabric-2.2.0%2B26.1.2.jar) | [Forge JAR](https://github.com/GoldenEggOVO/xp_orb_trails/releases/download/v2.2.0/xp_orb_trails-forge-2.2.0%2B26.1.2.jar) | [NeoForge JAR](https://github.com/GoldenEggOVO/xp_orb_trails/releases/download/v2.2.0/xp_orb_trails-neoforge-2.2.0%2B26.1.2.jar) |
 
 <details>
-<summary>Tested loader versions for Minecraft 26.3</summary>
+<summary>Tested loader versions for Minecraft 26.4</summary>
 
 | Loader | Tested version | Additional mods |
 | --- | --- | --- |
-| Fabric | Loader 0.19.5 | Fabric API 0.161.0+26.3; optional Mod Menu 21.0.0 |
-| Forge | 66.0.9 | None |
-| NeoForge | 26.3.0.52-beta | None; the tested loader is a Beta release |
+| Fabric | Loader 0.20.1 | Fabric API 0.169.4+26.4, optional Mod Menu 22.0.0-rc.1 |
+| Forge | 67.0.6 | None |
+| NeoForge | 26.4.0.34-beta | None |
 
 </details>
 

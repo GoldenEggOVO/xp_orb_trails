@@ -1,5 +1,5 @@
 modLoader="javafml"
-loaderVersion="[66,)"
+loaderVersion="[67,)"
 license="MIT"
 clientSideOnly=true
 issueTrackerURL="https://github.com/GoldenEggOVO/xp_orb_trails/issues"
@@ -16,13 +16,13 @@ description='''Adds smooth, colorful, customizable trails and pickup flashes to 
 [[dependencies.xporbtrails]]
 modId="forge"
 mandatory=true
-versionRange="[66.0.9,67)"
+versionRange="[67.0.6,68)"
 ordering="NONE"
 side="CLIENT"
 
 [[dependencies.xporbtrails]]
 modId="minecraft"
 mandatory=true
-versionRange="[26.3,26.4)"
+versionRange="[26.4,26.5)"
 ordering="NONE"
 side="CLIENT"

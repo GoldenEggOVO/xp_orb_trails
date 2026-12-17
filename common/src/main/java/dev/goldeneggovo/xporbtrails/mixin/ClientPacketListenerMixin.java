@@ -18,6 +18,6 @@ public abstract class ClientPacketListenerMixin {
     // Vanilla has moved packet handling onto the client thread before reaching this point.
     @Inject(method = "handleTakeItemEntity", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientLevel;getEntity(I)Lnet/minecraft/world/entity/Entity;", ordinal = 0))
     private void xporbtrails$confirmPickup(ClientboundTakeItemEntityPacket packet, CallbackInfo ci) {
-        if (level.getEntity(packet.getItemId()) instanceof ExperienceOrb orb) TrailRenderer.confirmPickup(orb, packet.getPlayerId());
+        if (level.getEntity(packet.itemId()) instanceof ExperienceOrb orb) TrailRenderer.confirmPickup(orb, packet.playerId());
     }
 }

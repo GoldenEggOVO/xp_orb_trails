@@ -5,6 +5,7 @@ import dev.goldeneggovo.xporbtrails.SettingsButton.Style;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
@@ -14,7 +15,6 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -860,7 +860,7 @@ public final class TrailConfigScreen extends Screen {
     private void choose(String key, List<TrailChoiceScreen.Choice> choices) { rememberScroll(); minecraft.gui.setScreen(new TrailChoiceScreen(this, text(key), choices)); }
     private void changed() {
         undo = null;
-        if (undoButton != null) undoButton.visible = false;
+        if (undoButton != null) undoButton.setVisible(false);
     }
     private void rememberScroll() { if (list != null) scroll = list.scrollAmount(); }
     private static String nextSavedName(String key, List<String> names) {
@@ -905,14 +905,14 @@ public final class TrailConfigScreen extends Screen {
         if (child == null || children().contains(child)) super.setFocused(child);
     }
     @Override public void resize(int width, int height) { rememberScroll(); super.resize(width, height); }
-    @Override public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    @Override public void extractRenderState(GuiGraphicsExtractor graphics) {
         int right = panelX + panelWidth;
         graphics.fill(panelX, panelY, right, panelBottom, PANEL);
         graphics.outline(panelX, panelY, panelWidth, panelBottom - panelY, RULE);
         graphics.fill(contentX + 1, footerY, right - 1, footerY + 1, RULE);
         int iconSize = wide ? 30 : 18;
         int iconY = panelY + (wide ? 10 : 5);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, ICON, panelX + 10, iconY, 0, 0,
+        graphics.blit(GuiPipeline.TEXTURED, ICON, panelX + 10, iconY, 0, 0,
                 iconSize, iconSize, 64, 64, 64, 64);
         graphics.text(font, wide ? Component.literal("XP Orb Trails") : title, panelX + 16 + iconSize,
                 iconY + (iconSize - font.lineHeight) / 2, TEXT, false);
@@ -927,7 +927,7 @@ public final class TrailConfigScreen extends Screen {
         } else {
             graphics.fill(panelX + 8, panelY + 47, right - 8, panelY + 48, RULE);
         }
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+        super.extractRenderState(graphics);
     }
     @Override public void onClose() { save(true); }
     @Override public boolean isPauseScreen() { return false; }
@@ -943,13 +943,13 @@ public final class TrailConfigScreen extends Screen {
             this.label = label; this.min = min; this.max = max; this.decimals = decimals; this.setter = setter; updateMessage();
         }
         private double actual() { return min + value * (max - min); }
-        @Override public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        @Override public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
             int x = getX(), y = getY(), middle = y + height / 2;
             int end = getRight() - READOUT_WIDTH;
             int handle = x + 4 + (int) Math.round((end - x - 8) * value);
             graphics.fill(x + 4, middle - 1, end, middle + 2, RULE);
             graphics.fill(x + 4, middle - 1, handle, middle + 2, 0xFF4E9869);
-            graphics.fill(handle - 3, middle - 4, handle + 4, middle + 5, isHoveredOrFocused() ? 0xFFA6FFC0 : ACCENT);
+            graphics.fill(handle - 3, middle - 4, handle + 4, middle + 5, isHighlighted() ? 0xFFA6FFC0 : ACCENT);
             graphics.text(font, getMessage(), getRight() - font.width(getMessage()) - 4, y + (height - font.lineHeight) / 2, TEXT, false);
             if (isFocused()) graphics.outline(x, y, width, height, ACCENT);
             handleCursor(graphics);

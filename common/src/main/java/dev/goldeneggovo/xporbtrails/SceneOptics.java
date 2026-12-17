@@ -10,14 +10,14 @@ import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.pipeline.UniformType;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuTexture;
-import dev.goldeneggovo.xporbtrails.mixin.RenderPipelinesAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.BindGroupLayouts;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.phys.Vec3;
@@ -36,7 +36,7 @@ final class SceneOptics {
     private static volatile Frame frame;
     private static TextureTarget sceneCopy;
     private static final class Pipeline {
-        static final RenderPipeline OPTICS = RenderPipelinesAccessor.xporbtrails$register(RenderPipeline.builder()
+        static final RenderPipeline OPTICS = RenderPipeline.builder()
                 .withLocation(Identifier.fromNamespaceAndPath("xporbtrails", "pipeline/scene_optics"))
                 .withVertexShader(Identifier.fromNamespaceAndPath("xporbtrails", "core/scene_optics"))
                 .withFragmentShader(Identifier.fromNamespaceAndPath("xporbtrails", "core/scene_optics"))
@@ -47,7 +47,7 @@ final class SceneOptics {
                         .withUniform("SceneDepth", UniformType.COMBINED_IMAGE_SAMPLER).build())
                 .withPrimitiveTopology(PrimitiveTopology.TRIANGLE_STRIP)
                 .withColorTargetState(ColorTargetState.DEFAULT)
-                .withCull(false).build());
+                .withCull(false).build();
     }
 
     record Settings(boolean heat, float radius, float strength, float speed, int color, int maxOrbs) {
@@ -130,7 +130,7 @@ final class SceneOptics {
                 || (color.usage() & GpuTexture.USAGE_COPY_SRC) == 0
                 || (depth.usage() & GpuTexture.USAGE_TEXTURE_BINDING) == 0
                 || color.getWidth(0) != depth.getWidth(0) || color.getHeight(0) != depth.getHeight(0)) return;
-        var pipeline = RenderSystem.getCompiledPipelineNullable(Pipeline.OPTICS);
+        var pipeline = RenderSystem.getCompiledPipelineNullable(Pipeline.OPTICS, RenderPassLayouts.COLOR_ONLY.subpass(0));
         if (pipeline == null) return;
         if (sceneCopy == null || sceneCopy.width != target.width || sceneCopy.height != target.height) {
             releaseCopy();
@@ -156,7 +156,7 @@ final class SceneOptics {
                     device.getDeviceInfo().limits().minUniformOffsetAlignment(), GpuBuffer.USAGE_UNIFORM);
             // Sample the original depth without attaching it for writes. Color always comes from a separate texture.
             try (var pass = encoder.createRenderPass(() -> "XP Orb Trails scene optics",
-                    target.getColorTextureView(), Optional.empty())) {
+                    RenderPassLayouts.COLOR_ONLY, target.getColorTextureView(), Optional.empty())) {
                 pass.setPipeline(pipeline);
                 RenderSystem.bindDefaultUniforms(pass);
                 pass.setUniform("Optics", uniform);

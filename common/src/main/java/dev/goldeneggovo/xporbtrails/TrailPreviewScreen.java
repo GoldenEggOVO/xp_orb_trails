@@ -1,13 +1,12 @@
 package dev.goldeneggovo.xporbtrails;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
@@ -77,8 +76,8 @@ public final class TrailPreviewScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
         graphics.centeredText(font, title, width / 2, 10, 0xFFFFFFFF);
 
         int canvasW = Math.max(260, Math.min(640, width - 32));
@@ -434,7 +433,7 @@ public final class TrailPreviewScreen extends Screen {
                     | FixedStampHistory.vanillaTint(seconds * 20);
             float baseY = (float) (y + pixelsPerBlock * (c.orbYOffset - 0.1));
             graphics.pose().pushMatrix().translate(x, baseY).scale(size);
-            graphics.blit(RenderPipelines.GUI_TEXTURED, ORB_TEXTURE, -8, -12, 16, 16, 16, 16, 64, 64, tint);
+            graphics.blit(GuiPipeline.TEXTURED, ORB_TEXTURE, -8, -12, 16, 16, 16, 16, 64, 64, tint);
             graphics.pose().popMatrix();
         }
         if (!c.enabled) return;
@@ -608,7 +607,7 @@ public final class TrailPreviewScreen extends Screen {
 
     private record GuiEffect(Matrix3x2f pose, ScreenRectangle scissorArea, List<EffectVertex> vertices)
             implements GuiElementRenderState {
-        @Override public RenderPipeline pipeline() { return RenderPipelines.GUI; }
+        @Override public GuiPipeline pipeline() { return GuiPipeline.DEFAULT; }
         @Override public TextureSetup textureSetup() { return TextureSetup.noTexture(); }
         @Override public ScreenRectangle bounds() { return scissorArea; }
 

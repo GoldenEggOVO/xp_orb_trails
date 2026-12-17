@@ -20,6 +20,7 @@ if (project.hasProperty('clientTests')) {
     dependencies { gametestImplementation "com.terraformersmc:modmenu:${modmenu_version}" }
     tasks.named('runClientGameTest') {
         dependsOn ':verifyExamples'
+        if (project.hasProperty('clientTestOpenGL')) args '--graphicsBackend', 'opengl'
         if (project.hasProperty('probeRestart')) systemProperty 'xporb.probeRestart', 'true'
         systemProperty 'xporb.effectCollection', rootProject.file('examples/2.1.0example/2.1.0example.zip').absolutePath
         systemProperty 'xporb.spriteExamples', rootProject.file('examples/2.0.0example/2.0.0example.zip').absolutePath

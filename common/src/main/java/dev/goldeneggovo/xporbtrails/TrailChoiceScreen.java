@@ -63,11 +63,11 @@ final class TrailChoiceScreen extends Screen {
         if (list.children().isEmpty()) list.note(TrailConfigScreen.text("no_results"));
     }
 
-    @Override public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    @Override public void extractRenderState(GuiGraphicsExtractor graphics) {
         graphics.fill(panelX, panelY, panelX + panelWidth, panelY + panelHeight, TrailConfigScreen.PANEL);
         graphics.outline(panelX, panelY, panelWidth, panelHeight, TrailConfigScreen.RULE);
         graphics.text(font, title, panelX + 15, panelY + 12, TrailConfigScreen.TEXT, false);
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+        super.extractRenderState(graphics);
     }
     @Override public void onClose() { minecraft.gui.setScreen(parent); }
     @Override public boolean isPauseScreen() { return false; }

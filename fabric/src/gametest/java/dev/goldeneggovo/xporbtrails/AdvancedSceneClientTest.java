@@ -154,12 +154,8 @@ final class AdvancedSceneClientTest {
                                             TrailRenderer.confirmPickup(
                                                     first, client.player.getId());
                                         if (name.equals("beat"))
-                                            client.getSoundManager()
-                                                    .play(
-                                                            SimpleSoundInstance.forUI(
-                                                                    SoundEvents
-                                                                            .EXPERIENCE_ORB_PICKUP,
-                                                                    1));
+                                            client.getSoundManager().play(SimpleSoundInstance.forUI(
+                                                    net.minecraft.core.Holder.direct(SoundEvents.EXPERIENCE_ORB_PICKUP)));
                                     }
                                     Vec3 player = client.player.getPosition(1).add(0, .75, 0);
                                     var frame = new EffectFrame() {

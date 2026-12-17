@@ -96,7 +96,7 @@ configure(subprojects.findAll { it.name != 'common' }) {
                 'dev/goldeneggovo/xporbtrails/mixin/ExperienceOrbMixin.class',
                 'dev/goldeneggovo/xporbtrails/mixin/GameRendererMixin.class',
                 'dev/goldeneggovo/xporbtrails/mixin/LevelRendererMixin.class',
-                'dev/goldeneggovo/xporbtrails/mixin/RenderPipelinesAccessor.class',
+                'dev/goldeneggovo/xporbtrails/SceneOptics.class',
                 'xporbtrails.client.mixins.json', 'pack.mcmeta', 'LICENSE_xp_orb_trails',
                 'assets/xporbtrails/icon.png', 'assets/xporbtrails/defaults.json', 'assets/xporbtrails/profiles/defaults.txt',
                 'assets/xporbtrails/sprites/comet-strip/comet.png',

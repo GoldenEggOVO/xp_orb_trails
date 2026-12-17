@@ -188,7 +188,7 @@ public final class TrailClientTest implements FabricClientGameTest {
                     && w.getMessage().getString().equals("2")).findFirst().orElseThrow();
             client.setLastInputType(net.minecraft.client.InputType.KEYBOARD_TAB);
             slider.setFocused(true);
-            slider.keyPressed(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_RIGHT, 0, 0));
+            slider.keyPressed(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_RIGHT, 0, 0, false));
             check(XpOrbTrailsClient.CONFIG.crossSectionSides == 3, "One arrow press must increase cross-section sides by one");
             client.setLastInputType(net.minecraft.client.InputType.MOUSE);
             verifyCrossSectionGeometry();
@@ -388,7 +388,7 @@ public final class TrailClientTest implements FabricClientGameTest {
             client.setLastInputType(net.minecraft.client.InputType.KEYBOARD_TAB);
             for (int i = 0; i < 30 && list.scrollAmount() == 0; i++) {
                 client.gui.screen().keyPressed(new net.minecraft.client.input.KeyEvent(
-                        com.mojang.blaze3d.platform.InputConstants.KEY_TAB, '\t', 0));
+                        com.mojang.blaze3d.platform.InputConstants.KEY_TAB, '\t', 0, false));
             }
             check(list.scrollAmount() > 0, "Keyboard navigation must reveal controls below the viewport");
             client.options.guiScale().set(1);
@@ -501,7 +501,7 @@ public final class TrailClientTest implements FabricClientGameTest {
             var screen = client.gui.screen();
             ((net.minecraft.client.gui.components.EditBox) findControl(screen, "screen.xporbtrails.hex")).setValue("#45210B");
             check(XpOrbTrailsClient.CONFIG.startColor == 0x45210B, "Color picker must preview edits immediately");
-            screen.keyPressed(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE, 0, 0));
+            screen.keyPressed(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE, 0, 0, false));
             check(XpOrbTrailsClient.CONFIG.startColor == beforePicker, "Escape must cancel the color change");
         });
         click(context, "screen.xporbtrails.start_color");
@@ -982,7 +982,7 @@ public final class TrailClientTest implements FabricClientGameTest {
             String key = "screen.xporbtrails.open_packs";
             var folder = findControl(screen, key);
             var preview = findControl(screen, "screen.xporbtrails.open_preview");
-            check(folder.visible && folder.active && !folder.getMessage().getString().equals(key)
+            check(folder.isVisible() && folder.active && !folder.getMessage().getString().equals(key)
                             && folder.getWidth() >= client.font.width(folder.getMessage()) + 10
                             && folder.getX() >= 0 && folder.getRight() <= preview.getX()
                             && folder.getY() == preview.getY() && folder.getBottom() <= screen.height,

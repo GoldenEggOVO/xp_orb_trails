@@ -1,10 +1,10 @@
 # Changelog
 
-## 2.2.0 — Minecraft 26.3
+## 2.2.0 — Minecraft 26.1–26.1.2, 26.2, 26.3 and 26.4
 
+- Added **Minecraft 26.4** support for Fabric, Forge and NeoForge. Updated trail rendering, sprite textures, menu previews, pickup detection and sound reactions. Existing 2.2.0 profiles and artwork work without conversion.
 - Revisit Standard, Animated Rainbow, Comet Pennant and Starfall with new trails and pickups. Six standalone flash styles also have new animations. Existing local files stay intact.
 - Try all 24 redesigned profiles in the optional [Effect Collection](examples/2.2.0example/). Compare [in-game recordings](https://goldeneggovo.github.io/xp_orb_trails/wiki/gallery/) with the previous looks.
-
 - Search and favorite profiles, track local edits and apply just the appearance of a saved profile.
 - Export a profile with a list of required files or include artwork and licenses with permission. Packs can declare a stable ID in `pack.json`.
 - Relink missing artwork, inspect file diagnostics and keep the last valid profile while editing. An invalid effect no longer clears unrelated settings.

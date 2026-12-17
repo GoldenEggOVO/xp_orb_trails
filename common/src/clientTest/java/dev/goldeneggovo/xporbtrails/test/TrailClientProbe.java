@@ -119,7 +119,7 @@ public final class TrailClientProbe {
         capture("menu-pickup");
         step(() -> {
             click("general");
-            check(widgets(CLIENT.gui.screen()).stream().anyMatch(w -> w.visible && w.active
+            check(widgets(CLIENT.gui.screen()).stream().anyMatch(w -> w.isVisible() && w.active
                             && w.getMessage().equals(Component.translatable("screen.xporbtrails.open_config_folder"))),
                     "General footer must expose the config folder");
             XpOrbTrailsClient.CONFIG.renderRange = 71;
@@ -130,7 +130,7 @@ public final class TrailClientProbe {
             check(Files.isDirectory(configDirectory.resolve("xp_orb_trails/profiles"))
                             && Files.isRegularFile(configDirectory.resolve("xp_orb_trails.json")),
                     "Settings and profiles must use the active instance's underscore paths");
-            check(widgets(CLIENT.gui.screen()).stream().anyMatch(w -> w.visible && w.active
+            check(widgets(CLIENT.gui.screen()).stream().anyMatch(w -> w.isVisible() && w.active
                             && w.getMessage().equals(Component.translatable("screen.xporbtrails.open_packs"))),
                     "Profiles footer must expose the packs folder");
             check(widgets(CLIENT.gui.screen()).stream().noneMatch(w -> w.getMessage().equals(Component.translatable("screen.xporbtrails.reset"))),

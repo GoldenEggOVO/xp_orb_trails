@@ -65,7 +65,7 @@ public final class ColorPickerScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         int px = width / 2 - 80, py = paletteY, pw = 160, ph = paletteHeight;
         graphics.fill(px - 14, panelY, px + pw + 14, panelY + panelHeight, TrailConfigScreen.PANEL);
         graphics.outline(px - 14, panelY, pw + 28, panelHeight, TrailConfigScreen.RULE);
@@ -94,7 +94,7 @@ public final class ColorPickerScreen extends Screen {
         graphics.outline(px + pw - 20, hexY, 20, 20, TrailConfigScreen.RULE);
         graphics.text(font, Component.translatable(done.active ? "screen.xporbtrails.hex" : "screen.xporbtrails.hex_format"),
                 px, hexY - 12, done.active ? TrailConfigScreen.TEXT : 0xFFFFC8BF, false);
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+        super.extractRenderState(graphics);
     }
 
     @Override

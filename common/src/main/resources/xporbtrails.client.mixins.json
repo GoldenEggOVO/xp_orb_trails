@@ -13,8 +13,7 @@
 		"LevelRendererMixin",
 		"MotionFirstPersonHandMixin",
 		"MotionThirdPersonHandMixin",
-		"MotionItemLayerMixin",
-		"RenderPipelinesAccessor"
+		"MotionItemLayerMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

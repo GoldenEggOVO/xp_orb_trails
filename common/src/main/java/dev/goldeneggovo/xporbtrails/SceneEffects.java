@@ -30,7 +30,7 @@ final class SceneEffects {
     private static long lastPickup = Long.MIN_VALUE, lastSound = Long.MIN_VALUE;
     private static double probeRange;
     private static SoundManager soundManager;
-    private static final SoundEventListener LISTENER = (sound, event, distance) -> onSound(sound);
+    private static final SoundEventListener LISTENER = (sound, event, distance, paused) -> onSound(sound);
 
     private record Mark(Vec3 pos, int color) {}
 

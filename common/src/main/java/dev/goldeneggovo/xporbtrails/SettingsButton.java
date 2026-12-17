@@ -32,9 +32,9 @@ class SettingsButton extends Button {
         return wrapDefaultNarrationMessage(label);
     }
 
-    @Override protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    @Override protected void extractContents(GuiGraphicsExtractor graphics) {
         int x = getX(), y = getY();
-        boolean highlight = active && isHoveredOrFocused();
+        boolean highlight = active && isHighlighted();
         int background = switch (style) {
             case PRIMARY -> !active ? 0xFF1A2523 : highlight ? 0xFF35694E : 0xFF27543F;
             case DELETE -> highlight ? 0xFF4A3432 : 0xFF302727;

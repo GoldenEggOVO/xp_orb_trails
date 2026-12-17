@@ -18,13 +18,13 @@ config="xporbtrails.client.mixins.json"
 [[dependencies.xporbtrails]]
 modId="neoforge"
 type="required"
-versionRange="[26.3.0.52-beta,26.4)"
+versionRange="[26.4.0.34-beta,26.5)"
 ordering="NONE"
 side="CLIENT"
 
 [[dependencies.xporbtrails]]
 modId="minecraft"
 type="required"
-versionRange="[26.3,26.4)"
+versionRange="[26.4,26.5)"
 ordering="NONE"
 side="CLIENT"

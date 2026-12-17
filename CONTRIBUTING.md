@@ -1,7 +1,7 @@
 # Contributing
 
 XP Orb Trails supports Fabric, Forge, and NeoForge on the client only.
-Choose the Minecraft branch matching your target: `26.3`, `26.2`, or `26.1`.
+Choose the Minecraft branch matching your target from `26.4`, `26.3`, `26.2`, or `26.1`.
 Apply shared fixes to all supported branches, adapt Minecraft APIs separately, and
 verify each loader before calling a shared change complete.
 
@@ -52,7 +52,7 @@ Run the local verification matrix with Python 3.10 or later. Pass any number of 
 
 ```sh
 python gradle/verify.py
-python gradle/verify.py ../mc-26.1 ../mc-26.2 ../mc-26.3 --offline
+python gradle/verify.py ../mc-26.1 ../mc-26.2 ../mc-26.3 ../mc-26.4 --offline
 ```
 
 Each checkout writes logs and `results.json` to `build/verification/`. A skipped graphical check is listed separately. Add `--clients` only in disposable checkouts with the probe worlds below. This option launches Minecraft and replaces Fabric test runs. For each preconfigured shader state, run separately with `--shader-mods /path/to/mods --expect-shaders true` or `false`. Check the reported scene name and receipt.
@@ -66,6 +66,8 @@ Run individual graphical client checks separately:
 ./gradlew -Ploaders=forge -PclientTests :forge:runClientTestClient
 ./gradlew -Ploaders=neoforge -PclientTests :neoforge:runClientProbe
 ```
+
+If Vulkan reports `VK_ERROR_DEVICE_LOST` when the automated Fabric test resizes the game window, rerun `:fabric:runClientGameTest` with `-PclientTestOpenGL`. This affects only that test launch. Keep the default backend for the fixed-size world and gallery checks.
 
 Forge/NeoForge probes load the packaged mod JAR. Prepare a disposable world at
 `<loader>/build/run/clientProbe/saves/Probe World`, disable `pauseOnLostFocus`
@@ -113,7 +115,7 @@ Shader mods are only loaded into this optional test run.
    is explicitly requested.
 5. Download published JARs and compare SHA-256 with local builds.
 
-Metadata uses the semantic version `2.1.0+mc26.3`; the loader prefix belongs
+Metadata uses the semantic version `2.2.0+mc26.4`; the loader prefix belongs
 in JAR filenames. Release names and tags contain only the mod version. Minecraft
 branches may share a mod version. On Modrinth, select the correct game version and loader as well.
 Use Git and GitHub CLI for publishing. This repository has no Actions workflows.

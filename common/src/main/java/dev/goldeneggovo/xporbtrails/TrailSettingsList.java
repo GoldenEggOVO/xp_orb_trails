@@ -31,14 +31,14 @@ final class TrailSettingsList extends ContainerObjectSelectionList<TrailSettings
         setScrollAmount(0);
     }
 
-    @Override protected void extractScrollbar(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    @Override protected void extractScrollbar(GuiGraphicsExtractor graphics) {
         if (!scrollable()) return;
         int x = scrollBarX();
         int y = scrollBarY();
         int center = x + scrollbarWidth() / 2;
         graphics.fill(center, getY(), center + 1, getBottom(), TrailConfigScreen.RULE);
         graphics.fill(x, y, x + scrollbarWidth(), y + scrollerHeight(),
-                isOverScrollbar(mouseX, mouseY) ? TrailConfigScreen.ACCENT : 0xFF688B7D);
+                isOverScrollbar(graphics.mouseX(), graphics.mouseY()) ? TrailConfigScreen.ACCENT : 0xFF688B7D);
     }
 
     void nested(Runnable content) {
@@ -111,7 +111,7 @@ final class TrailSettingsList extends ContainerObjectSelectionList<TrailSettings
         @Override public void setHeight(int height) { super.setHeight(height); positionControl(); }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float delta) {
+        public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
             int x = getContentX() + indent;
             int right = getContentRight();
             int middle = getContentY() + getContentHeight() / 2;
@@ -134,7 +134,7 @@ final class TrailSettingsList extends ContainerObjectSelectionList<TrailSettings
                 }
             }
             graphics.fill(x, getContentY() + getContentHeight(), right, getContentY() + getContentHeight() + 1, 0xFF2D3D38);
-            for (var control : controls) control.extractRenderState(graphics, mouseX, mouseY, delta);
+            for (var control : controls) control.extractRenderState(graphics);
         }
 
         @Override public List<? extends GuiEventListener> children() { return controls; }

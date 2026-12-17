@@ -16,9 +16,9 @@ final class SettingsEditBox extends EditBox {
     @Override public boolean isBordered() { return false; }
     @Override public int getInnerWidth() { return getWidth() - 8; }
 
-    @Override public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    @Override public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         graphics.fill(getX(), getY(), getRight(), getBottom(), 0xFF121F1B);
         graphics.outline(getX(), getY(), width, height, isFocused() ? TrailConfigScreen.ACCENT : TrailConfigScreen.RULE);
-        super.extractWidgetRenderState(graphics, mouseX, mouseY, delta);
+        super.extractWidgetRenderState(graphics);
     }
 }
