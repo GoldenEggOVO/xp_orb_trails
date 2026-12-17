@@ -1,138 +1,119 @@
 (() => {
-  const plate = document.querySelector('.plate');
-  const canvas = plate.querySelector('canvas');
-  const pen = canvas.getContext('2d');
-  if (!pen) return;
-
-  const assets = {
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const demo = document.querySelector('.moth-demo');
+  const playButton = demo.querySelector('button');
+  if (location.protocol === 'file:') {
+    const link = demo.querySelector('a');
+    link.removeAttribute('download');
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.textContent = document.documentElement.lang === 'zh-CN' ? '打开 sheet.png ↗' : 'Open sheet.png ↗';
+  }
+  const playLabel = playButton.textContent;
+  function setPlaying(playing) {
+    demo.classList.toggle('playing', playing);
+    playButton.textContent = playing ? (document.documentElement.lang === 'zh-CN' ? '停止' : 'Stop') : playLabel;
+  }
+  playButton.hidden = false;
+  playButton.addEventListener('click', () => setPlaying(!demo.classList.contains('playing')));
+  demo.addEventListener('animationend', () => setPlaying(false));
+  window.addEventListener('hashchange', () => setPlaying(false));
+  motion.addEventListener('change', () => setPlaying(false));
+  const sheets = {
     body: {file: 'luna-moth', w: 24, h: 20, columns: 1},
     trail: {file: 'comet-pennant', w: 56, h: 14, columns: 1},
     pickup: {file: 'paper-peony', w: 32, h: 32, columns: 4}
   };
-  const tabs = [...plate.querySelectorAll('[data-specimen]')];
-  const toolbar = plate.querySelector('.plate-toolbar');
-  const replay = plate.querySelector('.plate-replay');
-  const fallback = plate.querySelector('.stage-fallback');
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let selected = 'body';
-  let animation = 0;
-  let onScreen = false;
-  let firstView = true;
 
-  function stamp(asset, frame, x, y, scale) {
-    if (!asset.image.naturalWidth) return;
-    pen.drawImage(asset.image, frame % asset.columns * asset.w, Math.floor(frame / asset.columns) * asset.h,
-      asset.w, asset.h, Math.round(x - asset.w * scale / 2), Math.round(y - asset.h * scale / 2),
-      asset.w * scale, asset.h * scale);
-  }
-
-  function ribbon(frame, progress) {
-    const length = Math.round(34 + progress * 228);
-    const left = 42;
-    function height(x) {
-      return 57 - x * 0.053 + 14 * Math.sin(x / 46 + 0.35) - 4 * Math.sin(x / 22);
-    }
-    // The sheet reserves 10 pixels for the tail and 14 for the head. Tile the middle.
-    for (let x = 0; x < length; x++) {
-      const column = x < 10 ? x : x >= length - 14 ? 56 - length + x : 10 + (x - 10) % 32;
-      const thickness = Math.round(6 + 12 * Math.min(1, x / 100));
-      pen.drawImage(assets.trail.image, column, frame * 14, 1, 14,
-        left + x, Math.round(height(x) - thickness / 2), 1, thickness);
-    }
-    stamp(assets.body, frame, left + length, height(length), 1.5);
-  }
-
-  function draw(elapsed, poster = false) {
-    pen.clearRect(0, 0, canvas.width, canvas.height);
+  function paint(pen, key, sheet, time) {
+    const poster = time === null;
+    const t = poster ? 1 : Math.min(time / 1600, 1);
+    const frame = poster ? 0 : Math.floor(time / 100) % 8;
+    pen.clearRect(0, 0, 232, 80);
     pen.imageSmoothingEnabled = false;
-    const progress = poster ? 1 : Math.min(elapsed / 1600, 1);
-    const frame = poster ? 0 : Math.floor(elapsed / 100) % 8;
-    if (selected === 'body') {
-      const x = 193 - 100 * (1 - progress) ** 2;
-      const y = 51 + 11 * Math.sin(progress * Math.PI * 2);
-      stamp(assets.body, frame, x, y, 3.5);
-    } else if (selected === 'trail') {
-      ribbon(frame, progress);
-    } else if (!poster && elapsed < 420) {
-      stamp(assets.body, frame, 137 + 49 * elapsed / 420, 50, 1.5);
-    } else {
-      const petal = poster ? 3 : Math.min(7, Math.floor((elapsed - 420) * 12 / 1000));
-      stamp(assets.pickup, petal, 186, 52, 3);
+
+    function stamp(index, x, y, scale) {
+      const {image, w, h, columns} = sheet;
+      pen.drawImage(image, index % columns * w, Math.floor(index / columns) * h, w, h,
+        Math.round(x - w * scale / 2), Math.round(y - h * scale / 2), w * scale, h * scale);
     }
-    fallback.hidden = true;
-  }
-
-  function stop() {
-    cancelAnimationFrame(animation);
-    animation = 0;
-    if (assets[selected].image.naturalWidth) draw(0, true);
-  }
-
-  function play() {
-    stop();
-    if (!onScreen || document.hidden || !assets[selected].image.naturalWidth) return;
-    const start = performance.now();
-    const duration = selected === 'pickup' ? 1300 : 1600;
-    let last = -100;
-    function tick(now) {
-      const elapsed = now - start;
-      if (elapsed >= duration) {
-        stop();
-        return;
+    function spark(x, y, color, size) {
+      pen.fillStyle = color;
+      pen.fillRect(x - size, y, 1 + 2 * size, 1);
+      pen.fillRect(x, y - size, 1, 1 + 2 * size);
+    }
+    const color = {body:'#acffe1',trail:'#ddbdff',pickup:'#ffcf99'}[key];
+    for (let i = 0; i < 29; i++) {
+      const x = (i * 61 + 47) % 211 + 11;
+      const y = (i * i * 43 + 32) % 68 + 6;
+      pen.globalAlpha = .5 + .33 * Math.cos(i + 7 * t);
+      spark(x, y, color, i % 8 === 0 ? 1 : 0);
+    }
+    pen.globalAlpha = 1;
+    if (key === 'body') {
+      stamp(frame, 116 + 13 * Math.sin(2 * Math.PI * t), 39 - 7 * Math.sin(4 * Math.PI * t), 2.7);
+      spark(82, 29, color, 1);
+      spark(149, 46, color, 2);
+    } else if (key === 'trail') {
+      // Keep the two ends of the ribbon intact, tiling the middle of the sheet.
+      const length = Math.round(28 + 124 * t);
+      for (let x = 0; x < length; x++) {
+        const column = x < 10 ? x : x >= length - 14 ? 56 - length + x : 10 + (x - 10) % 32;
+        const h = Math.round(8 + 16 * Math.min(1, x / 110));
+        const y = 54 - x * .18 + 9 * Math.sin(x / 23 + t * Math.PI * 2);
+        pen.drawImage(sheet.image, column, frame * sheet.h, 1, sheet.h,
+          31 + x, Math.round(y - h / 2), 1, h);
       }
-      if (elapsed - last >= 32) {
-        draw(elapsed);
-        last = elapsed;
+    } else {
+      stamp(poster ? 3 : Math.min(7, Math.floor(time / 110)), 116, 40, 2.4);
+      for (let i = 0; i < 14; i++) {
+        const a = i * 2.4;
+        const radius = (19 + i * 2) * (poster ? 1 : Math.min(1, t * 2.4));
+        spark(Math.round(116 + radius * Math.cos(a)), Math.round(40 + radius * Math.sin(a) * .68),
+          i % 2 ? color : '#ff909a', i % 3 ? 0 : 1);
+      }
+    }
+  }
+
+  for (const plate of document.querySelectorAll('[data-specimen]')) {
+    const key = plate.dataset.specimen;
+    const sheet = {...sheets[key]};
+    const replay = plate.querySelector('.replay');
+    const pen = plate.querySelector('canvas').getContext('2d');
+    if (!pen) continue;
+    let animation;
+    function reset() {
+      cancelAnimationFrame(animation);
+      paint(pen, key, sheet, null);
+    }
+    function play() {
+      cancelAnimationFrame(animation);
+      const start = performance.now();
+      const end = key === 'pickup' ? 920 : 1600;
+      let last = -100;
+      function tick(now) {
+        const elapsed = Math.max(0, now - start);
+        if (elapsed >= end) return reset();
+        if (elapsed - last >= 40) {
+          paint(pen, key, sheet, elapsed);
+          last = elapsed;
+        }
+        animation = requestAnimationFrame(tick);
       }
       animation = requestAnimationFrame(tick);
     }
-    animation = requestAnimationFrame(tick);
-  }
 
-  function select(tab) {
-    firstView = false;
-    selected = tab.dataset.specimen;
-    for (const item of tabs) item.setAttribute('aria-pressed', String(item === tab));
-    plate.querySelector('.plate-name').textContent = tab.dataset.title;
-    plate.querySelector('.plate-description').textContent = tab.dataset.description;
-    plate.querySelector('.plate-link').href = '#' + tab.dataset.chapter;
-    plate.querySelector('.plate-link-label').textContent = tab.dataset.settings;
-    replay.disabled = false;
-    if (reduced.matches) stop();
-    else play();
-  }
-
-  function previewOnArrival() {
-    if (!firstView || !onScreen || document.hidden || !assets.body.image.naturalWidth) return;
-    firstView = false;
-    if (!reduced.matches) play();
-  }
-
-  for (const tab of tabs) {
-    const key = tab.dataset.specimen;
-    const asset = assets[key];
-    tab.disabled = true;
-    asset.image = new Image();
-    asset.image.onload = () => {
-      tab.disabled = false;
-      toolbar.hidden = false;
-      replay.disabled = !assets[selected].image.naturalWidth;
-      if (key === selected || (key === 'body' && !animation)) stop();
-      previewOnArrival();
+    sheet.image = new Image();
+    sheet.image.onload = () => {
+      reset();
+      replay.hidden = false;
+      replay.addEventListener('click', play);
+      plate.addEventListener('pointerenter', e => {
+        if (e.pointerType === 'mouse' && !motion.matches) play();
+      });
+      document.addEventListener('visibilitychange', () => { if (document.hidden) reset(); });
+      motion.addEventListener('change', reset);
     };
-    asset.image.src = 'art/' + asset.file + '.png';
-    tab.addEventListener('click', () => select(tab));
+    sheet.image.src = 'art/' + sheet.file + '.png';
   }
-  replay.addEventListener('click', play);
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) stop();
-    else previewOnArrival();
-  });
-  reduced.addEventListener('change', () => { if (reduced.matches) stop(); });
-  const observer = new IntersectionObserver(([entry]) => {
-    onScreen = entry.isIntersecting;
-    if (!onScreen) stop();
-    else previewOnArrival();
-  });
-  observer.observe(canvas);
 })();

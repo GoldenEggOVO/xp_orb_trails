@@ -3,24 +3,41 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Build custom XP orb bodies, trails and pickup effects. Look up profile, sprite sheet and particle emitter parameters for XP Orb Trails 2.1.0.">
+  <meta name="description" content="Build custom XP orb bodies, trails and pickup effects. Look up profile, sprite sheet and particle emitter parameters for XP Orb Trails 2.2.0.">
   <title>Player Wiki · XP Orb Trails</title>
   <link rel="icon" href="art/orb-icon.png" type="image/png">
+  <script>
+    try {
+      const theme = localStorage.getItem('xot.wiki.theme');
+      if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+    } catch {}
+  </script>
   <link rel="stylesheet" href="wiki.css">
   <script defer src="wiki.js"></script>
   <script defer src="specimens.js"></script>
+  <script defer src="pointer-trail.js"></script>
 </head>
 <body>
 <a class="skip" href="#guide">Skip to guide</a>
 <header class="top">
   <div class="top-inner">
-    <a class="brand" href="#guide"><img src="art/orb-icon.png" width="36" height="36" alt=""><span class="brand-name">XP Orb Trails</span><span class="brand-wiki">Wiki</span></a>
+    <a class="brand" href="#guide"><img src="art/orb-icon.png" width="36" height="36" alt="">XP Orb Trails <span>Wiki</span></a>
     <div class="search" hidden>
       <label class="sr-only" for="find">Search the wiki</label>
-      <div class="search-box"><span class="lens" aria-hidden="true"></span><input id="find" type="search" placeholder="Search fields or effects" autocomplete="off" aria-keyshortcuts="/"><kbd aria-hidden="true">/</kbd></div>
+      <div class="search-box"><svg class="ico i-search" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M17 10a7 7 0 1 1-14 0a7 7 0 1 1 14 0Zm-2 5 6 6"/></svg><input id="find" type="search" placeholder="Search effects and settings" autocomplete="off" aria-keyshortcuts="/"><kbd aria-hidden="true">/</kbd></div>
     </div>
-    <a class="language-link" href="zh-cn.html" hreflang="zh-CN" lang="zh-CN">简体中文</a>
-    <div class="out-links"><a href="https://github.com/GoldenEggOVO/xp_orb_trails/tree/26.3/examples">Examples ↗</a><a href="https://github.com/GoldenEggOVO/xp_orb_trails">GitHub ↗</a></div>
+    <nav class="tools" aria-label="Site tools">
+      <a class="examples" href="https://github.com/GoldenEggOVO/xp_orb_trails/tree/26.3/examples">Examples<svg class="ico i-next" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+      <a class="repository" href="https://github.com/GoldenEggOVO/xp_orb_trails" aria-label="GitHub" title="GitHub"><svg class="ico i-github" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M9 21v-3c0-1 0-1.5.5-2C6 15.6 3 14.2 3 9.6c0-1.5.5-2.5 1.4-3.4C4 5.2 4 4 4.5 2.6c1.6 0 3.2.7 4.1 1.4a13 13 0 0 1 6.8 0c.9-.7 2.5-1.4 4.1-1.4.5 1.4.5 2.6.1 3.6A4.5 4.5 0 0 1 21 9.6c0 4.6-3 6-6.5 6.4.5.5.5 1 .5 2v3M9 19c-3.5 1.2-4.8-1.2-5.5-2.1L2 16"/></svg></a>
+      <a class="language-link" href="zh-cn.html" hreflang="zh-CN" lang="zh-CN"><svg class="ico i-globe" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M21.5 12a9.5 9.5 0 1 1-19 0a9.5 9.5 0 1 1 19 0ZM2.5 12h19M12 2.5a14 14 0 0 1 0 19a14 14 0 0 1 0-19"/></svg>简体中文</a>
+      <button type="button" class="pointer-toggle" aria-label="Pointer trail" hidden>
+        <svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8">
+          <path d="M2 14Q2 6 12 6M4 21Q4 13 12 13M11 22Q11 19 15 19"/>
+          <circle cx="17" cy="6" r="3.5" fill="currentColor"/><circle cx="15" cy="13" r="1.8"/><circle cx="18" cy="19" r=".9"/>
+        </svg>
+      </button>
+      <button type="button" class="theme" hidden><svg class="ico i-moon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"/></svg><svg class="ico i-sun" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5 M17 12a5 5 0 1 1-10 0a5 5 0 1 1 10 0"/></svg></button>
+    </nav>
   </div>
 </header>
 <div class="layout">
@@ -29,7 +46,7 @@
       <details id="contents" open>
         <summary>Contents <span id="mobile-chapter"></span></summary>
         <nav aria-label="Contents">
-          <a class="rail-home" href="#guide">← Field guide</a>
+          <a class="rail-home" href="#guide"><svg class="ico i-left" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Wiki home</a>
           <div class="nav-group"><p>Get started</p>
             <a href="#make-your-first-file-profile">Create your first profile</a>
             <a href="#where-your-files-go">Files &amp; folders</a>
@@ -60,35 +77,87 @@
       <div class="atlas-home">
         <div class="cover">
           <div class="cover-copy">
-            <p class="edition"><span class="edition-mark" aria-hidden="true"></span>Player Wiki</p>
-            <h1>Orb effects<br><em>field guide</em></h1>
-            <p class="cover-intro">Build an orb, draw its trail, and choose what happens at pickup. Explore the artwork or look up a JSON field.</p>
-            <div class="cover-actions"><a class="primary" href="#make-your-first-file-profile">Create a profile <span aria-hidden="true">→</span></a><a href="#advanced-parameters">Find a parameter <span aria-hidden="true">↗</span></a></div>
-          </div>
-          <figure class="plate">
-            <div class="plate-toolbar" hidden>
-              <div class="plate-switch" role="group" aria-label="Preview an effect">
-                <button type="button" data-specimen="body" data-settings="Orb settings" data-title="Luna Moth" data-description="Its wings beat as the orb flies." data-chapter="orb-body" aria-pressed="true">Orb body</button>
-                <button type="button" data-specimen="trail" data-settings="Trail settings" data-title="Comet Pennant" data-description="A single ribbon follows the orb’s path." data-chapter="choose-how-a-trail-is-drawn" aria-pressed="false">Trail</button>
-                <button type="button" data-specimen="pickup" data-settings="Pickup settings" data-title="Paper Peony" data-description="The flower opens where the orb is collected." data-chapter="write-a-pickup-effect" aria-pressed="false">Pickup</button>
-              </div>
-              <button class="plate-replay" type="button"><span aria-hidden="true">↻</span> Replay</button>
+            <p class="edition"><svg class="ico i-book" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M12 6C9 4 6 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14"/></svg>Player guide<span>v2.2.0</span></p>
+            <h1><img src="art/wordmark.svg" alt="XP Orb Trails" width="91" height="10"></h1>
+            <p class="cover-intro">Customize how XP orbs look, the trails they leave behind and the burst of light when you collect them.</p>
+            <div class="cover-actions">
+              <a class="primary" href="#make-your-first-file-profile">Get started<svg class="ico i-right" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+              <a href="#advanced-parameters"><svg class="ico i-braces" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M9 3H7q-2 0-2 2v4q0 3-3 3 3 0 3 3v4q0 2 2 2h2M15 3h2q2 0 2 2v4q0 3 3 3-3 0-3 3v4q0 2-2 2h-2"/></svg>Parameter index</a>
             </div>
-            <div class="plate-stage"><canvas width="360" height="116" aria-hidden="true"></canvas><span class="stage-fallback" aria-hidden="true"></span></div>
-            <figcaption class="plate-caption">
-              <div aria-live="polite"><strong class="plate-name">Luna Moth</strong><span class="plate-description">Its wings beat as the orb flies.</span></div>
-              <a class="plate-link" href="#orb-body"><span class="plate-link-label">Orb settings</span> <span aria-hidden="true">→</span></a>
-            </figcaption>
-          </figure>
+          </div>
         </div>
-        <div class="catalogue"><h2>Explore the guide</h2><div class="catalogue-grid"><section><h3>Get started</h3><a href="#make-your-first-file-profile">Create your first profile<span aria-hidden="true">↗</span></a><a href="#where-your-files-go">Files &amp; folders<span aria-hidden="true">↗</span></a><a href="#effect-packs">Install an effect pack<span aria-hidden="true">↗</span></a><a href="#test-and-share-your-look">Test &amp; share<span aria-hidden="true">↗</span></a></section><section><h3>Customize an effect</h3><a href="#orb-body">Orb body<span aria-hidden="true">↗</span></a><a href="#choose-how-a-trail-is-drawn">Trails<span aria-hidden="true">↗</span></a><a href="#write-a-pickup-effect">Pickup effects<span aria-hidden="true">↗</span></a><a href="#advanced-parameters">Parameter index<span aria-hidden="true">↗</span></a></section><section><h3>Make your own assets</h3><a href="#bring-your-own-sprite">PNGs &amp; sprite sheets<span aria-hidden="true">↗</span></a><a href="#animate-a-shape">Shapes &amp; keyframes<span aria-hidden="true">↗</span></a><a href="#tune-the-emitter">Particle emitters<span aria-hidden="true">↗</span></a></section></div></div>
+        <section class="effects">
+          <div class="section-heading">
+            <h2>Explore effects</h2>
+            <a href="#general"><svg class="ico i-settings" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg>Settings &amp; color<svg class="ico i-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="m9 6 6 6-6 6"/></svg></a>
+          </div>
+          <div class="plates">
+            <div class="plate body" data-specimen="body">
+              <div class="stage"><canvas width="232" height="80" aria-hidden="true"></canvas></div>
+              <button class="replay" type="button" aria-label="Replay Luna Moth" title="Replay Luna Moth" hidden><svg class="ico i-replay" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
+              <a href="#orb-body"><h3>Orb body<svg class="ico i-right" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></h3><p>Textures, animated sprites and orbits</p></a>
+            </div>
+            <div class="plate trail" data-specimen="trail">
+              <div class="stage"><canvas width="232" height="80" aria-hidden="true"></canvas></div>
+              <button class="replay" type="button" aria-label="Replay Comet Pennant" title="Replay Comet Pennant" hidden><svg class="ico i-replay" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
+              <a href="#choose-how-a-trail-is-drawn"><h3>Flight trail<svg class="ico i-right" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></h3><p>Ribbons, cross sections and afterimages</p></a>
+            </div>
+            <div class="plate pickup" data-specimen="pickup">
+              <div class="stage"><canvas width="232" height="80" aria-hidden="true"></canvas></div>
+              <button class="replay" type="button" aria-label="Replay Paper Peony" title="Replay Paper Peony" hidden><svg class="ico i-replay" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
+              <a href="#write-a-pickup-effect"><h3>Pickup effects<svg class="ico i-right" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></h3><p>Flashes, expanding rings and bursts</p></a>
+            </div>
+          </div>
+        </section>
+        <nav class="catalogue" aria-label="Guide directory">
+          <section><h3><img src="art/handbook.png" alt="" width="38" height="38">Getting started</h3>
+            <a href="#make-your-first-file-profile">Create your first profile<svg class="ico i-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="m9 6 6 6-6 6"/></svg></a>
+            <a href="#where-your-files-go">Files &amp; folders<svg class="ico i-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="m9 6 6 6-6 6"/></svg></a>
+            <a href="#effect-packs">Install an effect pack<svg class="ico i-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="m9 6 6 6-6 6"/></svg></a>
+            <a href="#test-and-share-your-look">Test &amp; share<svg class="ico i-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="m9 6 6 6-6 6"/></svg></a>
+          </section>
+          <section><h3><img src="art/prism.png" alt="" width="38" height="38">Advanced effects</h3>
+            <a href="#advanced-workshop">Workshop modules<svg class="ico i-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="m9 6 6 6-6 6"/></svg></a>
+            <a href="#advanced-scene">World interactions<svg class="ico i-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="m9 6 6 6-6 6"/></svg></a>
+            <a href="#advanced-optics">Light &amp; heat<svg class="ico i-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="m9 6 6 6-6 6"/></svg></a>
+            <a href="#tune-the-emitter">Particle emitters<svg class="ico i-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="m9 6 6 6-6 6"/></svg></a>
+          </section>
+          <section><h3><img src="art/palette.png" alt="" width="38" height="38">Creating assets</h3>
+            <a href="#bring-your-own-sprite">PNGs &amp; sprite sheets<svg class="ico i-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="m9 6 6 6-6 6"/></svg></a>
+            <a href="#animate-a-shape">Shapes &amp; keyframes<svg class="ico i-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="m9 6 6 6-6 6"/></svg></a>
+            <a href="#localize-names">Translate profiles<svg class="ico i-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="m9 6 6 6-6 6"/></svg></a>
+            <a href="https://github.com/GoldenEggOVO/xp_orb_trails/tree/26.3/examples">Browse example packs<svg class="ico i-next" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+          </section>
+        </nav>
       </div>
-      <nav class="article-nav" aria-label="Reading location" hidden><a href="#guide">Field guide</a><span aria-hidden="true"> / </span><span class="article-category"></span></nav>
+      <nav class="article-nav" aria-label="Breadcrumbs" hidden>
+        <a href="#guide">Wiki home</a><svg class="ico i-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="m9 6 6 6-6 6"/></svg><span class="article-category"></span>
+        <details class="outline"><summary><svg class="ico i-list" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M8 5h13M8 12h13M8 19h13M3 5h.1M3 12h.1M3 19h.1"/></svg>On this page</summary><div></div></details>
+      </nav>
       <section class="chapter" id="make-your-first-file-profile" aria-labelledby="title-make-your-first-file-profile">
-        <h2 id="title-make-your-first-file-profile">Create your first profile</h2>
-        <p class="intro">Make a moth leave a blue-to-mint trail and an expanding ring at pickup. Everything this recipe needs ships with the mod.</p>
+        <div class="lead">
+          <div>
+            <h2 id="title-make-your-first-file-profile">Create your first profile</h2>
+            <p class="intro">Make a moth leave a blue-to-mint trail and an expanding ring at pickup. Everything this recipe needs ships with the mod.</p>
+          </div>
+          <div class="vignette moonwake"><img src="art/moonwake.png" width="112" height="44" alt="Moonwake illustration with a blue-to-mint trail behind a moth."></div>
+        </div>
         <div class="recipe">
-        <ol class="steps"><li>Press the key assigned to <strong>Open Trail Settings</strong>, or use Mod Menu on Fabric or the Mods screen on Forge and NeoForge.</li><li>Choose <strong>General → Open Config Folder</strong>. Create <code>profiles/moonwake.json</code> inside that folder and paste the example below.</li><li>Choose <strong>Profiles → File Profiles → Reload Files</strong>, then select <strong>Moonwake</strong> to apply it.</li><li>Open <strong>Effect Preview → Replay Animation</strong>. Collect an orb in your world to see the star-shaped trail from another angle.</li></ol>
+        <div class="instructions">
+          <ol class="steps"><li>Press the key assigned to <strong>Open Trail Settings</strong>, or use Mod Menu on Fabric or the Mods screen on Forge and NeoForge.</li><li>Choose <strong>General → Open Config Folder</strong>. Create <code>profiles/moonwake.json</code> inside that folder and paste the sample JSON into it.</li><li>Choose <strong>Profiles → File Profiles → Reload Files</strong>, then select <strong>Moonwake</strong> to apply it.</li><li>Open <strong>Effect Preview → Replay Animation</strong>. Collect an orb in your world to see the star-shaped trail from another angle.</li></ol>
+          <div class="radius-demo" hidden>
+            <svg viewBox="-56 -56 112 112" aria-hidden="true">
+              <circle r="50" fill="none" stroke="#919dcc" stroke-dasharray="2 5"/>
+              <polygon fill="#4561a1" stroke="#8aebff" stroke-width="2" stroke-linejoin="round"/>
+              <circle r="2.8" fill="#e5fffb"/>
+            </svg>
+            <label>
+              <span>Star cross section · Inner radius <output>0.32</output></span>
+              <input type="range" min="0.1" max="1" step="0.01" value="0.32" aria-label="Inner radius of the star">
+            </label>
+            <button type="button">Reset to 0.32</button>
+          </div>
+        </div>
         <figure class="sample"><figcaption>profiles/moonwake.json</figcaption>
 <pre><code>{
   "version": 1,
@@ -106,7 +175,7 @@
   "pickupFlashStyle": "file:pickup/ring"
 }</code></pre></figure>
         </div>
-        <p>Each short radius makes a groove between two points. Change all five <code>0.32</code> values to <code>0.7</code>, then reload and select Moonwake again to see a softer outline.</p>
+        <p>Try changing the inner radius from <code>0.32</code> to <code>0.7</code> for a softer outline. Copy the updated JSON into your file, reload and select Moonwake again.</p>
       </section>
       <section class="chapter" id="where-your-files-go" aria-labelledby="title-where-your-files-go">
         <h2 id="title-where-your-files-go">Files &amp; folders</h2>
@@ -138,8 +207,13 @@
         <p>Browse the installed JSON and PNG files for working examples. Try <code>profiles/comet-pennant.json</code> for a textured ribbon, <code>orb/effects/twin-orbit.json</code> for orbital motion, or <code>pickup/effects/soft.json</code>, <code>ring.json</code> and <code>star.json</code> in the same pickup folder for simple flashes. The Starfall profile connects a five-point trail with two particle emitters. Copy a template under a new filename and give it a name to compare both looks in game.</p>
       </section>
       <section class="chapter" id="effect-packs" aria-labelledby="title-effect-packs">
-        <h2 id="title-effect-packs">Install an effect pack</h2>
-        <p class="intro">A pack combines one or more profiles with the artwork they use. The optional Effect Collection for 2.1.0 has 24 profiles, including Butterfly Homecoming, River Procession and Surface Prints.</p>
+        <div class="lead">
+          <div>
+            <h2 id="title-effect-packs">Install an effect pack</h2>
+            <p class="intro">A pack combines one or more profiles with the artwork they use. The optional Effect Collection for 2.1.0 has 24 profiles, including Butterfly Homecoming, River Procession and Surface Prints.</p>
+          </div>
+          <div class="vignette pack"><img src="art/pack.png" width="48" height="32" alt=""><span>*.zip → packs/</span></div>
+        </div>
         <h3 id="install-a-pack">Install or update a ZIP</h3>
         <ol class="steps"><li>Download the ZIP from the <a href="https://github.com/GoldenEggOVO/xp_orb_trails/tree/26.3/examples">examples page</a>.</li><li>Choose <strong>Profiles → Open Packs Folder</strong> and place the ZIP in <code>config/xp_orb_trails/packs/</code> while it is still compressed.</li><li>Choose <strong>File Profiles → Reload Files</strong> and select a profile marked with the ZIP filename. To update it, replace the ZIP under the same name, reload, and apply the profile again.</li></ol>
         <h3>Profiles, favorites and relinking</h3>
@@ -217,8 +291,16 @@
 </tbody></table></div>
       </section>
       <section class="chapter" id="orb-body" aria-labelledby="title-orb-body">
+        <div class="lead">
+          <div>
         <h2 id="title-orb-body">Orb body</h2>
         <p class="intro">Keep the vanilla orb, layer an animation over it, or replace it with a looping sprite or a procedural effect.</p>
+          </div>
+          <div class="illustration body" data-specimen="body">
+              <div class="stage"><canvas width="232" height="80" aria-hidden="true"></canvas></div>
+              <button class="replay" type="button" aria-label="Replay Luna Moth" title="Replay Luna Moth" hidden><svg class="ico i-replay" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
+          </div>
+        </div>
 <div class="parameter-group"><h3 id="body-look"><span class="group-name">Choose the orb and set its scale</span> <code class="group-path">Profile root</code></h3>
 <div class="table-wrap"><table>
         <thead><tr><th scope="col">Field</th><th scope="col">Accepted values / default</th><th scope="col">What it changes</th></tr></thead>
@@ -327,8 +409,16 @@
 </tbody></table></div></div>
       </section>
       <section class="chapter" id="choose-how-a-trail-is-drawn" aria-labelledby="title-choose-how-a-trail-is-drawn">
+        <div class="lead">
+          <div>
         <h2 id="title-choose-how-a-trail-is-drawn">Trails</h2>
         <p class="intro">Choose a geometric trail, a continuous textured ribbon, separate stamps, or afterimages of the orb body.</p>
+          </div>
+          <div class="illustration trail" data-specimen="trail">
+              <div class="stage"><canvas width="232" height="80" aria-hidden="true"></canvas></div>
+              <button class="replay" type="button" aria-label="Replay Comet Pennant" title="Replay Comet Pennant" hidden><svg class="ico i-replay" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
+          </div>
+        </div>
 <div class="parameter-group"><h3 id="trail-geometry"><span class="group-name">Width and cross-section</span> <code class="group-path">Profile root</code></h3>
 <div class="table-wrap"><table>
         <thead><tr><th scope="col">Field</th><th scope="col">Accepted values / default</th><th scope="col">What it changes</th></tr></thead>
@@ -480,8 +570,16 @@
 </tbody></table></div></div><p>For flight or pickup emitters that leave marks on surfaces, see <a href="#event-graphs">particle event chains</a>.</p>
       </section>
       <section class="chapter" id="write-a-pickup-effect" aria-labelledby="title-write-a-pickup-effect">
+        <div class="lead">
+          <div>
         <h2 id="title-write-a-pickup-effect">Pickup effects</h2>
-        <p class="intro">Choose the instant an orb is collected: a soft glow, a ring, star-shaped shards, an animated sprite or a burst of particles.</p>
+        <p class="intro">When you collect an orb, trigger a soft glow, a ring, star-shaped shards, an animated sprite or a burst of particles.</p>
+          </div>
+          <div class="illustration pickup" data-specimen="pickup">
+              <div class="stage"><canvas width="232" height="80" aria-hidden="true"></canvas></div>
+              <button class="replay" type="button" aria-label="Replay Paper Peony" title="Replay Paper Peony" hidden><svg class="ico i-replay" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
+          </div>
+        </div>
 <div class="parameter-group"><h3 id="pickup-look"><span class="group-name">Choose the flash and set its timing</span> <code class="group-path">Profile root</code></h3>
 <div class="table-wrap"><table>
         <thead><tr><th scope="col">Field</th><th scope="col">Accepted values / default</th><th scope="col">What it changes</th></tr></thead>
@@ -699,6 +797,21 @@
         <h2 id="title-bring-your-own-sprite">PNGs &amp; sprite sheets</h2>
         <p class="intro">A single square PNG makes a still sprite. A horizontal or vertical strip of square frames animates at 12 FPS without a descriptor.</p>
         <p>Give each asset its own folder under <code>orb/sprites/</code>, <code>pickup/sprites/</code> or <code>trail/sprites/</code>. For a grid or rectangular frames, add a JSON descriptor beside the PNG. Here, a 48 × 32 image contains six 16 × 16 frames in reading order.</p>
+        <figure class="moth-demo">
+          <div class="film">
+            <div class="grid-sheet"><img src="art/moon_moth/sheet.png" width="48" height="32" alt="A moon moth flaps its wings across six frames, three per row."></div>
+            <span aria-hidden="true">→</span>
+            <div class="playback" aria-hidden="true"></div>
+          </div>
+          <figcaption>
+            <strong>Moon Moth</strong>
+            <span>6 frames, 16 × 16 px each</span>
+            <div>
+              <button type="button" hidden>Play · 10 FPS</button>
+              <a href="art/moon_moth/sheet.png" download="sheet.png">Download sheet.png ↓</a>
+            </div>
+          </figcaption>
+        </figure>
         <figure class="sample"><figcaption>orb/sprites/moon_moth/sheet.json</figcaption>
 <pre><code>{
   "image": "sheet.png",
@@ -793,6 +906,23 @@
         <h2 id="title-tune-the-emitter">Particle emitters</h2>
         <p class="intro">Choose when particles are born, what varies from one to the next, and how they move after emission.</p>
         <p>Enable at least one emission source: a positive rate, a distance interval, or a timed burst. Combine them for a stream with an opening flash. Distances are in blocks and positive Y points up.</p>
+        <div class="emissions">
+          <a href="#emitter-rate">
+            <img width="112" height="44" src="art/rate.png" alt="">
+            <span><strong>Over time</strong><code>rate</code></span>
+            <span>Faster orbs leave wider gaps.</span>
+          </a>
+          <a href="#emitter-distance">
+            <img width="112" height="44" src="art/distance.png" alt="">
+            <span><strong>By distance</strong><code>distance</code></span>
+            <span>Gaps stay even as the orb speeds up.</span>
+          </a>
+          <a href="#emitter-bursts">
+            <img width="112" height="44" src="art/bursts.png" alt="">
+            <span><strong>Bursts</strong><code>bursts</code></span>
+            <span>Release a cluster at a chosen time.</span>
+          </a>
+        </div>
         <div class="table-wrap"><table>
         <thead><tr><th scope="col">Field</th><th scope="col">Accepted values</th><th scope="col">What it changes</th></tr></thead>
         <tbody>
@@ -858,13 +988,23 @@
 </tbody></table></div></div>
 
       </section>
+      <nav class="pager" aria-label="Adjacent chapters" hidden>
+        <a href="#guide"><svg class="ico i-left" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span></span></a><a href="#guide"><span></span><svg class="ico i-right" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+      </nav>
     </div>
     <section id="results" hidden aria-labelledby="results-title">
-      <h1 id="results-title">Search results</h1>
-        <p id="count" role="status"></p><ul id="hits"></ul>
-      <button id="clear" type="button">Clear search</button>
+      <div class="section-heading">
+        <h1 id="results-title">Search results</h1>
+        <button id="clear" type="button"><svg class="ico i-close" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M5 5l14 14M19 5 5 19"/></svg>Clear search</button>
+      </div>
+      <p id="count" role="status"></p>
+      <ul id="hits"></ul>
     </section>
-    <footer><span class="scope">This guide covers XP Orb Trails 2.2.0.</span><a href="#guide">Field guide ↑</a><a href="https://github.com/GoldenEggOVO/xp_orb_trails/issues">Report a documentation issue ↗</a></footer>
+    <footer>
+      <span class="scope">This guide covers XP Orb Trails 2.2.0.</span>
+      <a href="https://github.com/GoldenEggOVO/xp_orb_trails/issues">Report an issue<svg class="ico i-next" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+      <a href="#guide">Wiki home</a>
+    </footer>
   </main>
 </div>
 </body>
