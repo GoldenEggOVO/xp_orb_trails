@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "nameKey": "screen.xporbtrails.profile.lab_fusion",
+  "colorMode": "gradient",
+  "startColor": "#8D3248",
+  "endColor": "#FFF6A0",
+  "width": 0.112,
+  "additiveGlow": false,
+  "showVanillaOrb": false,
+  "advanced": {
+    "workshop": [
+      {"type": "fusion", "color": "#FF782F", "secondary": "#FFF5A3", "radius": 0.233, "range": 1.69}
+    ],
+    "trail": {
+      "geometry": "ribbon",
+      "roll": 0,
+      "period": 4,
+      "orientation": 15,
+      "widthCurve": [
+        [0, 0.01],
+        [0.27, 0.74],
+        [0.41, 0.28],
+        [0.65, 1.35],
+        [0.83, 0.42],
+        [1, 1.14]
+      ],
+      "opacityCurve": [
+        [0, 0],
+        [0.29, 0.74],
+        [0.82, 1],
+        [1, 0.74]
+      ],
+      "particles": {
+        "birth": "distance",
+        "spacing": 0.18,
+        "burst": 1,
+        "lifetime": 0.59,
+        "size": 0.046,
+        "gravity": -0.53,
+        "drag": 1.15,
+        "scatter": 0.14,
+        "color": "#FFC649",
+        "endColor": "#CD4132"
+      }
+    }
+  },
+  "gradientStops": ["#EF603E", "#FFAC35"],
+  "lifetimeSeconds": 0.94,
+  "pickupFlashStyle": "file:pickup/xot-fusion",
+  "pickupFlashSize": 0.93,
+  "effectStrength": 0.97,
+  "tailWidthScale": 0.035,
+  "middleWidthScale": 0.84,
+  "headWidthScale": 0.38,
+  "pickupFadeSeconds": 0.32,
+  "motionShift": 0,
+  "cameraPush": 0,
+  "flightEffect": "file:orb/xot-fusion",
+  "orbScale": 0.78,
+  "pulseSpeed": 0.48,
+  "pickupFlash": true,
+  "pickupFlashSeconds": 0.52,
+  "pickupFlashStrength": 0.96
+}

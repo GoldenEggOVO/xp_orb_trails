@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "nameKey": "screen.xporbtrails.profile.lab_hand",
+  "startColor": "#BA634D",
+  "endColor": "#FFF6C3",
+  "colorMode": "gradient",
+  "additiveGlow": false,
+  "width": 0.058,
+  "pickupFlashStyle": "file:pickup/xot-hand",
+  "advanced": {
+    "workshop": [
+      {
+        "type": "hand",
+        "targetHand": "auto",
+        "mainPoint": [0.94, 0.94, 0.5],
+        "offPoint": [0.5, 0.38, 0.5],
+        "durationTicks": 18,
+        "arcHeight": 0.73,
+        "width": 0.047,
+        "color": "#FFE683"
+      }
+    ],
+    "trail": {
+      "geometry": "particles",
+      "particles": {
+        "birth": "distance",
+        "spacing": 0.096,
+        "burst": 1,
+        "lifetime": 0.9,
+        "size": 0.039,
+        "gravity": 0.76,
+        "drag": 1.15,
+        "scatter": 0.18,
+        "color": "#FFFCA6",
+        "endColor": "#FF8859",
+        "turbulence": 0.23,
+        "frequency": 3.6
+      }
+    }
+  },
+  "gradientStops": ["#D89E44", "#FFD85E"],
+  "lifetimeSeconds": 1.23,
+  "effectStrength": 0.97,
+  "tailWidthScale": 0.035,
+  "middleWidthScale": 0.84,
+  "headWidthScale": 0.38,
+  "pickupFadeSeconds": 0.32,
+  "motionShift": 0,
+  "cameraPush": 0,
+  "flightEffect": "file:orb/xot-hand",
+  "orbScale": 0.72,
+  "pulseSpeed": 0.33,
+  "showVanillaOrb": false,
+  "pickupFlash": true,
+  "pickupFlashSize": 0.7,
+  "pickupFlashSeconds": 0.42,
+  "pickupFlashStrength": 0.96
+}

@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "nameKey": "screen.xporbtrails.profile.atlas_dusk",
+  "layers": [
+    {
+      "shape": "arc",
+      "color": "#FFBA93",
+      "easing": "smooth",
+      "segments": 10,
+      "count": 2,
+      "sweep": 134,
+      "turns": 0.77,
+      "startOpacity": 0.03,
+      "startRadiusScale": 1.28,
+      "frames": [
+        {"t": 0, "width": 0.01, "height": 0.03, "opacity": 0.05, "radius": 1.82, "rotation": 0, "angle": 0},
+        {"t": 0.28, "width": 0.04, "height": 0.17, "opacity": 1, "radius": 1.456},
+        {"t": 0.76, "width": 0.06, "height": 0.15, "opacity": 0.75, "radius": 0.364},
+        {"t": 1, "width": 0.01, "height": 0.02, "opacity": 0, "radius": 0}
+      ]
+    },
+    {
+      "shape": "arc",
+      "color": "#BD97FF",
+      "easing": "smooth",
+      "segments": 10,
+      "count": 2,
+      "sweep": 143,
+      "turns": 0.67,
+      "startOpacity": 0.03,
+      "startRadiusScale": 1.28,
+      "frames": [
+        {"t": 0, "width": 0.01, "height": 0.03, "opacity": 0.05, "radius": 1.4, "rotation": 0, "angle": 38},
+        {"t": 0.28, "width": 0.04, "height": 0.17, "opacity": 1, "radius": 1.12},
+        {"t": 0.76, "width": 0.06, "height": 0.15, "opacity": 0.75, "radius": 0.28},
+        {"t": 1, "width": 0.01, "height": 0.02, "opacity": 0, "radius": 0}
+      ]
+    },
+    {
+      "shape": "radial",
+      "color": "#FFF9D6",
+      "easing": "smooth",
+      "radii": [1, 0.13, 1, 0.13, 1, 0.13, 1, 0.13],
+      "frames": [
+        {"t": 0, "width": 0.12, "height": 0.12, "opacity": 0.58, "radius": 0, "rotation": 0},
+        {"t": 0.18, "width": 1.24, "height": 2.33, "opacity": 1, "radius": 0, "rotation": -4.35},
+        {"t": 0.58, "width": 0.5456, "height": 1.0252, "opacity": 0.63, "radius": 0, "rotation": -20.88},
+        {"t": 1, "width": 0, "height": 0, "opacity": 0, "radius": 0, "rotation": -29}
+      ]
+    }
+  ]
+}

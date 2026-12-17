@@ -1,30 +1,45 @@
 {
   "version": 1,
   "nameKey": "screen.xporbtrails.flash_style.soft",
-  "rainbowSaturation": 0.75,
+  "rainbowSaturation": 0.62,
   "layers": [
     {
       "shape": "diamond_xy",
+      "color": "head",
+      "light": 0.42,
       "easing": "smooth",
+      "opacityEasing": "out",
       "frames": [
-        { "t": 0, "width": 1.3, "height": 1.3 },
-        { "t": 1, "width": 5.3, "height": 5.3, "opacity": 0 }
+        {"t": 0, "width": 0.52, "height": 0.52, "opacity": 0.56, "rotation": 0},
+        {"t": 0.2, "width": 1.98, "height": 1.98, "opacity": 0.94, "rotation": 12},
+        {"t": 0.65, "width": 3.5, "height": 3.5, "opacity": 0.29, "rotation": 24},
+        {"t": 1, "width": 4.18, "height": 4.18, "opacity": 0, "rotation": 30}
       ]
     },
     {
       "shape": "diamond_yz",
+      "color": "tail",
+      "light": 0.18,
       "easing": "smooth",
+      "opacityEasing": "out",
       "frames": [
-        { "t": 0, "width": 1.3, "height": 1.3 },
-        { "t": 1, "width": 5.3, "height": 5.3, "opacity": 0 }
+        {"t": 0, "width": 0.52, "height": 0.52, "opacity": 0.56, "rotation": 15},
+        {"t": 0.255, "width": 1.81, "height": 1.81, "opacity": 0.835, "rotation": 27},
+        {"t": 0.65, "width": 3.2199999999999998, "height": 3.2199999999999998, "opacity": 0.29, "rotation": 39},
+        {"t": 1, "width": 3.9399999999999995, "height": 3.9399999999999995, "opacity": 0, "rotation": 45}
       ]
     },
     {
       "shape": "diamond_zx",
+      "color": "head",
+      "light": 0.26,
       "easing": "smooth",
+      "opacityEasing": "out",
       "frames": [
-        { "t": 0, "width": 1.3, "height": 1.3 },
-        { "t": 1, "width": 5.3, "height": 5.3, "opacity": 0 }
+        {"t": 0, "width": 0.52, "height": 0.52, "opacity": 0.56, "rotation": 30},
+        {"t": 0.31, "width": 1.64, "height": 1.64, "opacity": 0.73, "rotation": 42},
+        {"t": 0.65, "width": 2.94, "height": 2.94, "opacity": 0.29, "rotation": 54},
+        {"t": 1, "width": 3.6999999999999997, "height": 3.6999999999999997, "opacity": 0, "rotation": 60}
       ]
     }
   ]

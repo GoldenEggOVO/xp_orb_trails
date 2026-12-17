@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "nameKey": "screen.xporbtrails.profile.lab_rig",
+  "layers": [
+    {
+      "shape": "radial",
+      "color": "#FFF369",
+      "easing": "smooth",
+      "radii": [1, 0.23, 1, 0.23, 1, 0.23, 1, 0.23, 1, 0.23],
+      "frames": [
+        {"t": 0, "width": 0.12, "height": 0.12, "opacity": 0.58, "radius": 0, "rotation": 18},
+        {"t": 0.18, "width": 1.8, "height": 2.4, "opacity": 1, "radius": 0, "rotation": 26.25},
+        {"t": 0.58, "width": 0.792, "height": 1.056, "opacity": 0.63, "radius": 0, "rotation": 57.6},
+        {"t": 1, "width": 0, "height": 0, "opacity": 0, "radius": 0, "rotation": 73}
+      ]
+    },
+    {
+      "shape": "rectangle",
+      "color": "#FF7329",
+      "easing": "smooth",
+      "alternateColor": "#FFD12E",
+      "count": 10,
+      "radiusEasing": "out",
+      "frames": [
+        {"t": 0, "width": 0.02, "height": 0.02, "opacity": 0, "radius": 0, "rotation": 0, "angle": 0},
+        {
+          "t": 0.17,
+          "width": 0.84,
+          "height": 0.16,
+          "opacity": 1,
+          "radius": 0.9159,
+          "rotation": 16.520000000000003,
+          "angle": 16.520000000000003
+        },
+        {
+          "t": 0.74,
+          "width": 0.378,
+          "height": 0.0784,
+          "opacity": 0.8,
+          "radius": 1.9383,
+          "rotation": 50.74,
+          "angle": 50.74
+        },
+        {"t": 1, "width": 0.008, "height": 0.008, "opacity": 0, "radius": 2.13, "rotation": 59, "angle": 59}
+      ]
+    },
+    {
+      "shape": "rectangle",
+      "color": "#FFF19B",
+      "easing": "smooth",
+      "alternateColor": "#FF8B36",
+      "count": 6,
+      "radiusEasing": "out",
+      "frames": [
+        {"t": 0, "width": 0.02, "height": 0.02, "opacity": 0, "radius": 0, "rotation": 15, "angle": 15},
+        {"t": 0.18, "width": 0.02, "height": 0.02, "opacity": 0, "radius": 0, "rotation": 15, "angle": 15},
+        {
+          "t": 0.35,
+          "width": 0.46,
+          "height": 0.115,
+          "opacity": 1,
+          "radius": 0.6579,
+          "rotation": 44.400000000000006,
+          "angle": 44.400000000000006
+        },
+        {
+          "t": 0.74,
+          "width": 0.207,
+          "height": 0.0564,
+          "opacity": 0.8,
+          "radius": 1.3923,
+          "rotation": 105.3,
+          "angle": 105.3
+        },
+        {"t": 1, "width": 0.008, "height": 0.008, "opacity": 0, "radius": 1.53, "rotation": 120, "angle": 120}
+      ]
+    }
+  ]
+}

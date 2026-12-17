@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "nameKey": "screen.xporbtrails.profile.lab_fracture",
+  "flightEffect": "sprite:orb/silk_lantern",
+  "showVanillaOrb": false,
+  "pickupFlashStyle": "file:pickup/xot-fracture",
+  "additiveGlow": false,
+  "effectStrength": 0.97,
+  "width": 0.092,
+  "startColor": "#761641",
+  "endColor": "#FFF0AE",
+  "advanced": {
+    "workshop": [
+      {"type": "fracture", "fractureMap": "sprite:orb/lab-faults", "lifeTicks": 41, "spread": 1.18}
+    ],
+    "trail": {
+      "geometry": "ribbon",
+      "roll": -73,
+      "period": 1.22,
+      "orientation": -18,
+      "widthCurve": [
+        [0, 0.02],
+        [0.19, 0.53],
+        [0.55, 1.02],
+        [0.86, 0.87],
+        [1, 0.22]
+      ],
+      "opacityCurve": [
+        [0, 0],
+        [0.29, 0.74],
+        [0.82, 1],
+        [1, 0.74]
+      ],
+      "strands": [
+        {"phase": 0, "radius": 0.042, "depth": 0.013, "width": 0.86},
+        {"phase": 180, "radius": 0.042, "depth": 0.013, "width": 0.22, "color": "#FFB748"}
+      ],
+      "particles": {
+        "birth": "distance",
+        "spacing": 0.18,
+        "burst": 1,
+        "lifetime": 0.75,
+        "size": 0.034,
+        "gravity": -1.34,
+        "drag": 1.15,
+        "scatter": 0.31,
+        "color": "#FFDA67",
+        "endColor": "#F14D38",
+        "turbulence": 0.36,
+        "frequency": 3.6
+      }
+    },
+    "optics": {"type": "light", "radius": 1.58, "strength": 1.02, "color": "#FF692F", "maxOrbs": 2}
+  },
+  "gradientStops": ["#D9353E", "#FE704B", "#FFC24C"],
+  "orbScale": 1.06,
+  "lifetimeSeconds": 1.14,
+  "colorMode": "gradient",
+  "tailWidthScale": 0.035,
+  "middleWidthScale": 0.84,
+  "headWidthScale": 0.38,
+  "pickupFadeSeconds": 0.32,
+  "motionShift": 0,
+  "cameraPush": 0,
+  "pickupFlash": true,
+  "pickupFlashSize": 0.83,
+  "pickupFlashSeconds": 0.48,
+  "pickupFlashStrength": 0.96
+}

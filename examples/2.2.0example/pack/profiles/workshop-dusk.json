@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "nameKey": "screen.xporbtrails.profile.atlas_dusk",
+  "showVanillaOrb": false,
+  "colorMode": "gradient",
+  "startColor": "#31215D",
+  "endColor": "#FFCEAC",
+  "width": 0.123,
+  "lifetimeSeconds": 1.87,
+  "effectStrength": 0.97,
+  "additiveGlow": false,
+  "pickupFlashStyle": "file:pickup/xot-dusk",
+  "pickupFlashSize": 0.88,
+  "pickupFlashSeconds": 0.59,
+  "pickupFlashStrength": 0.96,
+  "advanced": {
+    "trail": {
+      "geometry": "ribbon",
+      "roll": 127,
+      "period": 2.37,
+      "orientation": -21,
+      "widthCurve": [
+        [0, 0.01],
+        [0.24, 1.17],
+        [0.33, 0.36],
+        [0.53, 1.61],
+        [0.64, 0.17],
+        [0.84, 1.12],
+        [1, 0.04]
+      ],
+      "opacityCurve": [
+        [0, 0.02],
+        [0.37, 0.86],
+        [0.61, 0.55],
+        [0.8, 0.86],
+        [1, 0.23]
+      ],
+      "strands": [
+        {"phase": 0, "radius": 0.068, "depth": 0.047, "width": 1.23},
+        {"phase": 180, "radius": 0.1, "depth": 0.065, "width": 0.44, "color": "#9BB2F3"}
+      ],
+      "particles": {
+        "birth": "distance",
+        "spacing": 0.205,
+        "burst": 1,
+        "lifetime": 1.14,
+        "size": 0.029,
+        "gravity": 1.13,
+        "drag": 1.15,
+        "scatter": 0.16,
+        "color": "#F6CEFF",
+        "endColor": "#9176EA",
+        "turbulence": 0.39,
+        "frequency": 3.6
+      }
+    },
+    "scene": [
+      {"type": "wake", "range": 5.5, "count": 3, "radius": 0.19, "color": "#8454BD", "secondary": "#FFAF9C"},
+      {"type": "rain", "duration": 0.51, "width": 0.018, "color": "#9CD7FF"},
+      {"type": "dusk", "sprite": "sprite:orb/luna-moth", "radius": 0.337, "color": "#FFEABC", "secondary": "#DCB6FF"}
+    ],
+    "pickup": {
+      "type": "vortex",
+      "perTick": 1,
+      "count": 7,
+      "size": 0.033,
+      "radius": 0.32,
+      "speed": 0.016,
+      "attraction": 0.119,
+      "tangent": 0.123,
+      "lifetimeTicks": 23,
+      "color": "#FFD78A",
+      "accent": "#B77CF9"
+    }
+  },
+  "gradientStops": ["#56439A", "#966ACA", "#EC92BB"],
+  "tailWidthScale": 0.035,
+  "middleWidthScale": 0.84,
+  "headWidthScale": 0.38,
+  "pickupFadeSeconds": 0.32,
+  "motionShift": 0,
+  "cameraPush": 0,
+  "pickupFlash": true
+}

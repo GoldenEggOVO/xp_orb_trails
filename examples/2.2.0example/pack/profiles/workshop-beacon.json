@@ -1,0 +1,252 @@
+{
+  "version": 1,
+  "nameKey": "screen.xporbtrails.profile.atlas_beacon",
+  "showVanillaOrb": false,
+  "colorMode": "gradient",
+  "startColor": "#226866",
+  "gradientStops": ["#68D293", "#FAD452", "#FFEA93"],
+  "endColor": "#FFF9D1",
+  "width": 0.145,
+  "crossSectionRadii": [1, 0.45, 1, 0.45, 1, 0.45, 1, 0.45],
+  "tailWidthScale": 0.035,
+  "middleWidthScale": 0.84,
+  "headWidthScale": 0.38,
+  "lifetimeSeconds": 1.21,
+  "effectStrength": 0.97,
+  "additiveGlow": false,
+  "pickupFlashStyle": "file:pickup/xot-beacon",
+  "pickupFlashSize": 1.04,
+  "pickupFlashSeconds": 0.6,
+  "pickupFlashStrength": 0.96,
+  "advanced": {
+    "workshop": [
+      {
+        "type": "rig",
+        "joints": [
+          {
+            "id": "lamp",
+            "axis": [0, 1, 0],
+            "swingDegrees": 93,
+            "periodTicks": 52,
+            "color": "#FFE376",
+            "vertices": [
+              [0.145, 0, 0],
+              [0.073, 0, 0.126],
+              [-0.073, 0, 0.126],
+              [-0.145, 0, 0],
+              [-0.073, 0, -0.126],
+              [0.073, 0, -0.126],
+              [0, 0.23, 0]
+            ],
+            "faces": [
+              [0, 1, 6],
+              [1, 2, 6],
+              [2, 3, 6],
+              [3, 4, 6],
+              [4, 5, 6],
+              [5, 0, 6]
+            ]
+          },
+          {
+            "id": "amber",
+            "parent": "lamp",
+            "color": "#E89427",
+            "vertices": [
+              [0.145, 0, 0],
+              [0.073, 0, 0.126],
+              [-0.073, 0, 0.126],
+              [-0.145, 0, 0],
+              [-0.073, 0, -0.126],
+              [0.073, 0, -0.126],
+              [0, -0.17, 0]
+            ],
+            "faces": [
+              [0, 1, 6],
+              [1, 2, 6],
+              [2, 3, 6],
+              [3, 4, 6],
+              [4, 5, 6],
+              [5, 0, 6]
+            ]
+          },
+          {
+            "id": "cap",
+            "parent": "lamp",
+            "color": "#FFF4AD",
+            "vertices": [
+              [0.046, 0.178, 0],
+              [0.023, 0.178, 0.04],
+              [-0.023, 0.178, 0.04],
+              [-0.046, 0.178, 0],
+              [-0.023, 0.178, -0.04],
+              [0.023, 0.178, -0.04],
+              [0, 0.285, 0]
+            ],
+            "faces": [
+              [0, 1, 6],
+              [1, 2, 6],
+              [2, 3, 6],
+              [3, 4, 6],
+              [4, 5, 6],
+              [5, 0, 6]
+            ]
+          },
+          {
+            "id": "foot",
+            "parent": "lamp",
+            "color": "#59AEB2",
+            "vertices": [
+              [0.048, -0.129, 0],
+              [0.024, -0.129, 0.042],
+              [-0.024, -0.129, 0.042],
+              [-0.048, -0.129, 0],
+              [-0.024, -0.129, -0.042],
+              [0.024, -0.129, -0.042],
+              [0, -0.223, 0]
+            ],
+            "faces": [
+              [0, 1, 6],
+              [1, 2, 6],
+              [2, 3, 6],
+              [3, 4, 6],
+              [4, 5, 6],
+              [5, 0, 6]
+            ]
+          },
+          {
+            "id": "prong0",
+            "pivot": [0.181, 0.004, 0.0],
+            "color": "#FFE79D",
+            "vertices": [
+              [0.036, 0, 0],
+              [0, 0, 0.036],
+              [-0.036, 0, 0],
+              [0, 0, -0.036],
+              [0, 0.127, 0],
+              [0, -0.127, 0]
+            ],
+            "faces": [
+              [0, 1, 4],
+              [1, 2, 4],
+              [2, 3, 4],
+              [3, 0, 4],
+              [0, 3, 5],
+              [1, 0, 5],
+              [2, 1, 5],
+              [3, 2, 5]
+            ],
+            "axis": [1, 0, 1],
+            "periodTicks": 32,
+            "swingDegrees": 14,
+            "phaseDegrees": 0,
+            "parent": "lamp"
+          },
+          {
+            "id": "prong1",
+            "pivot": [0.0, 0.004, 0.181],
+            "color": "#4CD7B1",
+            "vertices": [
+              [0.036, 0, 0],
+              [0, 0, 0.036],
+              [-0.036, 0, 0],
+              [0, 0, -0.036],
+              [0, 0.127, 0],
+              [0, -0.127, 0]
+            ],
+            "faces": [
+              [0, 1, 4],
+              [1, 2, 4],
+              [2, 3, 4],
+              [3, 0, 4],
+              [0, 3, 5],
+              [1, 0, 5],
+              [2, 1, 5],
+              [3, 2, 5]
+            ],
+            "axis": [1, 0, 1],
+            "periodTicks": 32,
+            "swingDegrees": 14,
+            "phaseDegrees": 90,
+            "parent": "lamp"
+          },
+          {
+            "id": "prong2",
+            "pivot": [-0.181, 0.004, 0.0],
+            "color": "#FFE79D",
+            "vertices": [
+              [0.036, 0, 0],
+              [0, 0, 0.036],
+              [-0.036, 0, 0],
+              [0, 0, -0.036],
+              [0, 0.127, 0],
+              [0, -0.127, 0]
+            ],
+            "faces": [
+              [0, 1, 4],
+              [1, 2, 4],
+              [2, 3, 4],
+              [3, 0, 4],
+              [0, 3, 5],
+              [1, 0, 5],
+              [2, 1, 5],
+              [3, 2, 5]
+            ],
+            "axis": [1, 0, 1],
+            "periodTicks": 32,
+            "swingDegrees": 14,
+            "phaseDegrees": 180,
+            "parent": "lamp"
+          },
+          {
+            "id": "prong3",
+            "pivot": [-0.0, 0.004, -0.181],
+            "color": "#4CD7B1",
+            "vertices": [
+              [0.036, 0, 0],
+              [0, 0, 0.036],
+              [-0.036, 0, 0],
+              [0, 0, -0.036],
+              [0, 0.127, 0],
+              [0, -0.127, 0]
+            ],
+            "faces": [
+              [0, 1, 4],
+              [1, 2, 4],
+              [2, 3, 4],
+              [3, 0, 4],
+              [0, 3, 5],
+              [1, 0, 5],
+              [2, 1, 5],
+              [3, 2, 5]
+            ],
+            "axis": [1, 0, 1],
+            "periodTicks": 32,
+            "swingDegrees": 14,
+            "phaseDegrees": 270,
+            "parent": "lamp"
+          }
+        ]
+      }
+    ],
+    "optics": {"type": "light", "radius": 2.32, "strength": 1.57, "color": "#FFD875", "maxOrbs": 3},
+    "scene": [
+      {
+        "type": "values",
+        "threshold": 3,
+        "count": 3,
+        "radius": 0.32,
+        "width": 0.023,
+        "color": "#FFF2AE",
+        "secondary": "#A2F6D6"
+      }
+    ]
+  },
+  "pickupFadeSeconds": 0.32,
+  "motionShift": 0,
+  "cameraPush": 0,
+  "flightPulse": true,
+  "pulseSpeed": 0.92,
+  "crossSectionSides": 8,
+  "customCrossSectionEnabled": true,
+  "pickupFlash": true
+}

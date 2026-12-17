@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "nameKey": "screen.xporbtrails.profile.atlas_beacon",
+  "layers": [
+    {
+      "shape": "radial",
+      "color": "#FFFACA",
+      "easing": "smooth",
+      "radii": [1, 0.083, 1, 0.083, 1, 0.083, 1, 0.083],
+      "frames": [
+        {"t": 0, "width": 0.12, "height": 0.12, "opacity": 0.58, "radius": 0, "rotation": 0},
+        {"t": 0.18, "width": 3.89, "height": 5.2, "opacity": 1, "radius": 0, "rotation": 0.0},
+        {"t": 0.58, "width": 1.7116, "height": 2.288, "opacity": 0.63, "radius": 0, "rotation": 0.0},
+        {"t": 1, "width": 0, "height": 0, "opacity": 0, "radius": 0, "rotation": 0}
+      ]
+    },
+    {
+      "shape": "ring",
+      "color": "#81FFCD",
+      "easing": "smooth",
+      "segments": 8,
+      "frames": [
+        {"t": 0, "width": 0.05, "height": 0.04, "opacity": 0, "radius": 0, "rotation": 22},
+        {"t": 0.09, "width": 0.07, "height": 0.05, "opacity": 0, "radius": 0, "rotation": 22},
+        {"t": 0.25, "width": 2.355, "height": 2.0017, "opacity": 0.93, "radius": 0, "rotation": 7.0},
+        {"t": 0.617, "width": 4.1448, "height": 4.0035, "opacity": 0.55, "radius": 0, "rotation": -15.799999999999997},
+        {"t": 1, "width": 4.71, "height": 4.71, "opacity": 0, "radius": 0, "rotation": -23}
+      ]
+    },
+    {
+      "shape": "rectangle",
+      "color": "#FFF9A7",
+      "easing": "smooth",
+      "alternateColor": "#69F8B3",
+      "count": 8,
+      "radiusEasing": "out",
+      "frames": [
+        {"t": 0, "width": 0.02, "height": 0.02, "opacity": 0, "radius": 0, "rotation": 22, "angle": 22},
+        {"t": 0.17, "width": 0.29, "height": 0.21, "opacity": 1, "radius": 0.8342, "rotation": 32.36, "angle": 32.36},
+        {
+          "t": 0.74,
+          "width": 0.1305,
+          "height": 0.1029,
+          "opacity": 0.8,
+          "radius": 1.7654,
+          "rotation": 53.82,
+          "angle": 53.82
+        },
+        {"t": 1, "width": 0.008, "height": 0.008, "opacity": 0, "radius": 1.94, "rotation": 59, "angle": 59}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>XP Orb Trails · 24 套特效实机回放</title>
+<style>
+:root{color-scheme:dark;--accent:#adf3ce;--muted:#a6b0c3;--line:#303647;--panel:#1a1f2b}
+*{box-sizing:border-box}
+body{margin:0;background:#10141d;color:#eef2fa;font:15px/1.58 system-ui,"Microsoft YaHei",sans-serif}
+main{width:min(1310px,95%);margin:0 auto 24px}
+header,.row,.modes,.ctrl,.tag,.entry{display:flex;align-items:center}
+header{gap:12px;padding:21px 0;margin-bottom:22px;border-bottom:1px solid var(--line)}
+header img{width:42px;image-rendering:pixelated}
+header b{font-size:21px;letter-spacing:-.4px}
+header span{color:var(--muted);border-left:1px solid #475068;padding-left:16px;margin-left:4px}
+header small{margin-left:auto;color:var(--accent);font:13px ui-monospace,monospace}
+section{display:grid;grid-template-columns:minmax(0,1fr) clamp(280px,25%,332px);align-items:start;gap:26px}
+article{min-width:0}
+.row{justify-content:space-between;gap:12px;margin-bottom:14px}
+.tag{gap:10px;font-size:14px;color:var(--muted)} .tag b{font:14px ui-monospace,monospace;color:var(--accent)}
+button,input,select{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button{border:1px solid transparent;background:transparent;border-radius:6px;padding:7px 13px}
+button:hover{background:#30384a}
+button:focus-visible,input:focus-visible,select:focus-visible,video:focus-visible{outline:2px solid #94d4ff}
+.modes{background:#1c2330;border-radius:8px;padding:3px;gap:2px}
+.modes button{font-size:14px;color:var(--muted);padding:6px 13px}
+.modes button[aria-pressed="true"]{background:#313f50;color:#fff}
+#screen{position:relative;overflow:hidden;background:#080b11;border-radius:12px;border:1px solid #394154;aspect-ratio:854/480}
+video{display:block;width:100%;height:100%;object-fit:contain}
+#pairs{display:grid;grid-template-columns:1fr 1fr;gap:2px;height:100%;background:#667085}
+[hidden]{display:none!important}figure{margin:0;position:relative;overflow:hidden;background:#10141d}
+figure img{width:100%;height:100%;display:block;object-fit:cover}
+figcaption{position:absolute;top:14px;left:14px;background:#161b25e6;border-radius:5px;padding:4px 11px;font:13px monospace;color:#edeff8}figure+figure figcaption{color:var(--accent)}
+.ctrl{gap:8px;color:var(--muted);font-size:13px;margin-top:12px}.ctrl div{margin-right:auto}
+.ctrl button{color:#e8efff;background:#222938;border:1px solid var(--line);padding:6px 13px}.ctrl button:hover{border-color:#7286a6}
+h1{margin:12px 0 6px;font-size:clamp(22px,2.4vw,34px);letter-spacing:.025em}h1 small{font:500 16px/1.45 system-ui;color:var(--muted);letter-spacing:0;margin-left:15px}
+p{margin:6px 0;color:#d2d9e6;line-height:1.75}#hint{margin:13px 0 20px;padding:7px 14px;border-left:3px solid var(--accent);background:#19252a;color:#d2e6dc}
+aside{padding:14px 9px 8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;min-width:0}
+aside input{width:calc(100% - 14px);background:#101520;border:1px solid #374052;border-radius:7px;margin:0 7px 8px;padding:9px 12px}
+nav{height:clamp(475px,calc(100vh - 225px),735px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#46536b transparent;overscroll-behavior:contain;padding:0 6px 6px}
+h2{margin:15px 0 7px 5px;color:#b3bfd6;font-size:13px;font-weight:600;letter-spacing:1px}
+.entry{width:100%;padding:6px;gap:11px;line-height:1.42;text-align:left;margin-bottom:3px}
+.entry span{min-width:0}.entry b{font-weight:600;font-size:15px}.entry small{font-size:12px;display:block;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.entry i{width:74px;aspect-ratio:16/10;overflow:hidden;flex-shrink:0;border-radius:4px;background:#070b12}
+.entry img{display:block;object-fit:cover;width:100%;height:100%;transform:scale(1.46);image-rendering:pixelated}
+.entry[aria-current=true]{border-color:#5b8f87;color:var(--accent);background:#233c40}
+footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding:15px 0}code{overflow-wrap:anywhere;color:#dfe7fe}
+@media(max-width:875px){section{grid-template-columns:1fr;gap:7px}main{width:93%}header{gap:7px;padding:15px 0;margin-bottom:14px}header img{width:32px}header b{font-size:17px}header span{display:none}header small{font-size:11px}nav{height:350px}nav .group{display:grid;grid-template-columns:1fr 1fr;gap:4px}h2{grid-column:1/-1}.tag{font-size:12px}.tag b{font-size:12px}.entry i{width:52px}.entry{padding:4px;gap:7px}.entry b{font-size:13px}.entry small{font-size:11px}h1{margin:8px 0 3px}h1 small{font-size:14px}#hint{margin:8px 0;padding:6px 10px}.ctrl{gap:5px}.ctrl button{padding:4px 8px}.modes button{font-size:13px;padding:5px 9px}p{font-size:14px}footer{margin-top:12px}}
+@media(max-width:550px){.row{flex-wrap:wrap;gap:6px;margin-bottom:8px}.tag span{display:none}.ctrl div{max-width:47%;font-size:11px}.entry i{width:41px}nav .group{grid-template-columns:repeat(2,minmax(0,1fr))}aside{padding:9px 1px}figcaption{top:6px;left:6px;font-size:11px;padding:4px}.modes button{padding:5px 7px}.entry b{font-size:12px}}
+@media(max-width:385px){.tag{display:none}.entry i{width:30px}.entry{gap:4px}.ctrl div{max-width:44%}}
+footer a{color:#adf3ce}
+</style>
+<main><header><img alt="" src="data:image/png;base64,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"><b>XP Orb Trails</b><span>效果收藏</span><small>2.2.0 · Fabric 26.3</small></header>
+<section><article>
+<div class="row"><div class="tag"><b id="num"></b><span></span></div>
+<div class="modes" aria-label="查看方式"><button value="clip">实机回放</button><button value="flight">飞行对比</button><button value="pickup">拾取对比</button></div></div>
+<div id="screen"><video playsinline muted loop controls preload="auto"></video><div id="pairs" hidden><figure><img alt=""><figcaption>原版 2.1</figcaption></figure><figure><img alt=""><figcaption>新版 2.2</figcaption></figure></div></div>
+<div class="ctrl"><div id="status"></div><button id="prev">← 上一套</button><button id="next">下一套 →</button></div>
+<h1 aria-live="polite"></h1><p id="desc"></p><p id="hint"></p>
+</article><aside><input type="search" placeholder="搜索中英文名称或效果" aria-label="筛选方案"><nav aria-label="效果收藏"></nav></aside></section>
+<footer><a href="../zh-cn.html#install-a-pack">安装指南</a> · <a href="builtins.html">内置方案与拾取闪光</a><br>将 <code>2.2.0example.zip</code> 放进 <code>config/xp_orb_trails/packs/</code>，在「方案 → 文件方案」中重新加载。回放使用游戏内测试路径和固定帧率，部分互动需在实际世界中触发。</footer></main><script>
+const rows=[
+  {
+    "title": "星轨天文台",
+    "en": "Orbital Observatory",
+    "key": "workshop-observatory",
+    "group": "星空与夜色",
+    "desc": "金色刻度从行星环向外铺开，像一面运转的星盘。",
+    "hint": "让两颗球接近，再拾取一颗看星座连线和两段烟花。",
+    "clip": "media/workshop-observatory.mp4",
+    "poster": "media/workshop-observatory.png",
+    "flight": [
+      "media/workshop-observatory-flight-21.png",
+      "media/workshop-observatory-flight-22.png"
+    ],
+    "pickup": [
+      "media/workshop-observatory-pickup-21.png",
+      "media/workshop-observatory-pickup-22.png"
+    ]
+  },
+  {
+    "title": "萤火归巢",
+    "en": "Lantern Swarm",
+    "key": "workshop-willow",
+    "group": "星空与夜色",
+    "desc": "萤火飞离尾迹，沿着不同的弧线回旋。",
+    "hint": "夜里靠近地面，观察光点聚拢和地面上的黄绿余光。",
+    "clip": "media/workshop-willow.mp4",
+    "poster": "media/workshop-willow.png",
+    "flight": [
+      "media/workshop-willow-flight-21.png",
+      "media/workshop-willow-flight-22.png"
+    ],
+    "pickup": [
+      "media/workshop-willow-pickup-21.png",
+      "media/workshop-willow-pickup-22.png"
+    ]
+  },
+  {
+    "title": "暮雨月蛾",
+    "en": "Dusk Moth",
+    "key": "workshop-dusk",
+    "group": "星空与夜色",
+    "desc": "月蛾用两条长短不同的绸带划开夜色，浅紫光点缓缓落下。",
+    "hint": "在露天黄昏和雨中各试一次，留意翅膀的颜色。",
+    "clip": "media/workshop-dusk.mp4",
+    "poster": "media/workshop-dusk.png",
+    "flight": [
+      "media/workshop-dusk-flight-21.png",
+      "media/workshop-dusk-flight-22.png"
+    ],
+    "pickup": [
+      "media/workshop-dusk-pickup-21.png",
+      "media/workshop-dusk-pickup-22.png"
+    ]
+  },
+  {
+    "title": "萤石信标",
+    "en": "Glowstone Beacon",
+    "key": "workshop-beacon",
+    "group": "星空与夜色",
+    "desc": "金色晶体周围悬着四根小棱柱，十字光芒沿尾迹扫过。",
+    "hint": "将球引到暗处的地面上方，比较不同经验值的光环。",
+    "clip": "media/workshop-beacon.mp4",
+    "poster": "media/workshop-beacon.png",
+    "flight": [
+      "media/workshop-beacon-flight-21.png",
+      "media/workshop-beacon-flight-22.png"
+    ],
+    "pickup": [
+      "media/workshop-beacon-pickup-21.png",
+      "media/workshop-beacon-pickup-22.png"
+    ]
+  },
+  {
+    "title": "蝶群归形",
+    "en": "Butterfly Homecoming",
+    "key": "lab-butterfly",
+    "group": "花鸟与山水",
+    "desc": "薄荷色丝线从蛾翼边缘抽出，散落的像素重新拼成一只月蛾。",
+    "hint": "让球飞一段再拾取，等翅膀拼好后再次散开。",
+    "clip": "media/lab-butterfly.mp4",
+    "poster": "media/lab-butterfly.png",
+    "flight": [
+      "media/lab-butterfly-flight-21.png",
+      "media/lab-butterfly-flight-22.png"
+    ],
+    "pickup": [
+      "media/lab-butterfly-pickup-21.png",
+      "media/lab-butterfly-pickup-22.png"
+    ]
+  },
+  {
+    "title": "溪流鱼群",
+    "en": "River Procession",
+    "key": "lab-river",
+    "group": "花鸟与山水",
+    "desc": "一尾瓷绘锦鲤领着小鱼游过青绿色水线。",
+    "hint": "让球贴着有水流的浅沟经过，鱼群会绕开障碍。",
+    "clip": "media/lab-river.mp4",
+    "poster": "media/lab-river.png",
+    "flight": [
+      "media/lab-river-flight-21.png",
+      "media/lab-river-flight-22.png"
+    ],
+    "pickup": [
+      "media/lab-river-pickup-21.png",
+      "media/lab-river-pickup-22.png"
+    ]
+  },
+  {
+    "title": "春日飞羽",
+    "en": "Spring Flight",
+    "key": "workshop-festival",
+    "group": "花鸟与山水",
+    "desc": "粉、杏、浅绿三条彩带随飞鸟起落，樱花瓣在拾取后翻飞。",
+    "hint": "在加速和停顿之间切换，看飞鸟从悬停过渡到滑翔。",
+    "clip": "media/workshop-festival.mp4",
+    "poster": "media/workshop-festival.png",
+    "flight": [
+      "media/workshop-festival-flight-21.png",
+      "media/workshop-festival-flight-22.png"
+    ],
+    "pickup": [
+      "media/workshop-festival-pickup-21.png",
+      "media/workshop-festival-pickup-22.png"
+    ]
+  },
+  {
+    "title": "潮汐水镜",
+    "en": "Tideglass",
+    "key": "workshop-tideglass",
+    "group": "花鸟与山水",
+    "desc": "一颗带高光的水珠拖着两道起伏的水纹。",
+    "hint": "靠近水面拾取，等三圈涟漪先后展开。",
+    "clip": "media/workshop-tideglass.mp4",
+    "poster": "media/workshop-tideglass.png",
+    "flight": [
+      "media/workshop-tideglass-flight-21.png",
+      "media/workshop-tideglass-flight-22.png"
+    ],
+    "pickup": [
+      "media/workshop-tideglass-pickup-21.png",
+      "media/workshop-tideglass-pickup-22.png"
+    ]
+  },
+  {
+    "title": "关节飞翼",
+    "en": "Articulated Wings",
+    "key": "lab-rig",
+    "group": "机关与飞行",
+    "desc": "朱红飞翼带着金色翼尖，翼羽和两条尾羽依次摆动。",
+    "hint": "从斜侧面看振翅和转向，拾取时会抖落一圈火羽。",
+    "clip": "media/lab-rig.mp4",
+    "poster": "media/lab-rig.png",
+    "flight": [
+      "media/lab-rig-flight-21.png",
+      "media/lab-rig-flight-22.png"
+    ],
+    "pickup": [
+      "media/lab-rig-pickup-21.png",
+      "media/lab-rig-pickup-22.png"
+    ]
+  },
+  {
+    "title": "八向飞舟",
+    "en": "Eight-view Skiff",
+    "key": "lab-directional",
+    "group": "机关与飞行",
+    "desc": "八向飞舟的双引擎喷出青蓝尾焰，中央留下一条细金线。",
+    "hint": "转动视角观察船头朝向，拾取时会打开两道六边形光门。",
+    "clip": "media/lab-directional.mp4",
+    "poster": "media/lab-directional.png",
+    "flight": [
+      "media/lab-directional-flight-21.png",
+      "media/lab-directional-flight-22.png"
+    ],
+    "pickup": [
+      "media/lab-directional-pickup-21.png",
+      "media/lab-directional-pickup-22.png"
+    ]
+  },
+  {
+    "title": "像素浮雕",
+    "en": "Pixel Relief",
+    "key": "lab-relief",
+    "group": "机关与飞行",
+    "desc": "黄铜齿轮转动时露出厚度，细小火星从青金双线间脱落。",
+    "hint": "靠近看轮齿，拾取时观察十二道刻度和旋转的指针。",
+    "clip": "media/lab-relief.mp4",
+    "poster": "media/lab-relief.png",
+    "flight": [
+      "media/lab-relief-flight-21.png",
+      "media/lab-relief-flight-22.png"
+    ],
+    "pickup": [
+      "media/lab-relief-pickup-21.png",
+      "media/lab-relief-pickup-22.png"
+    ]
+  },
+  {
+    "title": "原图碎裂",
+    "en": "Painted Fracture",
+    "key": "lab-fracture",
+    "group": "机关与飞行",
+    "desc": "灯笼留下两道红金色流苏，火星逆着重力飘起。",
+    "hint": "在暗处拾取，灯笼会按原图纹样裂成几块。",
+    "clip": "media/lab-fracture.mp4",
+    "poster": "media/lab-fracture.png",
+    "flight": [
+      "media/lab-fracture-flight-21.png",
+      "media/lab-fracture-flight-22.png"
+    ],
+    "pickup": [
+      "media/lab-fracture-pickup-21.png",
+      "media/lab-fracture-pickup-22.png"
+    ]
+  },
+  {
+    "title": "磁暴回路",
+    "en": "Magnetic Storm",
+    "key": "workshop-storm",
+    "group": "霜火与雷电",
+    "desc": "紫色磁星周围有碎点环绕，亮蓝电弧在急转时分岔。",
+    "hint": "移动时突然转弯，在拾取瞬间看电光向外炸开。",
+    "clip": "media/workshop-storm.mp4",
+    "poster": "media/workshop-storm.png",
+    "flight": [
+      "media/workshop-storm-flight-21.png",
+      "media/workshop-storm-flight-22.png"
+    ],
+    "pickup": [
+      "media/workshop-storm-pickup-21.png",
+      "media/workshop-storm-pickup-22.png"
+    ]
+  },
+  {
+    "title": "流火蜃景",
+    "en": "Ember Mirage",
+    "key": "workshop-mirage",
+    "group": "霜火与雷电",
+    "desc": "橙红日冕卷着火星上升，热浪让身后的景物轻微扭曲。",
+    "hint": "在有纹理的墙前观察热扰动，拾取后还有一轮余火。",
+    "clip": "media/workshop-mirage.mp4",
+    "poster": "media/workshop-mirage.png",
+    "flight": [
+      "media/workshop-mirage-flight-21.png",
+      "media/workshop-mirage-flight-22.png"
+    ],
+    "pickup": [
+      "media/workshop-mirage-pickup-21.png",
+      "media/workshop-mirage-pickup-22.png"
+    ]
+  },
+  {
+    "title": "霜晶余迹",
+    "en": "Frostwake",
+    "key": "workshop-frost",
+    "group": "霜火与雷电",
+    "desc": "三片细晶绕着冰核摆动，冰蓝长尾从末端逐渐崩解。",
+    "hint": "在硬地上拾取，比较冰晶的回弹和尾迹的碎裂。",
+    "clip": "media/workshop-frost.mp4",
+    "poster": "media/workshop-frost.png",
+    "flight": [
+      "media/workshop-frost-flight-21.png",
+      "media/workshop-frost-flight-22.png"
+    ],
+    "pickup": [
+      "media/workshop-frost-pickup-21.png",
+      "media/workshop-frost-pickup-22.png"
+    ]
+  },
+  {
+    "title": "二次落地碎雪",
+    "en": "Second Bounce Snow",
+    "key": "lab-events",
+    "group": "霜火与雷电",
+    "desc": "一朵旋转的六瓣雪花散成冰粒，第二次触地才扬起雪粉。",
+    "hint": "在平整硬地上方拾取，等冰粒弹起并再次落地。",
+    "clip": "media/lab-events.mp4",
+    "poster": "media/lab-events.png",
+    "flight": [
+      "media/lab-events-flight-21.png",
+      "media/lab-events-flight-22.png"
+    ],
+    "pickup": [
+      "media/lab-events-pickup-21.png",
+      "media/lab-events-pickup-22.png"
+    ]
+  },
+  {
+    "title": "穿环回响",
+    "en": "Returning Rings",
+    "key": "lab-hoops",
+    "group": "交互与回响",
+    "desc": "青蓝光门沿轨迹排列，拾取后依次变成浅金色。",
+    "hint": "让球朝你飞来，观察圆环从近到远依次扩张。",
+    "clip": "media/lab-hoops.mp4",
+    "poster": "media/lab-hoops.png",
+    "flight": [
+      "media/lab-hoops-flight-21.png",
+      "media/lab-hoops-flight-22.png"
+    ],
+    "pickup": [
+      "media/lab-hoops-pickup-21.png",
+      "media/lab-hoops-pickup-22.png"
+    ]
+  },
+  {
+    "title": "交轨火花",
+    "en": "Crossing Sparks",
+    "key": "lab-crossing",
+    "group": "交互与回响",
+    "desc": "旋转的橙红光刃相遇，交点飞出细长的金白色火花。",
+    "hint": "让两颗球在短时间内穿过同一点。",
+    "clip": "media/lab-crossing.mp4",
+    "poster": "media/lab-crossing.png",
+    "flight": [
+      "media/lab-crossing-flight-21.png",
+      "media/lab-crossing-flight-22.png"
+    ],
+    "pickup": [
+      "media/lab-crossing-pickup-21.png",
+      "media/lab-crossing-pickup-22.png"
+    ]
+  },
+  {
+    "title": "光团融合",
+    "en": "Merging Lights",
+    "key": "lab-fusion",
+    "group": "交互与回响",
+    "desc": "琥珀色光泡在接近时相连，拾取后留下蜂巢状的六角波纹。",
+    "hint": "观察两颗球从分离到相连的过程。",
+    "clip": "media/lab-fusion.mp4",
+    "poster": "media/lab-fusion.png",
+    "flight": [
+      "media/lab-fusion-flight-21.png",
+      "media/lab-fusion-flight-22.png"
+    ],
+    "pickup": [
+      "media/lab-fusion-pickup-21.png",
+      "media/lab-fusion-pickup-22.png"
+    ]
+  },
+  {
+    "title": "红石脉动",
+    "en": "Redstone Pulse",
+    "key": "lab-redstone",
+    "group": "交互与回响",
+    "desc": "切面红宝石拖着脉冲尾迹，通电时八瓣光片向外张开。",
+    "hint": "在通电的红石块附近移动，再断电比较。",
+    "clip": "media/lab-redstone.mp4",
+    "poster": "media/lab-redstone.png",
+    "flight": [
+      "media/lab-redstone-flight-21.png",
+      "media/lab-redstone-flight-22.png"
+    ],
+    "pickup": [
+      "media/lab-redstone-pickup-21.png",
+      "media/lab-redstone-pickup-22.png"
+    ]
+  },
+  {
+    "title": "笔锋拖尾",
+    "en": "Ink Brush",
+    "key": "lab-brush",
+    "group": "笔墨与几何",
+    "desc": "金边笔锋拖着从米白到朱红的墨带，转弯时笔触变宽。",
+    "hint": "急转后拾取，观察光点沿笔画回流。",
+    "clip": "media/lab-brush.mp4",
+    "poster": "media/lab-brush.png",
+    "flight": [
+      "media/lab-brush-flight-21.png",
+      "media/lab-brush-flight-22.png"
+    ],
+    "pickup": [
+      "media/lab-brush-pickup-21.png",
+      "media/lab-brush-pickup-22.png"
+    ]
+  },
+  {
+    "title": "墨迹落印",
+    "en": "Surface Prints",
+    "key": "lab-ink",
+    "group": "笔墨与几何",
+    "desc": "深紫墨滴反射一线银光，落在硬地和水面时留下不同痕迹。",
+    "hint": "在硬地与水边分别拾取，比较墨印和涟漪。",
+    "clip": "media/lab-ink.mp4",
+    "poster": "media/lab-ink.png",
+    "flight": [
+      "media/lab-ink-flight-21.png",
+      "media/lab-ink-flight-22.png"
+    ],
+    "pickup": [
+      "media/lab-ink-pickup-21.png",
+      "media/lab-ink-pickup-22.png"
+    ]
+  },
+  {
+    "title": "截面渐变",
+    "en": "Shifting Cross Section",
+    "key": "lab-morph",
+    "group": "笔墨与几何",
+    "desc": "旋转的棱镜拖着一条彩色长带，截面沿长度不断变化。",
+    "hint": "从斜侧面观察圆形、六角星和扁带的过渡。",
+    "clip": "media/lab-morph.mp4",
+    "poster": "media/lab-morph.png",
+    "flight": [
+      "media/lab-morph-flight-21.png",
+      "media/lab-morph-flight-22.png"
+    ],
+    "pickup": [
+      "media/lab-morph-pickup-21.png",
+      "media/lab-morph-pickup-22.png"
+    ]
+  },
+  {
+    "title": "光入掌心",
+    "en": "Light to Hand",
+    "key": "lab-hand",
+    "group": "笔墨与几何",
+    "desc": "金星身后留下一串微光，拾取时星点沿短弧飞向手心。",
+    "hint": "用第一人称拾取，观察最后飞向手部的光点。",
+    "clip": "media/lab-hand.mp4",
+    "poster": "media/lab-hand.png",
+    "flight": [
+      "media/lab-hand-flight-21.png",
+      "media/lab-hand-flight-22.png"
+    ],
+    "pickup": [
+      "media/lab-hand-pickup-21.png",
+      "media/lab-hand-pickup-22.png"
+    ]
+  }
+];
+const q=s=>document.querySelector(s),v=q('video'),nav=q('nav'),search=q('input'),tabs=[...document.querySelectorAll('.modes button')];
+let active=rows.find(r=>r.key==='lab-rig'), mode='clip', filtered=rows;
+function view(){
+ tabs.forEach(b=>b.setAttribute('aria-pressed',b.value===mode));
+ const isClip=mode==='clip';
+ q('#pairs').hidden=isClip;v.hidden=!isClip;
+ if(isClip){
+   v.poster=active.poster;
+   if(v.dataset.slug!==active.key){v.dataset.slug=active.key;v.src=active.clip;}
+   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)v.play().catch(()=>{});
+   q('#status').textContent='实机录制 · 16 帧/秒';
+ }else{
+  v.pause();
+  document.querySelectorAll('figure img').forEach((im,i)=>{
+   im.alt=active.title+(i?'新版':'原版')+(mode==='pickup'?'拾取':'飞行');
+   im.src=active[mode][i];
+  });
+  q('#status').textContent='同机位截图 · 左旧右新';
+ }
+}
+function choose(s,center=true){
+ active=s;
+ const i=rows.indexOf(s);
+ q('#num').textContent=String(i+1).padStart(2,'0')+' / 24';
+ q('.tag span').textContent=s.group;
+ const sub=document.createElement('small');sub.textContent=s.en;
+ q('h1').replaceChildren(s.title,sub);
+ q('#desc').textContent=s.desc;
+ q('#hint').textContent=s.hint;
+ const buttons=nav.querySelectorAll('button');
+ buttons.forEach(b=>b.setAttribute('aria-current',String(s.key===b.value)));
+ const current=nav.querySelector('[aria-current=true]');
+ if(current&&center){
+  const rect=current.getBoundingClientRect(),panel=nav.getBoundingClientRect();
+  if(rect.top<panel.top||rect.bottom>panel.bottom)nav.scrollTop+=rect.top-panel.top-panel.height/2+rect.height/2;
+ }
+ view();
+}
+function list(){
+ const key=search.value.toLowerCase().trim();
+ filtered=rows.filter(s=>[s.title,s.en,s.group,s.desc,s.hint,s.key].join(' ').toLowerCase().includes(key));
+ nav.replaceChildren();
+ if(!filtered.length){nav.textContent='没有匹配的方案';return;}
+ let group,prev;
+ for(const s of filtered){
+   if(prev!==s.group){
+    group=document.createElement('div');group.className='group';
+    const h=document.createElement('h2');h.textContent=prev=s.group;group.append(h);nav.append(group);
+   }
+   const b=document.createElement('button');b.className='entry';b.value=s.key;
+   const i=document.createElement('i'),image=new Image();image.src=s.poster;image.alt='';i.append(image);
+   const span=document.createElement('span'),title=document.createElement('b'),en=document.createElement('small');
+   title.textContent=s.title;en.textContent=s.en;span.append(title,en);b.append(i,span);group.append(b);
+   b.onclick=()=>{choose(s,false);if(innerWidth<876)q('section').scrollIntoView({block:'start'})};
+   b.setAttribute('aria-current',String(s===active));
+ }
+ nav.scrollTop=0;
+ if(filtered.indexOf(active)<0)choose(filtered[0],false);
+}
+function step(n){const a=filtered.length?filtered:rows;choose(a[(a.indexOf(active)+a.length+n)%a.length])}
+tabs.forEach(b=>b.onclick=()=>{mode=b.value;view()});
+q('#prev').onclick=()=>step(-1);q('#next').onclick=()=>step(1);
+search.oninput=list;
+document.addEventListener('keydown',e=>{
+ if(e.target===search||e.target===v||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();step(e.key==='ArrowRight'?1:-1)}
+});
+list();choose(active);
+</script></html>

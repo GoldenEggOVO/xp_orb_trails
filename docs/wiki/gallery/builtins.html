@@ -1,0 +1,130 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>XP Orb Trails · 内置预设回放</title>
+<style>
+:root{color-scheme:dark;--a:#b3b0ff}*{box-sizing:border-box}
+body{margin:0;color:#f2f3f5;background:#181a21;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1200px;margin:auto;padding:30px 4%}header,nav,footer,.bar{display:flex;align-items:center;gap:14px}header{border-bottom:1px solid #383a44;padding-bottom:18px;margin-bottom:24px}header img{width:40px;image-rendering:pixelated}header b{font-size:20px}header small{margin-left:auto;color:#ccd0db}
+section{display:grid;grid-template-columns:1fr 222px;align-items:start;gap:26px}article{min-width:0}figure{margin:0;overflow:hidden;border:1px solid #3b404c;background:#0a0b11;border-radius:12px}
+#shot{display:block;aspect-ratio:854/480;width:100%;object-fit:contain;image-rendering:pixelated}button,input{font:inherit;cursor:pointer;color:inherit;accent-color:var(--a)}button{background:#282b35;border:1px solid transparent;padding:8px 12px;border-radius:7px;text-align:left}button:hover{background:#343742}button:focus-visible,input:focus-visible{outline:2px solid #fff}button[aria-pressed=true]{border-color:var(--a);color:var(--a);background:#20232c}.bar{background:#20232c;padding:12px}.bar button{min-width:62px;text-align:center;background:var(--a);color:#11131c;font-weight:650}#seek{flex:1;min-width:30px}output{font:13px monospace;color:#d1d5e3}
+h1{font-size:28px;margin:18px 0 1px}strong{color:var(--a);font-size:14px;letter-spacing:1px}p{margin:6px 0;color:#d1d4de}h2{font-size:14px;font-weight:550;color:#afb5c6;margin:0 0 8px}
+nav{display:grid;gap:7px}nav+ h2{margin-top:21px}#set button{display:flex;align-items:center;gap:10px;padding:6px}#set img{width:76px;aspect-ratio:854/480;object-fit:cover;border-radius:4px}#fx{grid-template-columns:1fr 1fr}#fx button{text-align:center;padding:9px 3px}footer{margin-top:24px;border-top:1px solid #373a43;padding-top:15px;color:#a7adbb;font-size:13px}
+@media(max-width:810px){section{grid-template-columns:1fr;gap:16px}#set{grid-template-columns:1fr 1fr}#fx{grid-template-columns:repeat(3,1fr)}main{padding:18px 14px}header{margin-bottom:15px;gap:8px}header b{font-size:16px}header small{font-size:11px}header img{width:26px}#set button{font-size:14px;gap:6px}#set img{width:46px}h1{font-size:22px}p{font-size:14px}.bar{padding:8px;gap:8px}.bar button{padding:4px}nav+ h2{margin-top:12px}}
+footer a{color:#adf3ce}
+</style>
+<main>
+<header><img alt="" src="data:image/png;base64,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"><b>XP Orb Trails</b><small>2.2.0 · Fabric 26.3</small></header>
+<section><article><figure><img id="shot" alt=""><div class="bar"><button id="play">播放</button><input id="seek" type="range" min="0" aria-label="回放进度"><output id="index"></output></div></figure>
+<h1></h1><strong></strong><p></p></article>
+<aside><h2>完整方案</h2><nav id="set" aria-label="完整方案"></nav><h2>独立拾取闪光</h2><nav id="fx" aria-label="拾取效果"></nav></aside></section>
+<footer><a href="../zh-cn.html#install-a-pack">安装指南</a> · <a href="index.html">24 套效果实机对比</a><br>游戏内逐帧采集，按固定间隔回放。飞行路线由测试脚本控制，独立闪光统一放大并延长展示时间，播放速度仅供对比。</footer>
+</main>
+<script src="media/frames.js"></script>
+<script>
+const scenes=[
+  {
+    "title": "标准",
+    "tag": "原版经验球 · 五色渐变 · 柔光",
+    "desc": "琥珀色从尾端过渡到嫩绿，一道亮光沿尾迹滑向经验球。保留原版球体，适合经验农场。",
+    "color": "#c1ee7c",
+    "still": "media/builtin-1.png"
+  },
+  {
+    "title": "动态彩虹",
+    "tag": "双星环绕 · 三股螺旋 · 涡旋",
+    "desc": "两条彩带绕着一根细线扭转，内外两圈星点反向旋转。拾取时，两道光环向外扩散。",
+    "color": "#ffa2c5",
+    "still": "media/builtin-2.png"
+  },
+  {
+    "title": "彗尾飘带",
+    "tag": "月蛾图集 · 动画贴图 · 像素聚散",
+    "desc": "月蛾飞行时洒下细小光点。拾取后，光点重新拼成月蛾，再从翅膀边缘散开。",
+    "color": "#80e7d8",
+    "still": "media/builtin-3.png"
+  },
+  {
+    "title": "星落",
+    "tag": "星环 · 五角星截面 · 三段绽放",
+    "desc": "金色星环绕着蓝紫色球体转动。拾取时，三波星星沿不同的弧线飞散，逐渐下落。",
+    "color": "#b3b0ff",
+    "still": "media/builtin-4.png"
+  },
+  {
+    "title": "柔光",
+    "tag": "三层叠光",
+    "desc": "暖色方形光斑错开角度，中心亮起，外缘先淡去。",
+    "color": "#eff994",
+    "still": null
+  },
+  {
+    "title": "星芒",
+    "tag": "十字光芒",
+    "desc": "纵横两束亮光拉长，四颗小星点沿斜角弹开。",
+    "color": "#ffe390",
+    "still": null
+  },
+  {
+    "title": "光环",
+    "tag": "双层波纹",
+    "desc": "第一圈光波散开后，第二圈从中心跟上。",
+    "color": "#95e0aa",
+    "still": null
+  },
+  {
+    "title": "尾迹回流",
+    "tag": "反向追光",
+    "desc": "星点沿着已经飞过的路径追向拾取位置，两道短弧伴随它转动。",
+    "color": "#fab376",
+    "still": null
+  },
+  {
+    "title": "像素碎光",
+    "tag": "旋转碎片",
+    "desc": "两种颜色的像素块旋转着飞出，再往下落。碎片数量可调。",
+    "color": "#eac789",
+    "still": null
+  },
+  {
+    "title": "双弧旋入",
+    "tag": "向心旋转",
+    "desc": "两段不同颜色的弧线同时向中心收拢。旋转圈数可调。",
+    "color": "#a5d5fc",
+    "still": null
+  }
+];
+scenes.forEach((s,i)=>s.frames=frames[i]);
+const $=s=>document.querySelector(s), shot=$('#shot'), seek=$('#seek'), play=$('#play');
+let active,idx,timer;
+function show(i) {
+  idx=i;
+  shot.src=active.frames[i];
+  seek.value=i;
+  $('#index').textContent=(i+1)+' / '+active.frames.length;
+}
+function run(on) {
+  clearInterval(timer); timer=0;
+  if(on)timer=setInterval(()=>show((idx+1)%active.frames.length),active.still?95:140);
+  play.textContent=on?'暂停':'播放';
+}
+function select(s) {
+  active=s;
+  document.documentElement.style.setProperty('--a',s.color);
+  $('h1').textContent=s.title;
+  $('strong').textContent=s.tag;
+  $('p').textContent=s.desc;
+  shot.alt=s.title+'实机回放';
+  seek.max=s.frames.length-1;
+  buttons.forEach((button,k)=>button.setAttribute('aria-pressed',String(scenes[k]===s)));
+  show(s.still?20:2);
+}
+const buttons=scenes.map((s,i)=>{
+  const btn=document.createElement('button');
+  if(i<4){const im=new Image();im.src=s.still;im.alt='';btn.append(im)}
+  btn.append(s.title);btn.onclick=()=>select(s);
+  $(i<4?'#set':'#fx').append(btn);return btn;
+});
+play.onclick=()=>run(!timer);
+seek.oninput=()=>{run(false);show(Number(seek.value))};
+select(scenes[3]);
+run(!matchMedia('(prefers-reduced-motion: reduce)').matches);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)run(false)});
+</script></html>

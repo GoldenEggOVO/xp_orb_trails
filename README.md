@@ -47,13 +47,13 @@ Finish with a soft glow, an expanding ring, or a particle burst. Select **Effect
 
 <img src="docs/images/heading_compatibility.png" alt="Compatibility">
 
-Install on your **Minecraft client** using Java 25 or newer. Choose one **2.1.0** JAR below and place it in your instance’s `mods/` folder. Fabric also requires [Fabric API](https://modrinth.com/mod/fabric-api).
+Install on your **Minecraft client** using Java 25 or newer. Choose one **2.2.0** JAR below and place it in your instance’s `mods/` folder. Fabric also requires [Fabric API](https://modrinth.com/mod/fabric-api).
 
 | Minecraft | Fabric | Forge | NeoForge |
 | --- | --- | --- | --- |
-| [26.3](https://github.com/GoldenEggOVO/xp_orb_trails/tree/26.3) | [Fabric JAR](https://github.com/GoldenEggOVO/xp_orb_trails/releases/download/v2.1.0/xp_orb_trails-fabric-2.1.0%2B26.3.jar) | [Forge JAR](https://github.com/GoldenEggOVO/xp_orb_trails/releases/download/v2.1.0/xp_orb_trails-forge-2.1.0%2B26.3.jar) | [NeoForge JAR](https://github.com/GoldenEggOVO/xp_orb_trails/releases/download/v2.1.0/xp_orb_trails-neoforge-2.1.0%2B26.3.jar) |
-| [26.2](https://github.com/GoldenEggOVO/xp_orb_trails/tree/26.2) | [Fabric JAR](https://github.com/GoldenEggOVO/xp_orb_trails/releases/download/v2.1.0/xp_orb_trails-fabric-2.1.0%2B26.2.jar) | [Forge JAR](https://github.com/GoldenEggOVO/xp_orb_trails/releases/download/v2.1.0/xp_orb_trails-forge-2.1.0%2B26.2.jar) | [NeoForge JAR](https://github.com/GoldenEggOVO/xp_orb_trails/releases/download/v2.1.0/xp_orb_trails-neoforge-2.1.0%2B26.2.jar) |
-| [26.1 / 26.1.1 / 26.1.2](https://github.com/GoldenEggOVO/xp_orb_trails/tree/26.1) | [Fabric JAR](https://github.com/GoldenEggOVO/xp_orb_trails/releases/download/v2.1.0/xp_orb_trails-fabric-2.1.0%2B26.1.2.jar) | [Forge JAR](https://github.com/GoldenEggOVO/xp_orb_trails/releases/download/v2.1.0/xp_orb_trails-forge-2.1.0%2B26.1.2.jar) | [NeoForge JAR](https://github.com/GoldenEggOVO/xp_orb_trails/releases/download/v2.1.0/xp_orb_trails-neoforge-2.1.0%2B26.1.2.jar) |
+| [26.3](https://github.com/GoldenEggOVO/xp_orb_trails/tree/26.3) | [Fabric JAR](https://github.com/GoldenEggOVO/xp_orb_trails/releases/download/v2.2.0/xp_orb_trails-fabric-2.2.0%2B26.3.jar) | [Forge JAR](https://github.com/GoldenEggOVO/xp_orb_trails/releases/download/v2.2.0/xp_orb_trails-forge-2.2.0%2B26.3.jar) | [NeoForge JAR](https://github.com/GoldenEggOVO/xp_orb_trails/releases/download/v2.2.0/xp_orb_trails-neoforge-2.2.0%2B26.3.jar) |
+| [26.2](https://github.com/GoldenEggOVO/xp_orb_trails/tree/26.2) | [Fabric JAR](https://github.com/GoldenEggOVO/xp_orb_trails/releases/download/v2.2.0/xp_orb_trails-fabric-2.2.0%2B26.2.jar) | [Forge JAR](https://github.com/GoldenEggOVO/xp_orb_trails/releases/download/v2.2.0/xp_orb_trails-forge-2.2.0%2B26.2.jar) | [NeoForge JAR](https://github.com/GoldenEggOVO/xp_orb_trails/releases/download/v2.2.0/xp_orb_trails-neoforge-2.2.0%2B26.2.jar) |
+| [26.1 / 26.1.1 / 26.1.2](https://github.com/GoldenEggOVO/xp_orb_trails/tree/26.1) | [Fabric JAR](https://github.com/GoldenEggOVO/xp_orb_trails/releases/download/v2.2.0/xp_orb_trails-fabric-2.2.0%2B26.1.2.jar) | [Forge JAR](https://github.com/GoldenEggOVO/xp_orb_trails/releases/download/v2.2.0/xp_orb_trails-forge-2.2.0%2B26.1.2.jar) | [NeoForge JAR](https://github.com/GoldenEggOVO/xp_orb_trails/releases/download/v2.2.0/xp_orb_trails-neoforge-2.2.0%2B26.1.2.jar) |
 
 <details>
 <summary>Tested loader versions for Minecraft 26.2</summary>
@@ -106,9 +106,10 @@ Open **Config** in Mod Menu on Fabric, or the mod’s config button on the **Mod
 
 Choose **General → Open Config Folder** to edit PNGs and JSON files. To install a shared pack, open **Profiles → Open Packs Folder**, drop in the ZIP, then click **File Profiles → Reload Files** and select a profile.
 
-In the **2.2.0 preview**, search and favorite profiles or relink artwork from a renamed pack. Choose **Profiles → Export Current Profile** to save a ZIP with a dependency list. Include artwork only when you have permission to share it.
+In **2.2.0**, search and favorite profiles or relink artwork from a renamed pack. Choose **Profiles → Export Current Profile** to save a ZIP with a dependency list. Include artwork only when you have permission to share it.
 
 - [Download example packs and read the ZIP installation guide](examples/README.md)
+- [Compare all 24 effects in game recordings](https://goldeneggovo.github.io/xp_orb_trails/wiki/gallery/) · [Preview built-in profiles and pickup flashes](https://goldeneggovo.github.io/xp_orb_trails/wiki/gallery/builtins.html) (Chinese UI)
 - [Make your first profile](https://goldeneggovo.github.io/xp_orb_trails/wiki/#make-your-first-file-profile)
 - [Import a PNG or sprite sheet](https://goldeneggovo.github.io/xp_orb_trails/wiki/#bring-your-own-sprite)
 - [Design a trail or map a ribbon texture](https://goldeneggovo.github.io/xp_orb_trails/wiki/#choose-how-a-trail-is-drawn)

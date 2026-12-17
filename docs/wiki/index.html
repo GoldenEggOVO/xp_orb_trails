@@ -234,10 +234,11 @@
         <div class="lead">
           <div>
             <h2 id="title-effect-packs">Install an effect pack</h2>
-            <p class="intro">A pack combines one or more profiles with the artwork they use. The optional Effect Collection for 2.1.0 has 24 profiles, including Butterfly Homecoming, River Procession and Surface Prints.</p>
+            <p class="intro">A pack combines one or more profiles with the artwork they use. The optional Effect Collection for 2.2.0 has 24 redesigned profiles, including Butterfly Homecoming, River Procession and Surface Prints.</p>
           </div>
           <div class="vignette pack"><img src="art/pack.png" width="48" height="32" alt=""><span>*.zip → packs/</span></div>
         </div>
+        <p><a href="gallery/">Compare 24 recorded effects</a> · <a href="gallery/builtins.html">Watch the built-in profiles and flashes</a> (Chinese UI)</p>
         <h3 id="install-a-pack">Install or update a ZIP</h3>
         <ol class="steps"><li>Download the ZIP from the <a href="https://github.com/GoldenEggOVO/xp_orb_trails/tree/26.3/examples">examples page</a>.</li><li>Choose <strong>Profiles → Open Packs Folder</strong> and place the ZIP in <code>config/xp_orb_trails/packs/</code> while it is still compressed.</li><li>Choose <strong>File Profiles → Reload Files</strong> and select a profile marked with the ZIP filename. To update it, replace the ZIP under the same name, reload, and apply the profile again.</li></ol>
         <h3>Profiles, favorites and relinking</h3>
@@ -245,7 +246,7 @@
         <p>Give a pack a stable identity with <code>pack.json</code> at its root, for example <code>{"id":"mira.lanterns"}</code>. Use 1 to 64 lowercase letters, digits, dots, underscores or hyphens, starting with a letter or digit. Keep this ID across updates. Install one copy per ID. If you renamed a legacy ZIP, use <strong>Relink Missing Artwork</strong> and check the source before saving.</p>
         <p>Check paths and fields in <strong>File Diagnostics</strong>. A file profile that fails during editing keeps its last good settings until you fix it and reload. Move unused packs out before reaching 128 ZIPs or 16,384 archive entries.</p>
         <h3 id="advanced-effects">Build on a working effect</h3>
-        <p>Start with a profile whose trigger matches what you want to draw. Copy its JSON and artwork, then change one value and try it in your world. The <a href="https://github.com/GoldenEggOVO/xp_orb_trails/tree/26.3/examples/2.1.0example">Effect Collection guide</a> lists all 24 triggers.</p>
+        <p>Start with a profile whose trigger matches what you want to draw. Copy its JSON and artwork, then change one value and try it in your world. The <a href="https://github.com/GoldenEggOVO/xp_orb_trails/tree/26.3/examples/2.2.0example">Effect Collection guide</a> lists all 24 triggers.</p>
         <dl><dt id="topic-orb-body-and-pickup">Orb body and pickup</dt><dd>Use <code>advanced.body</code> for a moving body and <code>advanced.pickup</code> for its response to collection. Spring Flight combines a bird that hovers or glides with a burst of falling petals.</dd>
         <dt id="topic-trails-and-scene-conditions">Trails and scene conditions</dt><dd>Use <code>advanced.trail</code> for trail geometry and <code>advanced.scene</code> for reactions to nearby orbs, blocks, water or sound. The Tideglass profile shows how to set up water ripples.</dd>
         <dt id="topic-workshop-and-optics">Workshop and optics</dt><dd>Use <code>advanced.workshop</code> for effects such as decals, sprite fragments and crossing trails. Surface Prints leaves ink on solid ground and rings on water. For light or heat distortion, look at <code>advanced.optics</code> in Glowstone Beacon or Ember Mirage.</dd></dl>
@@ -284,7 +285,7 @@
       "maxOrbs": 4
     }
   }
-}</code></pre></figure><div class="chapter-part" id="advanced-workshop"><h3 id="title-advanced-workshop">Combining workshop modules</h3><p>advanced.workshop takes an array of up to 17 objects. Each object needs a unique type. For ink and events, also see the emitter and event-link tables. Example profile: <a href="https://github.com/GoldenEggOVO/xp_orb_trails/blob/26.3/examples/2.1.0example/pack/profiles/lab-events.json">Second Bounce Snow</a>.</p></div>
+}</code></pre></figure><div class="chapter-part" id="advanced-workshop"><h3 id="title-advanced-workshop">Combining workshop modules</h3><p>advanced.workshop takes an array of up to 17 objects. Each object needs a unique type. For ink and events, also see the emitter and event-link tables. Example profile: <a href="https://github.com/GoldenEggOVO/xp_orb_trails/blob/26.3/examples/2.2.0example/pack/profiles/lab-events.json">Second Bounce Snow</a>.</p></div>
 <dl class="module-index"><dt>Orb body</dt><dd><a href="#ws-directional">Directional sprites</a> · <a href="#ws-relief">Pixel relief</a> · <a href="#ws-rig">Articulated models</a></dd><dt>Trails</dt><dd><a href="#ws-morph">Morphing cross-sections</a> · <a href="#ws-brush">Pressure-sensitive brush</a> · <a href="#ws-shed">Shed pixels in flight</a> · <a href="#ws-hoops">Trail hoops</a> · <a href="#ws-crossing">Crossing trails</a></dd><dt>Pickup effects</dt><dd><a href="#ws-assemble">Assemble a sprite</a> · <a href="#ws-fracture">Shatter on pickup</a> · <a href="#ws-hand">Flight to the hand</a></dd><dt>World interactions</dt><dd><a href="#ws-school">Schooling fish</a> · <a href="#ws-current">Water currents</a> · <a href="#ws-redstone">Redstone petals</a> · <a href="#ws-fusion">Bridges between orbs</a></dd><dt>Particle emitters</dt><dd><a href="#ws-ink">Surface ink</a> · <a href="#ws-events">Particle events</a> · <a href="#ws-emitters">Event emitters</a> · <a href="#ws-links">Child event links</a></dd></dl>
       </section>
       <section class="chapter" id="general" aria-labelledby="title-general">
@@ -374,7 +375,7 @@
 <tr id="ws-rig-field-joints-phasedegrees"><th scope="row"><code>joints[].phaseDegrees</code></th><td>−720–720 degrees, default 0</td><td>Offsets the swing phase to stagger joints.</td></tr>
 <tr id="ws-rig-field-joints-color"><th scope="row"><code>joints[].color</code></th><td>#RRGGBB, default #5ECFC7</td><td>Solid color shared by this joint’s faces.</td></tr>
 </tbody></table></div></div>
-<div class="chapter-part" id="advanced-body"><h3 id="title-advanced-body">Animated bodies</h3><p>Choose a type in advanced.body. Start with the shared fields, then tune the settings for that body. Example profile: <a href="https://github.com/GoldenEggOVO/xp_orb_trails/blob/26.3/examples/2.1.0example/pack/profiles/workshop-festival.json">Spring Flight</a>.</p></div>
+<div class="chapter-part" id="advanced-body"><h3 id="title-advanced-body">Animated bodies</h3><p>Choose a type in advanced.body. Start with the shared fields, then tune the settings for that body. Example profile: <a href="https://github.com/GoldenEggOVO/xp_orb_trails/blob/26.3/examples/2.2.0example/pack/profiles/workshop-festival.json">Spring Flight</a>.</p></div>
 <div class="parameter-group"><h3 id="adv-body"><span class="group-name">Shared fields</span> <code class="group-path">advanced.body</code></h3>
 <p>Add a body object to draw an effect on tracked orbs. For a replacement body, set showVanillaOrb to false and flightEffect to none. Body and pickup numbers are clamped to the listed ranges, and counts discard the fractional part. Optional values of the wrong type use their defaults. At normal speed, 20 ticks equal one second.</p>
 <div class="table-wrap"><table aria-labelledby="adv-body"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
@@ -510,7 +511,7 @@
 <tr id="trail-smoothFlow"><th scope="row"><code>smoothFlow</code></th><td>0–1<small>Default: <code>0.48</code></small></td><td>Move older trail points smoothly toward the orb.</td></tr>
 <tr id="trail-motionShift"><th scope="row"><code>motionShift</code><br><code>cameraPush</code></th><td>0–1 each<small>Default: <code>0.1 / 0.1</code></small></td><td>Shift the anchor backward during fast movement or push it away from the camera to reduce overlap.</td></tr>
 </tbody></table></div></div>
-<div class="chapter-part" id="advanced-trail"><h3 id="title-advanced-trail">Shape the trail in flight</h3><p>Choose a geometry in advanced.trail. Curve positions run from the tail to the head. Particle birth and strand settings are nested objects or arrays. Example profile: <a href="https://github.com/GoldenEggOVO/xp_orb_trails/blob/26.3/examples/2.1.0example/pack/profiles/workshop-storm.json">Magnetic Storm</a>.</p></div>
+<div class="chapter-part" id="advanced-trail"><h3 id="title-advanced-trail">Shape the trail in flight</h3><p>Choose a geometry in advanced.trail. Curve positions run from the tail to the head. Particle birth and strand settings are nested objects or arrays. Example profile: <a href="https://github.com/GoldenEggOVO/xp_orb_trails/blob/26.3/examples/2.2.0example/pack/profiles/workshop-storm.json">Magnetic Storm</a>.</p></div>
 <div class="parameter-group"><h3 id="adv-trail"><span class="group-name">Geometry and curves</span> <code class="group-path">advanced.trail</code></h3>
 <p>Distances use blocks and emitter times use seconds. An advanced trail replaces the usual trail geometry. During profile import, unknown trail keys, values outside their ranges and fractional integer fields are rejected.</p>
 <div class="table-wrap"><table aria-labelledby="adv-trail"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
@@ -646,7 +647,7 @@
 <tr id="ws-hand-field-width"><th scope="row"><code>width</code></th><td>0.003–0.3 blocks, default 0.032</td><td>Maximum stroke width near the spark. Also scales the spark.</td></tr>
 <tr id="ws-hand-field-color"><th scope="row"><code>color</code></th><td>#RRGGBB, default #FFD27E</td><td>Color of the spark and its trailing arc.</td></tr>
 </tbody></table></div></div>
-<div class="chapter-part" id="advanced-pickup"><h3 id="title-advanced-pickup">Bursts, ripples and particles</h3><p>Choose a type in advanced.pickup. To see it, enable pickupFlash and collect an orb in the world. Example profile: <a href="https://github.com/GoldenEggOVO/xp_orb_trails/blob/26.3/examples/2.1.0example/pack/profiles/workshop-tideglass.json">Tideglass</a>.</p></div>
+<div class="chapter-part" id="advanced-pickup"><h3 id="title-advanced-pickup">Bursts, ripples and particles</h3><p>Choose a type in advanced.pickup. To see it, enable pickupFlash and collect an orb in the world. Example profile: <a href="https://github.com/GoldenEggOVO/xp_orb_trails/blob/26.3/examples/2.2.0example/pack/profiles/workshop-tideglass.json">Tideglass</a>.</p></div>
 <div class="parameter-group"><h3 id="adv-pickup"><span class="group-name">Shared fields</span> <code class="group-path">advanced.pickup</code></h3>
 <p>Turn on pickupFlash to play these effects. The vortex also emits during flight while that switch is on. Here, speed is in blocks per tick and gravity is in blocks per tick squared.</p>
 <div class="table-wrap"><table aria-labelledby="adv-pickup"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
@@ -730,7 +731,7 @@
       </section>
       <section class="chapter" id="advanced-scene" aria-labelledby="title-advanced-scene">
         <h2 id="title-advanced-scene">World interactions</h2>
-        <p class="intro">Add an object to advanced.scene for each condition you want to observe in the world. Example profile: <a href="https://github.com/GoldenEggOVO/xp_orb_trails/blob/26.3/examples/2.1.0example/pack/profiles/workshop-dusk.json">Dusk Moth</a>.</p>
+        <p class="intro">Add an object to advanced.scene for each condition you want to observe in the world. Example profile: <a href="https://github.com/GoldenEggOVO/xp_orb_trails/blob/26.3/examples/2.2.0example/pack/profiles/workshop-dusk.json">Dusk Moth</a>.</p>
 <div class="parameter-group"><h3 id="scene-fields"><span class="group-name">Scene rule fields</span> <code class="group-path">advanced.scene[]</code></h3>
 <p>Each item in advanced.scene needs a type. The rule list below identifies which settings each type uses. Numeric settings are clamped to the listed ranges.</p>
 <div class="table-wrap"><table aria-labelledby="scene-fields"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>
@@ -805,7 +806,7 @@
       </section>
       <section class="chapter" id="advanced-optics" aria-labelledby="title-advanced-optics">
         <h2 id="title-advanced-optics">Light &amp; heat</h2>
-        <p class="intro">Put one optics object inside advanced. Test it in the world with a textured wall and a moving orb. Example profile: <a href="https://github.com/GoldenEggOVO/xp_orb_trails/blob/26.3/examples/2.1.0example/pack/profiles/workshop-beacon.json">Glowstone Beacon</a>.</p>
+        <p class="intro">Put one optics object inside advanced. Test it in the world with a textured wall and a moving orb. Example profile: <a href="https://github.com/GoldenEggOVO/xp_orb_trails/blob/26.3/examples/2.2.0example/pack/profiles/workshop-beacon.json">Glowstone Beacon</a>.</p>
 <div class="parameter-group"><h3 id="optics-fields"><span class="group-name">Light and heat settings</span> <code class="group-path">advanced.optics</code></h3>
 <p>Choose one mode per profile. Use light near a wall to see its tint, or heat in front of a textured surface to see the moving distortion.</p>
 <div class="table-wrap"><table aria-labelledby="optics-fields"><thead><tr><th scope="col">JSON field</th><th scope="col">Values and defaults</th><th scope="col">What it changes</th></tr></thead><tbody>

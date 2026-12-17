@@ -128,9 +128,9 @@ class RoleAssetLibraryTest {
         XpOrbTrailsClient.fileStyles().stream().filter(style -> style.name().equals("Comet Pennant")).findFirst()
                 .orElseThrow().settings().applyTo(cfg);
         assertFalse(cfg.showVanillaOrb);
-        assertEquals(0.85, cfg.orbScale);
+        assertEquals(0.78, cfg.orbScale);
         assertEquals("ribbon", cfg.trailSpriteMode);
-        assertEquals(0.48, cfg.ribbonRepeatLength);
+        assertEquals(0.61, cfg.ribbonRepeatLength);
         var trail = XpOrbTrailsClient.sprite(AssetRole.TRAIL, cfg.trailSprite);
         assertEquals(new SpriteSheet.Ribbon(10, 14, "tile"), trail.ribbon());
         assertEquals(800, trail.durationMillis());

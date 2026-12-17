@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "nameKey": "screen.xporbtrails.profile.lab_fracture",
+  "layers": [
+    {
+      "shape": "radial",
+      "color": "#FFE69A",
+      "easing": "smooth",
+      "radii": [1, 0.17, 1, 0.17, 1, 0.17, 1, 0.17, 1, 0.17, 1, 0.17, 1, 0.17, 1, 0.17],
+      "frames": [
+        {"t": 0, "width": 0.12, "height": 0.12, "opacity": 0.58, "radius": 0, "rotation": 0},
+        {"t": 0.18, "width": 3.45, "height": 3.45, "opacity": 1, "radius": 0, "rotation": 3.5999999999999996},
+        {"t": 0.58, "width": 1.518, "height": 1.518, "opacity": 0.63, "radius": 0, "rotation": 17.28},
+        {"t": 1, "width": 0, "height": 0, "opacity": 0, "radius": 0, "rotation": 24}
+      ]
+    },
+    {
+      "shape": "rectangle",
+      "color": "#FF7928",
+      "easing": "smooth",
+      "alternateColor": "#F9C043",
+      "count": 8,
+      "radiusEasing": "out",
+      "frames": [
+        {"t": 0, "width": 0.02, "height": 0.02, "opacity": 0, "radius": 0, "rotation": 18, "angle": 18},
+        {
+          "t": 0.17,
+          "width": 0.235,
+          "height": 0.08,
+          "opacity": 1,
+          "radius": 0.9804,
+          "rotation": 30.880000000000003,
+          "angle": 30.880000000000003
+        },
+        {
+          "t": 0.74,
+          "width": 0.1057,
+          "height": 0.0392,
+          "opacity": 0.8,
+          "radius": 2.0748,
+          "rotation": 57.56,
+          "angle": 57.56
+        },
+        {"t": 1, "width": 0.008, "height": 0.008, "opacity": 0, "radius": 2.28, "rotation": 64, "angle": 64}
+      ]
+    }
+  ]
+}

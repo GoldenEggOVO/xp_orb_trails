@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "nameKey": "screen.xporbtrails.profile.atlas_storm",
+  "showVanillaOrb": false,
+  "colorMode": "gradient",
+  "startColor": "#502292",
+  "endColor": "#D2FFFF",
+  "width": 0.128,
+  "lifetimeSeconds": 1.17,
+  "effectStrength": 0.97,
+  "additiveGlow": false,
+  "pickupFlashStyle": "file:pickup/xot-storm",
+  "pickupFlashSize": 1,
+  "pickupFlashSeconds": 0.475,
+  "pickupFlashStrength": 0.96,
+  "advanced": {
+    "body": {
+      "type": "magnet",
+      "count": 16,
+      "radius": 0.35,
+      "size": 0.043,
+      "lifetimeTicks": 34,
+      "fieldSpeed": 0.059,
+      "color": "#73C5FF"
+    },
+    "trail": {
+      "geometry": "arc",
+      "branches": {"count": 4, "minTurn": 7, "length": 0.485, "jitter": 0.109, "flashSeconds": 0.135},
+      "widthCurve": [
+        [0, 0.012],
+        [0.36, 0.24],
+        [0.5, 0.66],
+        [0.66, 0.32],
+        [0.82, 1.18],
+        [0.93, 0.34],
+        [1, 0.42]
+      ],
+      "particles": {
+        "birth": "distance",
+        "spacing": 0.205,
+        "burst": 1,
+        "lifetime": 0.28,
+        "size": 0.025,
+        "gravity": 0.3,
+        "drag": 1.15,
+        "scatter": 0.45,
+        "color": "#C6FFFF",
+        "endColor": "#9452FF",
+        "turbulence": 0.58,
+        "frequency": 3.6
+      }
+    },
+    "scene": [
+      {"type": "turn", "threshold": 30, "radius": 0.337, "duration": 0.24, "color": "#F8A2FF", "width": 0.024},
+      {"type": "speed", "threshold": 0.24, "width": 0.016, "color": "#593DC0", "secondary": "#C8F7FF"}
+    ]
+  },
+  "gradientStops": ["#861CDF", "#4678FF", "#42EEFF"],
+  "tailWidthScale": 0.035,
+  "middleWidthScale": 0.84,
+  "headWidthScale": 0.38,
+  "pickupFadeSeconds": 0.32,
+  "motionShift": 0,
+  "cameraPush": 0,
+  "pickupFlash": true,
+  "flightEffect": "file:orb/xot-storm",
+  "orbScale": 0.72,
+  "pulseSpeed": 0.88
+}
