@@ -4,12 +4,34 @@
   "reflow": true,
   "layers": [
     {
-      "light": 1,
+      "shape": "radial",
+      "radii": [1, 0.29, 1, 0.29, 1, 0.29, 1, 0.29],
+      "light": 0.8,
       "easing": "smooth",
       "frames": [
-        { "t": 0, "width": 0.6, "height": 0.6, "rotation": 45 },
-        { "t": 0.82 },
-        { "t": 1, "width": 0.3, "height": 0.3, "opacity": 0 }
+        {"t": 0, "width": 0.36, "height": 0.36, "opacity": 0.77, "color": "tail"},
+        {"t": 0.12, "width": 0.97, "height": 0.97, "opacity": 1, "rotation": 22},
+        {"t": 0.74, "width": 1.11, "height": 1.11, "opacity": 1, "rotation": 140, "color": "head"},
+        {"t": 0.91, "width": 1.92, "height": 1.92, "opacity": 0.97, "rotation": 180},
+        {"t": 1, "width": 0.15, "height": 0.15, "opacity": 0, "rotation": 205}
+      ]
+    },
+    {
+      "count": 2,
+      "shape": "arc",
+      "segments": 7,
+      "sweep": 74,
+      "startOpacity": 0.09,
+      "startRadiusScale": 1.2,
+      "turns": 0.75,
+      "color": "tail",
+      "alternateColor": "head",
+      "easing": "smooth",
+      "frames": [
+        {"t": 0, "width": 0.02, "height": 0.1, "opacity": 0, "radius": 0.48},
+        {"t": 0.22, "width": 0.035, "height": 0.092, "opacity": 0.89, "radius": 0.51},
+        {"t": 0.81, "width": 0.034, "height": 0.14, "opacity": 0.93, "radius": 0.68},
+        {"t": 1, "width": 0.009, "height": 0.042, "opacity": 0, "radius": 0.17}
       ]
     }
   ]

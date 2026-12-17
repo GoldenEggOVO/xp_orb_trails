@@ -57,7 +57,7 @@ python gradle/verify.py ../mc-26.1 ../mc-26.2 ../mc-26.3 --offline
 
 Each checkout writes logs and `results.json` to `build/verification/`. A skipped graphical check is listed separately. Add `--clients` only in disposable checkouts with the probe worlds below. This option launches Minecraft and replaces Fabric test runs. For each preconfigured shader state, run separately with `--shader-mods /path/to/mods --expect-shaders true` or `false`. Check the reported scene name and receipt.
 
-Ordinary tests compare the committed example ZIPs with fresh archives under `build/examples/`. After editing the sources intentionally, run `./gradlew effectCollectionZip spriteExamplesZip` to refresh the tracked archives and review the diff.
+Ordinary tests compare the committed example ZIPs with fresh archives under `build/examples/`. After editing the sources intentionally, run `./gradlew effectCollection220Zip effectCollectionZip spriteExamplesZip` to refresh the tracked archives and review the diff.
 
 Run individual graphical client checks separately:
 

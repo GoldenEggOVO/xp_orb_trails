@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "nameKey": "screen.xporbtrails.profile.lab_butterfly",
+  "layers": [
+    {
+      "shape": "arc",
+      "color": "#98FFE2",
+      "easing": "smooth",
+      "segments": 10,
+      "count": 2,
+      "sweep": -96,
+      "turns": -0.59,
+      "startOpacity": 0.03,
+      "startRadiusScale": 1.28,
+      "frames": [
+        {"t": 0, "width": 0.01, "height": 0.03, "opacity": 0.05, "radius": 1.83, "rotation": 0, "angle": 0},
+        {"t": 0.28, "width": 0.04, "height": 0.17, "opacity": 1, "radius": 1.464},
+        {"t": 0.76, "width": 0.06, "height": 0.15, "opacity": 0.75, "radius": 0.366},
+        {"t": 1, "width": 0.01, "height": 0.02, "opacity": 0, "radius": 0}
+      ]
+    },
+    {
+      "shape": "arc",
+      "color": "#DF9EFF",
+      "easing": "smooth",
+      "segments": 10,
+      "count": 2,
+      "sweep": 108,
+      "turns": 0.55,
+      "startOpacity": 0.03,
+      "startRadiusScale": 1.28,
+      "frames": [
+        {"t": 0, "width": 0.01, "height": 0.03, "opacity": 0.05, "radius": 1.48, "rotation": 0, "angle": 90},
+        {"t": 0.28, "width": 0.04, "height": 0.17, "opacity": 1, "radius": 1.184},
+        {"t": 0.76, "width": 0.06, "height": 0.15, "opacity": 0.75, "radius": 0.296},
+        {"t": 1, "width": 0.01, "height": 0.02, "opacity": 0, "radius": 0}
+      ]
+    }
+  ]
+}

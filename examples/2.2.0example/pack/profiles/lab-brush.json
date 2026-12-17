@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "nameKey": "screen.xporbtrails.profile.lab_brush",
+  "startColor": "#F6E5BC",
+  "endColor": "#532449",
+  "colorMode": "gradient",
+  "additiveGlow": false,
+  "lifetimeSeconds": 1.64,
+  "effectStrength": 0.97,
+  "advanced": {
+    "workshop": [
+      {
+        "type": "brush",
+        "nibDegrees": 48,
+        "tiltDegrees": 74,
+        "turnPressure": 3.7,
+        "speedSensitivity": 10,
+        "memory": 0.32,
+        "width": 0.273
+      }
+    ],
+    "scene": [
+      {"type": "turn", "threshold": 49, "color": "#F17B58", "duration": 0.23, "radius": 0.12}
+    ]
+  },
+  "gradientStops": ["#F6AA6C", "#D43346", "#852948"],
+  "width": 0.05,
+  "pickupFlashStyle": "file:pickup/xot-brush",
+  "tailWidthScale": 0.035,
+  "middleWidthScale": 0.84,
+  "headWidthScale": 0.38,
+  "pickupFadeSeconds": 0.32,
+  "motionShift": 0,
+  "cameraPush": 0,
+  "flightEffect": "file:orb/xot-brush",
+  "orbScale": 0.76,
+  "pulseSpeed": 0.56,
+  "showVanillaOrb": false,
+  "pickupFlash": true,
+  "pickupFlashSize": 0.83,
+  "pickupFlashSeconds": 0.46,
+  "pickupFlashStrength": 0.96
+}

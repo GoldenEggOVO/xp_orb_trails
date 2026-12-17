@@ -1,15 +1,33 @@
 {
   "version": 1,
   "nameKey": "screen.xporbtrails.flash_style.ring",
-  "rainbowSaturation": 0.75,
+  "rainbowSaturation": 0.8,
   "layers": [
     {
       "shape": "ring",
       "segments": 16,
-      "easing": "smooth",
+      "color": "head",
+      "easing": "out",
+      "opacityEasing": "smooth",
       "frames": [
-        { "t": 0, "width": 1.3, "height": 0.884 },
-        { "t": 1, "width": 5.3, "height": 3.604, "opacity": 0 }
+        {"t": 0, "width": 0.48, "height": 0.16, "opacity": 0.75},
+        {"t": 0.23, "width": 2.75, "height": 2.21, "opacity": 1, "rotation": 9},
+        {"t": 0.68, "width": 4.42, "height": 4.21, "opacity": 0.58, "rotation": 16},
+        {"t": 1, "width": 4.96, "height": 4.91, "opacity": 0, "rotation": 23}
+      ]
+    },
+    {
+      "shape": "ring",
+      "segments": 16,
+      "color": "tail",
+      "light": 0.21,
+      "easing": "out",
+      "frames": [
+        {"t": 0, "width": 0.05, "height": 0.05, "opacity": 0},
+        {"t": 0.19},
+        {"t": 0.41, "width": 1.56, "height": 1.29, "opacity": 0.88, "rotation": -10},
+        {"t": 0.79, "width": 3.28, "height": 3.15, "opacity": 0.43, "rotation": -24},
+        {"t": 1, "width": 3.81, "height": 3.78, "opacity": 0, "rotation": -31}
       ]
     }
   ]

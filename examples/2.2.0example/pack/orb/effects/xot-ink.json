@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "nameKey": "screen.xporbtrails.profile.lab_ink",
+  "layers": [
+    {
+      "shape": "arc",
+      "color": "#B097FF",
+      "easing": "smooth",
+      "segments": 11,
+      "sweep": 87,
+      "startOpacity": 0.12,
+      "startRadiusScale": 1,
+      "frames": [
+        {"t": 0, "width": 0.012, "height": 0.065, "opacity": 0.92, "radius": 0.528, "rotation": 0, "angle": 146},
+        {"t": 0.5, "width": 0.018, "height": 0.0767, "opacity": 1, "radius": 0.5386, "rotation": 0, "angle": 168},
+        {"t": 1, "width": 0.012, "height": 0.065, "opacity": 0.92, "radius": 0.528, "rotation": 0, "angle": 146}
+      ]
+    },
+    {
+      "shape": "arc",
+      "color": "#8164DF",
+      "easing": "smooth",
+      "segments": 11,
+      "sweep": 94,
+      "startOpacity": 0.12,
+      "startRadiusScale": 1,
+      "frames": [
+        {"t": 0, "width": 0.012, "height": 0.027, "opacity": 0.92, "radius": 0.564, "rotation": 0, "angle": 290},
+        {"t": 0.5, "width": 0.018, "height": 0.0319, "opacity": 1, "radius": 0.5753, "rotation": 0, "angle": 313},
+        {"t": 1, "width": 0.012, "height": 0.027, "opacity": 0.92, "radius": 0.564, "rotation": 0, "angle": 290}
+      ]
+    },
+    {
+      "shape": "rectangle",
+      "color": "#DFD8FF",
+      "easing": "smooth",
+      "frames": [
+        {
+          "t": 0,
+          "width": 0.11,
+          "height": 0.046,
+          "opacity": 0.9,
+          "radius": 0,
+          "rotation": -37,
+          "angle": 0,
+          "x": -0.34,
+          "y": 0.32
+        },
+        {
+          "t": 0.5,
+          "width": 0.0792,
+          "height": 0.0382,
+          "opacity": 0.73,
+          "radius": 0,
+          "rotation": -25,
+          "angle": 0,
+          "x": -0.306,
+          "y": 0.3584
+        },
+        {
+          "t": 1,
+          "width": 0.11,
+          "height": 0.046,
+          "opacity": 0.9,
+          "radius": 0,
+          "rotation": -37,
+          "angle": 0,
+          "x": -0.34,
+          "y": 0.32
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "nameKey": "screen.xporbtrails.profile.atlas_observatory",
+  "showVanillaOrb": false,
+  "colorMode": "gradient",
+  "startColor": "#372259",
+  "endColor": "#FFF8CB",
+  "width": 0.071,
+  "lifetimeSeconds": 2.04,
+  "effectStrength": 0.97,
+  "additiveGlow": false,
+  "pickupFlashStyle": "file:pickup/xot-observatory",
+  "pickupFlashSize": 1.04,
+  "pickupFlashSeconds": 0.58,
+  "pickupFlashStrength": 0.92,
+  "advanced": {
+    "body": {
+      "type": "planet",
+      "radius": 0.326,
+      "size": 0.139,
+      "ringWidth": 0.026,
+      "tiltDegrees": 40,
+      "yawDegrees": -32,
+      "precessionDegrees": 1.34,
+      "segments": 22,
+      "color": "#FACA63",
+      "coreColor": "#5650C4"
+    },
+    "trail": {
+      "geometry": "ribbon",
+      "roll": 218,
+      "period": 2.64,
+      "orientation": 31,
+      "widthCurve": [
+        [0, 0.02],
+        [0.19, 0.53],
+        [0.55, 1.02],
+        [0.86, 0.87],
+        [1, 0.22]
+      ],
+      "opacityCurve": [
+        [0, 0],
+        [0.29, 0.74],
+        [0.82, 1],
+        [1, 0.74]
+      ],
+      "strands": [
+        {"phase": 0, "radius": 0.122, "depth": 0.061, "width": 0.91},
+        {"phase": 180, "radius": 0.122, "depth": 0.061, "width": 0.31, "color": "#FFC768"},
+        {"phase": 90, "radius": 0, "depth": 0, "width": 0.14, "color": "#FBF0CD"}
+      ],
+      "particles": {
+        "birth": "distance",
+        "spacing": 0.29,
+        "burst": 1,
+        "lifetime": 0.73,
+        "size": 0.03,
+        "gravity": 0.12,
+        "drag": 1.15,
+        "scatter": 0.11,
+        "color": "#FFE799",
+        "endColor": "#8F7BEF",
+        "turbulence": 0.1,
+        "frequency": 3.6
+      }
+    },
+    "pickup": {
+      "type": "fireworks",
+      "count": 5,
+      "size": 0.04,
+      "speed": 0.11,
+      "gravity": 0.0026,
+      "lifetimeTicks": 9,
+      "children": 5,
+      "childSpeed": 0.048,
+      "childLifetimeTicks": 18,
+      "color": "#F9BA65",
+      "accent": "#ACBAFF"
+    },
+    "scene": [
+      {"type": "stars", "range": 3.8, "count": 2, "width": 0.015, "color": "#A3BCFF"},
+      {
+        "type": "chain",
+        "range": 4.5,
+        "count": 2,
+        "width": 0.017,
+        "duration": 0.32,
+        "color": "#FFE9AA",
+        "secondary": "#A795FF"
+      },
+      {
+        "type": "values",
+        "threshold": 7,
+        "count": 2,
+        "radius": 0.431,
+        "width": 0.014,
+        "color": "#F7E5AD",
+        "secondary": "#9DB5DC"
+      }
+    ]
+  },
+  "gradientStops": ["#5952BA", "#74B3FF", "#FFE174"],
+  "tailWidthScale": 0.035,
+  "middleWidthScale": 0.84,
+  "headWidthScale": 0.38,
+  "pickupFadeSeconds": 0.32,
+  "motionShift": 0,
+  "cameraPush": 0,
+  "pickupFlash": true
+}

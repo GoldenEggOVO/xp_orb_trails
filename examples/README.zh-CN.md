@@ -4,12 +4,14 @@
 
 | 下载 | 包含内容 |
 | --- | --- |
+| [2.2.0 效果收藏 ZIP](2.2.0example/2.2.0example.zip?raw=1) | 重新设计的 24 套方案，可与 2.1.0 合集同时安装。[触发条件与实机回放](2.2.0example/README.zh-CN.md) |
+| [2.2.0 内置方案 ZIP](2.2.0example/xot_reimagined.zip?raw=1) | 升级后保留已有配置，通过独立方案包试用新版标准、动态彩虹、彗尾飘带和星落。全新安装已包含这些效果。 |
 | [2.1.0 效果收藏 ZIP](2.1.0example/2.1.0example.zip?raw=1) | 24 套可选方案，涵盖经验球本体、尾迹和拾取效果。[查看每套方案的触发条件](2.1.0example/README.zh-CN.md)。 |
 | [2.0.0 图集示例 ZIP](2.0.0example/2.0.0example.zip?raw=1) | 锦鲤、灯笼、黄铜齿轮和飞船四套图集。[查看素材和预览动图](2.0.0example/)。 |
 
-每个版本目录都有一个同名 ZIP。要编辑方案或素材，可以直接浏览 [2.0.0 的 pack 目录](2.0.0example/pack/) 或 [2.1.0 的 pack 目录](2.1.0example/pack/)。
+要编辑方案或素材，可以直接浏览 [2.2.0 的 pack 目录](2.2.0example/pack/)、[2.0.0 的 pack 目录](2.0.0example/pack/) 或 [2.1.0 的 pack 目录](2.1.0example/pack/)。
 
-## 在 2.1.0 中使用 ZIP
+## 在 2.1.0 及以上版本中使用 ZIP
 
 1. 从上表下载效果包。
 2. 在模组设置中打开 **方案 → 打开方案包文件夹**，把整个 ZIP 放进去，保留压缩格式。这个目录位于当前游戏实例的 `config/xp_orb_trails/packs/`。

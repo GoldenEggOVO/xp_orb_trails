@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "nameKey": "screen.xporbtrails.profile.atlas_willow",
+  "layers": [
+    {
+      "shape": "arc",
+      "color": "#E5FC71",
+      "easing": "smooth",
+      "segments": 10,
+      "count": 3,
+      "sweep": -93,
+      "turns": -0.84,
+      "startOpacity": 0.03,
+      "startRadiusScale": 1.28,
+      "frames": [
+        {"t": 0, "width": 0.01, "height": 0.03, "opacity": 0.05, "radius": 1.83, "rotation": 0, "angle": 0},
+        {"t": 0.28, "width": 0.04, "height": 0.17, "opacity": 1, "radius": 1.464},
+        {"t": 0.76, "width": 0.06, "height": 0.15, "opacity": 0.75, "radius": 0.366},
+        {"t": 1, "width": 0.01, "height": 0.02, "opacity": 0, "radius": 0}
+      ]
+    },
+    {
+      "shape": "radial",
+      "color": "#FFFFBE",
+      "easing": "smooth",
+      "radii": [1, 0.25, 1, 0.25, 1, 0.25, 1, 0.25],
+      "frames": [
+        {"t": 0, "width": 0.12, "height": 0.12, "opacity": 0.58, "radius": 0, "rotation": 45},
+        {"t": 0.18, "width": 1.18, "height": 1.51, "opacity": 1, "radius": 0, "rotation": 33.3},
+        {"t": 0.58, "width": 0.5192, "height": 0.6644, "opacity": 0.63, "radius": 0, "rotation": -11.159999999999997},
+        {"t": 1, "width": 0, "height": 0, "opacity": 0, "radius": 0, "rotation": -33}
+      ]
+    }
+  ]
+}

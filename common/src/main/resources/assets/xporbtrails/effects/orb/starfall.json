@@ -4,28 +4,39 @@
   "nameKey": "effect.xporbtrails.orb.starfall",
   "emitter": {
     "space": "world",
-    "rate": 5,
-    "distance": 0.22,
-    "lifetime": [0.52, 0.9],
+    "rate": 2,
+    "distance": 0.43,
+    "lifetime": [0.42, 0.73],
     "direction": [0, 1, 0],
-    "spread": 58,
-    "speed": [0.6, 1.35],
-    "size": [0.85, 1.5],
-    "rotation": [0, 90],
-    "spin": [-150, 150],
-    "gravity": 1.45,
-    "drag": 0.7,
-    "colors": ["#8EFFF2", "#8DC4FF", "#C4AEFF"]
+    "spread": 65,
+    "speed": [0.42, 1.25],
+    "size": [0.76, 1.26],
+    "rotation": [-32, 32],
+    "spin": [-105, 105],
+    "gravity": 1.84,
+    "drag": 0.66,
+    "colors": ["#A7FBFF", "#94BCFF", "#FFE4AB", "#CBADFF"]
   },
   "layers": [
     {
       "shape": "radial",
-      "radii": [1, 0.24, 1, 0.24, 1, 0.24, 1, 0.24],
+      "radii": [1, 0.18, 0.72, 0.18, 1, 0.18, 0.72, 0.18],
       "easing": "smooth",
       "frames": [
-        {"t": 0, "width": 0.46, "height": 0.46, "opacity": 0.85},
-        {"t": 0.2, "width": 0.8, "height": 0.8, "opacity": 1},
-        {"t": 1, "width": 0.1, "height": 0.1, "opacity": 0}
+        {"t": 0, "width": 0.11, "height": 0.13, "opacity": 0.45},
+        {"t": 0.17, "width": 0.49, "height": 0.71, "opacity": 1},
+        {"t": 0.44, "width": 0.28, "height": 0.44, "opacity": 0.78},
+        {"t": 0.65, "width": 0.36, "height": 0.5, "opacity": 0.89},
+        {"t": 1, "width": 0.02, "height": 0.03, "opacity": 0}
+      ]
+    },
+    {
+      "light": 0.85,
+      "frames": [
+        {"t": 0, "width": 0.04, "height": 0.04, "opacity": 0.5, "rotation": 45},
+        {"t": 0.18, "width": 0.14, "height": 0.14, "opacity": 1},
+        {"t": 0.68, "width": 0.078, "height": 0.078, "opacity": 0.9},
+        {"t": 1, "width": 0.01, "height": 0.01, "opacity": 0}
       ]
     }
   ]

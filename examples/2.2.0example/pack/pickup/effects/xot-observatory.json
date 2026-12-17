@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "nameKey": "screen.xporbtrails.profile.atlas_observatory",
+  "layers": [
+    {
+      "shape": "ring",
+      "color": "#F8C15A",
+      "easing": "smooth",
+      "segments": 26,
+      "frames": [
+        {"t": 0, "width": 0.05, "height": 0.04, "opacity": 0, "radius": 0, "rotation": 0},
+        {"t": 0.01, "width": 0.07, "height": 0.05, "opacity": 0, "radius": 0, "rotation": 0},
+        {"t": 0.17, "width": 2.425, "height": 2.0612, "opacity": 0.93, "radius": 0, "rotation": 0.0},
+        {"t": 0.593, "width": 4.268, "height": 4.1225, "opacity": 0.55, "radius": 0, "rotation": 0.0},
+        {"t": 1, "width": 4.85, "height": 4.85, "opacity": 0, "radius": 0, "rotation": 0}
+      ]
+    },
+    {
+      "shape": "rectangle",
+      "color": "#FFE3A5",
+      "easing": "smooth",
+      "alternateColor": "#E1E4FF",
+      "count": 12,
+      "radiusEasing": "out",
+      "frames": [
+        {"t": 0, "width": 0.02, "height": 0.02, "opacity": 0, "radius": 0, "rotation": 0, "angle": 0},
+        {"t": 0.17, "width": 0.41, "height": 0.078, "opacity": 1, "radius": 1.0019, "rotation": 5.32, "angle": 5.32},
+        {
+          "t": 0.74,
+          "width": 0.1845,
+          "height": 0.0382,
+          "opacity": 0.8,
+          "radius": 2.1203,
+          "rotation": 16.34,
+          "angle": 16.34
+        },
+        {"t": 1, "width": 0.008, "height": 0.008, "opacity": 0, "radius": 2.33, "rotation": 19, "angle": 19}
+      ]
+    },
+    {
+      "shape": "radial",
+      "color": "#FFFFD1",
+      "easing": "smooth",
+      "radii": [1, 0.085, 1, 0.085, 1, 0.085, 1, 0.085],
+      "frames": [
+        {"t": 0, "width": 0.12, "height": 0.12, "opacity": 0.58, "radius": 0, "rotation": 0},
+        {"t": 0.18, "width": 1.4, "height": 3.32, "opacity": 1, "radius": 0, "rotation": 11.25},
+        {"t": 0.58, "width": 0.616, "height": 1.4608, "opacity": 0.63, "radius": 0, "rotation": 54.0},
+        {"t": 1, "width": 0, "height": 0, "opacity": 0, "radius": 0, "rotation": 75}
+      ]
+    }
+  ]
+}

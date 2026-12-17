@@ -4,12 +4,14 @@
 
 | Download | What’s inside |
 | --- | --- |
+| [2.2.0 Effect Collection (.zip)](2.2.0example/2.2.0example.zip?raw=1) | 24 redesigned profiles. You can keep the 2.1.0 collection alongside it. [Trigger guide and recordings](2.2.0example/). |
+| [2.2.0 built-in profiles (.zip)](2.2.0example/xot_reimagined.zip?raw=1) | Try the four updated defaults after upgrading without replacing your local files. Fresh installs already include them. |
 | [Effect Collection for 2.1.0 (.zip)](2.1.0example/2.1.0example.zip?raw=1) | 24 profiles with artwork for orb bodies, trails and pickups. [See each effect and how to trigger it](2.1.0example/). |
 | [Sprite sheet examples from 2.0.0 (.zip)](2.0.0example/2.0.0example.zip?raw=1) | Koi Stream, Lantern Bloom, Brass Clockwork and Ion Drive. [Browse the artwork and previews](2.0.0example/). |
 
-Each version folder contains a ZIP with the same name. Browse its editable profiles and artwork in [the 2.0.0 pack](2.0.0example/pack/) or [the 2.1.0 pack](2.1.0example/pack/).
+Browse the editable profiles and artwork in [the 2.2.0 pack](2.2.0example/pack/), [the 2.0.0 pack](2.0.0example/pack/) or [the 2.1.0 pack](2.1.0example/pack/).
 
-## Use a ZIP in 2.1.0
+## Use a ZIP in 2.1.0 or later
 
 1. Download a pack using one of the links above.
 2. In the mod settings, open **Profiles → Open Packs Folder**. Put the ZIP, still compressed, into the folder that opens. Its path is `config/xp_orb_trails/packs/` inside your Minecraft instance.

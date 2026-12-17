@@ -234,10 +234,11 @@
         <div class="lead">
           <div>
             <h2 id="title-effect-packs">安装效果包</h2>
-            <p class="intro">一个方案包可以包含一个或多个方案及其使用的外观素材。2.1.0 的可选特效合集包含 24 个方案，例如「蝶群归形」「溪流鱼群」和「墨迹落印」。</p>
+            <p class="intro">一个方案包可以包含一个或多个方案及其使用的外观素材。2.2.0 的可选特效合集重新设计了 24 个方案，例如「蝶群归形」「溪流鱼群」和「墨迹落印」。</p>
           </div>
           <div class="vignette pack"><img src="art/pack.png" width="48" height="32" alt=""><span>*.zip → packs/</span></div>
         </div>
+        <p><a href="gallery/">对比 24 套效果的实机画面</a> · <a href="gallery/builtins.html">查看内置方案与拾取闪光</a></p>
         <h3 id="install-a-pack">安装或更新 ZIP 方案包</h3>
         <ol class="steps"><li>从这里下载 ZIP 文件： <a href="https://github.com/GoldenEggOVO/xp_orb_trails/blob/26.3/examples/README.zh-CN.md">示例页面</a>。</li><li>选择 <strong>方案 → 打开方案包文件夹</strong>，将 ZIP 文件放入 <code>config/xp_orb_trails/packs/</code>。请保留 ZIP 压缩格式。</li><li>选择 <strong>文件方案 → 重新加载文件</strong>，然后选择带有该 ZIP 文件名的方案。更新时，用同名 ZIP 替换原文件，重新加载并再次应用方案。</li></ol>
         <h3>方案、收藏与重新关联</h3>
@@ -245,7 +246,7 @@
         <p>在 ZIP 根目录放置 <code>pack.json</code>，内容如 <code>{"id":"mira.lanterns"}</code>。包 ID 长 1 到 64 个字符，以小写英文字母或数字开头，也可包含点、下划线和连字符。更新时保持 ID 不变，避免同时安装两个同 ID 的包。旧包改名后，选择<strong>重新关联缺失素材</strong>，确认来源再保存。</p>
         <p>在<strong>文件诊断</strong>里检查路径和字段。编辑中的文件方案有错误时会保留上次可用的内容。修好后重新加载。一次最多读取 128 个 ZIP 和 16,384 个包内条目，优先移出不用的旧包。</p>
         <h3 id="advanced-effects">从现有特效开始修改</h3>
-        <p>先选一个触发条件符合预期的方案，复制其 JSON 和外观素材。每次只改一个值，再进入世界查看效果。 <a href="https://github.com/GoldenEggOVO/xp_orb_trails/blob/26.3/examples/2.1.0example/README.zh-CN.md">特效合集指南</a> 列出了全部 24 个方案的触发条件。</p>
+        <p>先选一个触发条件符合预期的方案，复制其 JSON 和外观素材。每次只改一个值，再进入世界查看效果。 <a href="https://github.com/GoldenEggOVO/xp_orb_trails/blob/26.3/examples/2.2.0example/README.zh-CN.md">特效合集指南</a> 列出了全部 24 个方案的触发条件。</p>
         <dl><dt id="topic-orb-body-and-pickup">经验球本体与拾取</dt><dd>使用 <code>advanced.body</code> 设置移动中的经验球本体，使用 <code>advanced.pickup</code> 设置拾取时的反应。例如「春日飞羽」让小鸟悬停或滑翔，拾取时撒出一阵花瓣。</dd>
         <dt id="topic-trails-and-scene-conditions">尾迹与场景条件</dt><dd>使用 <code>advanced.trail</code> 设置尾迹形状，使用 <code>advanced.scene</code> 设置对附近经验球、方块、水或声音的反应。「潮汐水镜」方案演示了如何产生水面涟漪。</dd>
         <dt id="topic-workshop-and-optics">工坊与光学效果</dt><dd>使用 <code>advanced.workshop</code> 制作贴花、精灵碎片或轨迹交叉等效果。例如「墨迹落印」会在地面留下墨迹，在水面留下圆环。要了解光照或热折射，可查看以下字段： <code>advanced.optics</code>。「萤石信标」和「流火蜃景」均有示例。</dd></dl>
@@ -284,7 +285,7 @@
       "maxOrbs": 4
     }
   }
-}</code></pre></figure><div class="chapter-part" id="advanced-workshop"><h3 id="title-advanced-workshop">组合工坊模块</h3><p>advanced.workshop 是一个最多含 17 个对象的数组。每个对象需要一个 type，同一类型只能出现一次。使用 ink 或 events 时，还可以查阅发射器字段和事件连接两张表。 示例方案：<a href="https://github.com/GoldenEggOVO/xp_orb_trails/blob/26.3/examples/2.1.0example/pack/profiles/lab-events.json">二次落地碎雪</a>。</p></div>
+}</code></pre></figure><div class="chapter-part" id="advanced-workshop"><h3 id="title-advanced-workshop">组合工坊模块</h3><p>advanced.workshop 是一个最多含 17 个对象的数组。每个对象需要一个 type，同一类型只能出现一次。使用 ink 或 events 时，还可以查阅发射器字段和事件连接两张表。 示例方案：<a href="https://github.com/GoldenEggOVO/xp_orb_trails/blob/26.3/examples/2.2.0example/pack/profiles/lab-events.json">二次落地碎雪</a>。</p></div>
 <dl class="module-index"><dt>经验球本体</dt><dd><a href="#ws-directional">八方向精灵图</a> · <a href="#ws-relief">像素浮雕</a> · <a href="#ws-rig">关节模型</a></dd><dt>飞行尾迹</dt><dd><a href="#ws-morph">变形截面</a> · <a href="#ws-brush">压感笔迹</a> · <a href="#ws-shed">飞行中剥落像素</a> · <a href="#ws-hoops">轨迹光环</a> · <a href="#ws-crossing">轨迹交结</a></dd><dt>拾取效果</dt><dd><a href="#ws-assemble">拾取时拼合图案</a> · <a href="#ws-fracture">拾取时碎裂</a> · <a href="#ws-hand">飞向手部</a></dd><dt>环境与交互</dt><dd><a href="#ws-school">鱼群行为</a> · <a href="#ws-current">水流微光</a> · <a href="#ws-redstone">红石花瓣</a> · <a href="#ws-fusion">经验球之间的光桥</a></dd><dt>粒子发射器</dt><dd><a href="#ws-ink">表面墨迹</a> · <a href="#ws-events">粒子事件</a> · <a href="#ws-emitters">事件发射器</a> · <a href="#ws-links">子事件连接</a></dd></dl>
       </section>
       <section class="chapter" id="general" aria-labelledby="title-general">
@@ -374,7 +375,7 @@
 <tr id="ws-rig-field-joints-phasedegrees"><th scope="row"><code>joints[].phaseDegrees</code></th><td>−720–720 度，默认 0</td><td>偏移摆动相位，让不同关节错开摆动。</td></tr>
 <tr id="ws-rig-field-joints-color"><th scope="row"><code>joints[].color</code></th><td>#RRGGBB，默认 #5ECFC7</td><td>本关节所有面的填充颜色。</td></tr>
 </tbody></table></div></div>
-<div class="chapter-part" id="advanced-body"><h3 id="title-advanced-body">动态本体</h3><p>在 advanced.body 对象中指定 type。先调通用参数，再查该类型的专属参数。 示例方案：<a href="https://github.com/GoldenEggOVO/xp_orb_trails/blob/26.3/examples/2.1.0example/pack/profiles/workshop-festival.json">春日飞羽</a>。</p></div>
+<div class="chapter-part" id="advanced-body"><h3 id="title-advanced-body">动态本体</h3><p>在 advanced.body 对象中指定 type。先调通用参数，再查该类型的专属参数。 示例方案：<a href="https://github.com/GoldenEggOVO/xp_orb_trails/blob/26.3/examples/2.2.0example/pack/profiles/workshop-festival.json">春日飞羽</a>。</p></div>
 <div class="parameter-group"><h3 id="adv-body"><span class="group-name">通用字段</span> <code class="group-path">advanced.body</code></h3>
 <p>给已追踪的经验球添加本体特效。如要替换原版球体，可将 showVanillaOrb 设为 false、flightEffect 设为 none。本体和拾取特效会把数值限制在表中范围，计数字段舍去小数部分。可选字段类型错误时采用默认值。正常游戏速度下 20 刻为 1 秒。</p>
 <div class="table-wrap"><table aria-labelledby="adv-body"><thead><tr><th scope="col">JSON 字段</th><th scope="col">取值与默认值</th><th scope="col">作用</th></tr></thead><tbody>
@@ -510,7 +511,7 @@
 <tr id="trail-smoothFlow"><th scope="row"><code>smoothFlow</code></th><td>0–1<small>默认 <code>0.48</code></small></td><td>让较早的轨迹点平滑地向经验球移动。</td></tr>
 <tr id="trail-motionShift"><th scope="row"><code>motionShift</code><br><code>cameraPush</code></th><td>各为 0–1<small>默认 <code>0.1 / 0.1</code></small></td><td>经验球快速移动时将锚点向后移，或将锚点推离镜头，以减少遮挡重叠。</td></tr>
 </tbody></table></div></div>
-<div class="chapter-part" id="advanced-trail"><h3 id="title-advanced-trail">飞行中的尾迹造型</h3><p>在 advanced.trail 对象中指定 geometry。曲线位置从尾端向头部递增。strands 是数组，粒子发射参数写在 particles 对象中。 示例方案：<a href="https://github.com/GoldenEggOVO/xp_orb_trails/blob/26.3/examples/2.1.0example/pack/profiles/workshop-storm.json">磁暴回路</a>。</p></div>
+<div class="chapter-part" id="advanced-trail"><h3 id="title-advanced-trail">飞行中的尾迹造型</h3><p>在 advanced.trail 对象中指定 geometry。曲线位置从尾端向头部递增。strands 是数组，粒子发射参数写在 particles 对象中。 示例方案：<a href="https://github.com/GoldenEggOVO/xp_orb_trails/blob/26.3/examples/2.2.0example/pack/profiles/workshop-storm.json">磁暴回路</a>。</p></div>
 <div class="parameter-group"><h3 id="adv-trail"><span class="group-name">几何形状与曲线</span> <code class="group-path">advanced.trail</code></h3>
 <p>距离单位为格，发射器的时间单位为秒。高级拖尾会替换普通拖尾几何。导入预设时，拖尾中的未知字段、越界数值或填入小数的整数字段都会导致校验失败。</p>
 <div class="table-wrap"><table aria-labelledby="adv-trail"><thead><tr><th scope="col">JSON 字段</th><th scope="col">取值与默认值</th><th scope="col">作用</th></tr></thead><tbody>
@@ -646,7 +647,7 @@
 <tr id="ws-hand-field-width"><th scope="row"><code>width</code></th><td>0.003–0.3 格，默认 0.032</td><td>火花附近的最大线宽，同时控制火花尺寸。</td></tr>
 <tr id="ws-hand-field-color"><th scope="row"><code>color</code></th><td>#RRGGBB，默认 #FFD27E</td><td>火花与后方弧线的颜色。</td></tr>
 </tbody></table></div></div>
-<div class="chapter-part" id="advanced-pickup"><h3 id="title-advanced-pickup">绽放、涟漪与粒子</h3><p>在 advanced.pickup 对象中指定 type。打开 pickupFlash，进入世界拾取经验球即可查看效果。 示例方案：<a href="https://github.com/GoldenEggOVO/xp_orb_trails/blob/26.3/examples/2.1.0example/pack/profiles/workshop-tideglass.json">潮汐水镜</a>。</p></div>
+<div class="chapter-part" id="advanced-pickup"><h3 id="title-advanced-pickup">绽放、涟漪与粒子</h3><p>在 advanced.pickup 对象中指定 type。打开 pickupFlash，进入世界拾取经验球即可查看效果。 示例方案：<a href="https://github.com/GoldenEggOVO/xp_orb_trails/blob/26.3/examples/2.2.0example/pack/profiles/workshop-tideglass.json">潮汐水镜</a>。</p></div>
 <div class="parameter-group"><h3 id="adv-pickup"><span class="group-name">通用字段</span> <code class="group-path">advanced.pickup</code></h3>
 <p>开启 pickupFlash 后可播放这些特效。开启时，涡旋在飞行阶段也会产生粒子。这里的速度单位为格/刻，重力单位为格/刻²。</p>
 <div class="table-wrap"><table aria-labelledby="adv-pickup"><thead><tr><th scope="col">JSON 字段</th><th scope="col">取值与默认值</th><th scope="col">作用</th></tr></thead><tbody>
@@ -730,7 +731,7 @@
       </section>
       <section class="chapter" id="advanced-scene" aria-labelledby="title-advanced-scene">
         <h2 id="title-advanced-scene">环境与交互</h2>
-        <p class="intro">每个需要监听的世界条件都在 advanced.scene 数组中写成一个单独的对象。 示例方案：<a href="https://github.com/GoldenEggOVO/xp_orb_trails/blob/26.3/examples/2.1.0example/pack/profiles/workshop-dusk.json">暮雨月蛾</a>。</p>
+        <p class="intro">每个需要监听的世界条件都在 advanced.scene 数组中写成一个单独的对象。 示例方案：<a href="https://github.com/GoldenEggOVO/xp_orb_trails/blob/26.3/examples/2.2.0example/pack/profiles/workshop-dusk.json">暮雨月蛾</a>。</p>
 <div class="parameter-group"><h3 id="scene-fields"><span class="group-name">场景规则字段</span> <code class="group-path">advanced.scene[]</code></h3>
 <p>advanced.scene 数组中的每条规则都需要 type。下表给出字段范围，后面的规则表列出每种效果实际使用的字段。数值超出范围时会限制到边界。</p>
 <div class="table-wrap"><table aria-labelledby="scene-fields"><thead><tr><th scope="col">JSON 字段</th><th scope="col">取值与默认值</th><th scope="col">作用</th></tr></thead><tbody>
@@ -805,7 +806,7 @@
       </section>
       <section class="chapter" id="advanced-optics" aria-labelledby="title-advanced-optics">
         <h2 id="title-advanced-optics">光照与热折射</h2>
-        <p class="intro">在 advanced 里加入一个 optics 对象，找一面有纹理的墙，让球从墙前经过来观察变化。 示例方案：<a href="https://github.com/GoldenEggOVO/xp_orb_trails/blob/26.3/examples/2.1.0example/pack/profiles/workshop-beacon.json">萤石信标</a>。</p>
+        <p class="intro">在 advanced 里加入一个 optics 对象，找一面有纹理的墙，让球从墙前经过来观察变化。 示例方案：<a href="https://github.com/GoldenEggOVO/xp_orb_trails/blob/26.3/examples/2.2.0example/pack/profiles/workshop-beacon.json">萤石信标</a>。</p>
 <div class="parameter-group"><h3 id="optics-fields"><span class="group-name">点光与热折射参数</span> <code class="group-path">advanced.optics</code></h3>
 <p>每份方案选择一种模式。观察点光时可把球引到墙边，观察热折射时可让球从有纹理的表面前方飞过。</p>
 <div class="table-wrap"><table aria-labelledby="optics-fields"><thead><tr><th scope="col">JSON 字段</th><th scope="col">取值与默认值</th><th scope="col">作用</th></tr></thead><tbody>

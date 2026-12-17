@@ -1,0 +1,164 @@
+{
+  "version": 1,
+  "nameKey": "screen.xporbtrails.profile.atlas_tideglass",
+  "showVanillaOrb": false,
+  "colorMode": "gradient",
+  "startColor": "#254098",
+  "endColor": "#DFFFF1",
+  "width": 0.102,
+  "lifetimeSeconds": 1.69,
+  "effectStrength": 0.97,
+  "additiveGlow": false,
+  "pickupFlashStyle": "file:pickup/xot-tideglass",
+  "pickupFlashSize": 0.86,
+  "pickupFlashSeconds": 0.445,
+  "pickupFlashStrength": 0.87,
+  "advanced": {
+    "body": {"type": "droplet", "size": 0.172, "stretchGain": 5.7, "spring": 0.26, "damping": 0.78, "color": "#4AD3C6"},
+    "trail": {
+      "geometry": "ribbon",
+      "roll": 113,
+      "period": 2.75,
+      "orientation": -9,
+      "widthCurve": [
+        [0, 0.02],
+        [0.12, 0.92],
+        [0.26, 0.13],
+        [0.48, 1.22],
+        [0.59, 0.19],
+        [0.74, 1.91],
+        [0.91, 0.87],
+        [1, 0.15]
+      ],
+      "opacityCurve": [
+        [0, 0.04],
+        [0.19, 0.51],
+        [0.34, 0.24],
+        [0.79, 0.98],
+        [1, 0.45]
+      ],
+      "strands": [
+        {"phase": 0, "radius": 0.068, "depth": 0.032, "width": 1},
+        {"phase": 162, "radius": 0.097, "depth": 0.048, "width": 0.36, "color": "#A2FFEE"}
+      ],
+      "particles": {
+        "birth": "distance",
+        "spacing": 0.245,
+        "burst": 1,
+        "lifetime": 0.55,
+        "size": 0.039,
+        "gravity": -0.81,
+        "drag": 1.15,
+        "scatter": 0.1,
+        "color": "#AFEFFE",
+        "endColor": "#6BC9F1",
+        "turbulence": 0.32,
+        "frequency": 3.6
+      }
+    },
+    "pickup": {
+      "type": "ripple",
+      "probeDepth": 4.8,
+      "fallTicks": 3,
+      "radius": 1.05,
+      "rings": 3,
+      "segments": 22,
+      "delayTicks": 5,
+      "size": 0.022,
+      "lifetimeTicks": 23,
+      "color": "#A8FFEC"
+    },
+    "scene": [
+      {
+        "type": "underwater",
+        "duration": 0.78,
+        "radius": 0.45,
+        "width": 0.026,
+        "color": "#9CF7FE",
+        "secondary": "#7F98FF"
+      },
+      {"type": "groundcolor", "range": 3.5, "width": 0.016, "color": "#5388B2"}
+    ],
+    "workshop": [
+      {
+        "type": "events",
+        "trigger": "pickup",
+        "root": "drop0",
+        "emitters": {
+          "drop0": {
+            "count": 1,
+            "lifetime": 44,
+            "velocity": [0, -0.238, 0],
+            "size": 0.044,
+            "gravity": 0.001,
+            "drag": 1,
+            "spread": 0,
+            "color": "#CCFFF4",
+            "collide": true,
+            "collideFluids": true,
+            "maxHits": 1,
+            "on": {
+              "collision": [
+                {"emit": "wave0", "surface": "water"}
+              ],
+              "birth": [
+                {"emit": "drop1"},
+                {"emit": "drop2"}
+              ]
+            }
+          },
+          "wave0": {"kind": "ring", "size": 1.95, "color": "#CCFFF4", "lifetime": 25, "fadeTicks": 16},
+          "drop1": {
+            "count": 1,
+            "lifetime": 44,
+            "velocity": [0, -0.092, 0],
+            "size": 0.025,
+            "gravity": 0.001,
+            "drag": 1,
+            "spread": 0,
+            "color": "#85E8FF",
+            "collide": true,
+            "collideFluids": true,
+            "maxHits": 1,
+            "on": {
+              "collision": [
+                {"emit": "wave1", "surface": "water"}
+              ]
+            }
+          },
+          "wave1": {"kind": "ring", "size": 1.52, "color": "#85E8FF", "lifetime": 25, "fadeTicks": 16},
+          "drop2": {
+            "count": 1,
+            "lifetime": 44,
+            "velocity": [0, -0.056, 0],
+            "size": 0.025,
+            "gravity": 0.001,
+            "drag": 1,
+            "spread": 0,
+            "color": "#D3FFF8",
+            "collide": true,
+            "collideFluids": true,
+            "maxHits": 1,
+            "on": {
+              "collision": [
+                {"emit": "wave2", "surface": "water"}
+              ]
+            }
+          },
+          "wave2": {"kind": "ring", "size": 1.14, "color": "#D3FFF8", "lifetime": 24, "fadeTicks": 15}
+        }
+      }
+    ]
+  },
+  "gradientStops": ["#1076A7", "#2BC5C4", "#7CF2DA"],
+  "tailWidthScale": 0.035,
+  "middleWidthScale": 0.84,
+  "headWidthScale": 0.38,
+  "pickupFadeSeconds": 0.32,
+  "motionShift": 0,
+  "cameraPush": 0,
+  "pickupFlash": true,
+  "flightEffect": "file:orb/xot-tideglass",
+  "orbScale": 0.78,
+  "pulseSpeed": 0.49
+}

@@ -6,16 +6,37 @@
       "count": "shardCount",
       "color": "head",
       "alternateColor": "tail",
+      "contrast": true,
       "rotateCopies": false,
-      "radiusVariation": 0.22,
+      "radiusVariation": 0.24,
       "radiusFrequency": 2.4,
-      "sizeVariation": 0.15,
+      "sizeVariation": 0.19,
       "sizeFrequency": 1.7,
       "easing": "smooth",
       "radiusEasing": "out",
       "frames": [
-        { "t": 0, "radius": 0.18, "angle": 13.750987083139757, "width": 0.46, "height": 0.46 },
-        { "t": 1, "radius": 2.28, "width": 0.26, "height": 0.26, "opacity": 0 }
+        {"t": 0, "width": 0.16, "height": 0.16, "opacity": 0.83, "radius": 0.08, "angle": -14, "rotation": -20},
+        {"t": 0.22, "width": 0.52, "height": 0.52, "opacity": 1, "radius": 1.31, "angle": 3, "rotation": 34},
+        {
+          "t": 0.6,
+          "width": 0.32,
+          "height": 0.32,
+          "opacity": 0.73,
+          "radius": 2.11,
+          "angle": 15,
+          "rotation": 92,
+          "y": -0.07
+        },
+        {
+          "t": 1,
+          "width": 0.08,
+          "height": 0.08,
+          "opacity": 0,
+          "radius": 2.54,
+          "angle": 19,
+          "rotation": 165,
+          "y": -0.46
+        }
       ]
     }
   ]

@@ -10,7 +10,7 @@ def verifyExamples = tasks.register('verifyExamples') {
     description = 'Compare committed sample ZIP contents with their editable sources.'
 }
 
-['2.1.0example': 'effectCollectionZip', '2.0.0example': 'spriteExamplesZip'].each { sample, refresh ->
+['2.2.0example': 'effectCollection220Zip', '2.1.0example': 'effectCollectionZip', '2.0.0example': 'spriteExamplesZip'].each { sample, refresh ->
     def samples = layout.projectDirectory.dir("examples/$sample")
     def committed = samples.file(sample + '.zip')
     def candidate = tasks.register("assemble${refresh.capitalize()}", Zip) {

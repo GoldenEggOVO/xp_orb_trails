@@ -139,6 +139,7 @@ final class StarfallClientTest {
             var c = XpOrbTrailsClient.CONFIG;
             c.showVanillaOrb = false;
             c.flightEffect = "none";
+            c.advanced.remove("body");
             c.colorMode = "solid";
             c.startColor = 0x38FFE2;
             c.smoothFlow = 0;

@@ -2,23 +2,56 @@
   "version": 1,
   "name": "Twin Orbit",
   "nameKey": "effect.xporbtrails.twin-orbit",
+  "rainbowSaturation": 0.72,
   "layers": [
     {
+      "shape": "arc",
       "color": "tail",
-      "count": 6,
+      "count": 2,
+      "segments": 7,
+      "sweep": 58,
+      "startOpacity": 0.06,
+      "startRadiusScale": 1,
+      "turns": 1,
       "frames": [
-        {"t": 0, "width": 0.01, "height": 0.01, "opacity": 0},
-        {"t": 0.5, "radius": 1.7, "angle": 180, "width": 0.38, "height": 0.18, "rotation": 180, "opacity": 0.9},
-        {"t": 1, "radius": 0, "angle": 360, "width": 0.01, "height": 0.01, "rotation": 360, "opacity": 0}
+        {"t": 0, "width": 0.014, "height": 0.048, "opacity": 0.8, "radius": 0.98, "angle": 0},
+        {"t": 0.5, "width": 0.018, "height": 0.062, "opacity": 0.92, "radius": 0.86},
+        {"t": 1, "width": 0.014, "height": 0.048, "opacity": 0.8, "radius": 0.98}
+      ]
+    },
+    {
+      "color": "tail",
+      "count": 2,
+      "turns": 1,
+      "frames": [
+        {"t": 0, "width": 0.147, "height": 0.147, "opacity": 0.97, "angle": 0, "radius": 0.98, "rotation": 45},
+        {"t": 0.5, "width": 0.195, "height": 0.195, "opacity": 1, "radius": 0.86, "rotation": 225},
+        {"t": 1, "width": 0.147, "height": 0.147, "opacity": 0.97, "radius": 0.98, "rotation": 405}
+      ]
+    },
+    {
+      "shape": "arc",
+      "color": "head",
+      "count": 2,
+      "segments": 7,
+      "sweep": -58,
+      "startOpacity": 0.06,
+      "startRadiusScale": 1,
+      "turns": -1,
+      "frames": [
+        {"t": 0, "width": 0.014, "height": 0.048, "opacity": 0.8, "radius": 0.63, "angle": 90},
+        {"t": 0.5, "width": 0.018, "height": 0.062, "opacity": 0.92, "radius": 0.72},
+        {"t": 1, "width": 0.014, "height": 0.048, "opacity": 0.8, "radius": 0.63}
       ]
     },
     {
       "color": "head",
-      "count": 5,
+      "count": 2,
+      "turns": -1,
       "frames": [
-        {"t": 0, "width": 0.01, "height": 0.01, "opacity": 0},
-        {"t": 0.5, "radius": 1.05, "angle": -180, "width": 0.22, "height": 0.30, "rotation": -180, "opacity": 1},
-        {"t": 1, "radius": 0, "angle": -360, "width": 0.01, "height": 0.01, "rotation": -360, "opacity": 0}
+        {"t": 0, "width": 0.147, "height": 0.147, "opacity": 0.97, "angle": 90, "radius": 0.63, "rotation": 45},
+        {"t": 0.5, "width": 0.195, "height": 0.195, "opacity": 1, "radius": 0.72, "rotation": -135},
+        {"t": 1, "width": 0.147, "height": 0.147, "opacity": 0.97, "radius": 0.63, "rotation": -315}
       ]
     }
   ]

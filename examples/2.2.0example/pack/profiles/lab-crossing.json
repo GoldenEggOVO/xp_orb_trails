@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "nameKey": "screen.xporbtrails.profile.lab_crossing",
+  "colorMode": "gradient",
+  "startColor": "#482551",
+  "endColor": "#FFF6BC",
+  "width": 0.084,
+  "additiveGlow": false,
+  "showVanillaOrb": false,
+  "advanced": {
+    "workshop": [
+      {
+        "type": "crossing",
+        "color": "#FF6749",
+        "secondary": "#FFFECA",
+        "tolerance": 0.155,
+        "memoryTicks": 29,
+        "lifetimeTicks": 15
+      }
+    ],
+    "trail": {
+      "geometry": "ribbon",
+      "roll": 64,
+      "period": 1.9,
+      "orientation": 32,
+      "widthCurve": [
+        [0, 0],
+        [0.19, 0.96],
+        [0.76, 0.75],
+        [1, 0.03]
+      ],
+      "opacityCurve": [
+        [0, 0],
+        [0.29, 0.74],
+        [0.82, 1],
+        [1, 0.74]
+      ],
+      "strands": [
+        {"phase": 0, "radius": 0, "depth": 0, "width": 0.72},
+        {"phase": 180, "radius": 0.043, "depth": 0.017, "width": 0.2, "color": "#FFD080"}
+      ]
+    }
+  },
+  "gradientStops": ["#9D368D", "#FF565B", "#FFA643"],
+  "lifetimeSeconds": 1.28,
+  "pickupFlashStyle": "file:pickup/xot-crossing",
+  "effectStrength": 0.97,
+  "tailWidthScale": 0.035,
+  "middleWidthScale": 0.84,
+  "headWidthScale": 0.38,
+  "pickupFadeSeconds": 0.32,
+  "motionShift": 0,
+  "cameraPush": 0,
+  "flightEffect": "file:orb/xot-crossing",
+  "orbScale": 0.73,
+  "pulseSpeed": 0.43,
+  "pickupFlash": true,
+  "pickupFlashSize": 1,
+  "pickupFlashSeconds": 0.48,
+  "pickupFlashStrength": 0.96
+}

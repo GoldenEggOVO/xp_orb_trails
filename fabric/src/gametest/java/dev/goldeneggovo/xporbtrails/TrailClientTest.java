@@ -559,8 +559,15 @@ public final class TrailClientTest implements FabricClientGameTest {
         context.waitFor(client -> client.screen.width >= 680);
         context.clickScreenButton("screen.xporbtrails.profiles");
         click(context, "screen.xporbtrails.profile.standard");
-        context.runOnClient(client -> check(XpOrbTrailsClient.CONFIG.startColor == new TrailConfig().startColor,
-                "Clicking the Standard file profile must apply it"));
+        context.runOnClient(client -> {
+            var standard = XpOrbTrailsClient.fileStyles().stream()
+                    .filter(style -> style.pack() == null && "screen.xporbtrails.profile.standard".equals(style.nameKey()))
+                    .findFirst().orElseThrow().settings();
+            var active = XpOrbTrailsClient.CONFIG;
+            check(active.startColor == standard.startColor && active.endColor == standard.endColor
+                            && java.util.Arrays.equals(active.gradientStops, standard.gradientStops),
+                    "Clicking the Standard file profile must apply its entire gradient");
+        });
         context.runOnClient(client -> verifyCometStripName());
         context.takeScreenshot("menu-profiles-chinese");
         context.runOnClient(client -> XpOrbTrailsClient.CONFIG.renderRange = 71);
