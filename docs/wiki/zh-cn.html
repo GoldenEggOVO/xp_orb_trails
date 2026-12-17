@@ -3,24 +3,41 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="为经验球制作本体、尾迹与拾取效果。查阅 XP Orb Trails 2.1.0 的方案、图集、粒子发射器和 ZIP 安装说明。">
+  <meta name="description" content="为经验球制作本体、尾迹与拾取效果。查阅 XP Orb Trails 2.2.0 的方案、图集、粒子发射器和 ZIP 安装说明。">
   <title>玩家 Wiki · XP Orb Trails</title>
   <link rel="icon" href="art/orb-icon.png" type="image/png">
+  <script>
+    try {
+      const theme = localStorage.getItem('xot.wiki.theme');
+      if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+    } catch {}
+  </script>
   <link rel="stylesheet" href="wiki.css">
   <script defer src="wiki.js"></script>
   <script defer src="specimens.js"></script>
+  <script defer src="pointer-trail.js"></script>
 </head>
 <body>
 <a class="skip" href="#guide">跳到指南正文</a>
 <header class="top">
   <div class="top-inner">
-    <a class="brand" href="#guide"><img src="art/orb-icon.png" width="36" height="36" alt=""><span class="brand-name">XP Orb Trails</span><span class="brand-wiki">Wiki</span></a>
+    <a class="brand" href="#guide"><img src="art/orb-icon.png" width="36" height="36" alt="">XP Orb Trails <span>Wiki</span></a>
     <div class="search" hidden>
-      <label class="sr-only" for="find">搜索 Wiki</label>
-      <div class="search-box"><span class="lens" aria-hidden="true"></span><input id="find" type="search" placeholder="搜索参数或效果" autocomplete="off" aria-keyshortcuts="/"><kbd aria-hidden="true">/</kbd></div>
+      <label class="sr-only" for="find">搜索指南</label>
+      <div class="search-box"><svg class="ico i-search" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M17 10a7 7 0 1 1-14 0a7 7 0 1 1 14 0Zm-2 5 6 6"/></svg><input id="find" type="search" placeholder="搜索效果、参数或教程" autocomplete="off" aria-keyshortcuts="/"><kbd aria-hidden="true">/</kbd></div>
     </div>
-    <a class="language-link" href="index.html" hreflang="en" lang="en">English</a>
-    <div class="out-links"><a href="https://github.com/GoldenEggOVO/xp_orb_trails/blob/26.3/examples/README.zh-CN.md">示例 ↗</a><a href="https://github.com/GoldenEggOVO/xp_orb_trails">GitHub ↗</a></div>
+    <nav class="tools" aria-label="站点工具">
+      <a class="examples" href="https://github.com/GoldenEggOVO/xp_orb_trails/blob/26.3/examples/README.zh-CN.md">示例包<svg class="ico i-next" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+      <a class="repository" href="https://github.com/GoldenEggOVO/xp_orb_trails" aria-label="GitHub" title="GitHub"><svg class="ico i-github" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M9 21v-3c0-1 0-1.5.5-2C6 15.6 3 14.2 3 9.6c0-1.5.5-2.5 1.4-3.4C4 5.2 4 4 4.5 2.6c1.6 0 3.2.7 4.1 1.4a13 13 0 0 1 6.8 0c.9-.7 2.5-1.4 4.1-1.4.5 1.4.5 2.6.1 3.6A4.5 4.5 0 0 1 21 9.6c0 4.6-3 6-6.5 6.4.5.5.5 1 .5 2v3M9 19c-3.5 1.2-4.8-1.2-5.5-2.1L2 16"/></svg></a>
+      <a class="language-link" href="index.html" hreflang="en" lang="en"><svg class="ico i-globe" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M21.5 12a9.5 9.5 0 1 1-19 0a9.5 9.5 0 1 1 19 0ZM2.5 12h19M12 2.5a14 14 0 0 1 0 19a14 14 0 0 1 0-19"/></svg>English</a>
+      <button type="button" class="pointer-toggle" aria-label="鼠标尾迹" hidden>
+        <svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8">
+          <path d="M2 14Q2 6 12 6M4 21Q4 13 12 13M11 22Q11 19 15 19"/>
+          <circle cx="17" cy="6" r="3.5" fill="currentColor"/><circle cx="15" cy="13" r="1.8"/><circle cx="18" cy="19" r=".9"/>
+        </svg>
+      </button>
+      <button type="button" class="theme" hidden><svg class="ico i-moon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"/></svg><svg class="ico i-sun" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5 M17 12a5 5 0 1 1-10 0a5 5 0 1 1 10 0"/></svg></button>
+    </nav>
   </div>
 </header>
 <div class="layout">
@@ -29,7 +46,7 @@
       <details id="contents" open>
         <summary>目录 <span id="mobile-chapter"></span></summary>
         <nav aria-label="目录">
-          <a class="rail-home" href="#guide">← 图鉴首页</a>
+          <a class="rail-home" href="#guide"><svg class="ico i-left" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M20 12H4m7-7-7 7 7 7"/></svg>指南首页</a>
           <div class="nav-group"><p>开始使用</p>
             <a href="#make-your-first-file-profile">制作第一个方案</a>
             <a href="#where-your-files-go">文件与目录</a>
@@ -60,35 +77,87 @@
       <div class="atlas-home">
         <div class="cover">
           <div class="cover-copy">
-            <p class="edition"><span class="edition-mark" aria-hidden="true"></span>玩家 Wiki</p>
-            <h1>经验球<br><em>特效图鉴</em></h1>
-            <p class="cover-intro">设计经验球的外观、飞行尾迹和拾取效果。从第一份方案开始，也可以直接查找 JSON 参数。</p>
-            <div class="cover-actions"><a class="primary" href="#make-your-first-file-profile">制作第一个方案 <span aria-hidden="true">→</span></a><a href="#advanced-parameters">查阅参数 <span aria-hidden="true">↗</span></a></div>
-          </div>
-          <figure class="plate">
-            <div class="plate-toolbar" hidden>
-              <div class="plate-switch" role="group" aria-label="选择预览效果">
-                <button type="button" data-specimen="body" data-settings="本体参数" data-title="月蛾" data-description="月蛾在飞行中振翅。" data-chapter="orb-body" aria-pressed="true">经验球本体</button>
-                <button type="button" data-specimen="trail" data-settings="尾迹参数" data-title="彗尾飘带" data-description="一条连续的飘带沿飞行路径展开。" data-chapter="choose-how-a-trail-is-drawn" aria-pressed="false">尾迹</button>
-                <button type="button" data-specimen="pickup" data-settings="拾取参数" data-title="纸牡丹" data-description="经验球被拾取时，纸牡丹在原处绽开。" data-chapter="write-a-pickup-effect" aria-pressed="false">拾取</button>
-              </div>
-              <button class="plate-replay" type="button"><span aria-hidden="true">↻</span> 重播</button>
+            <p class="edition"><svg class="ico i-book" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M12 6C9 4 6 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14"/></svg>玩家指南<span>v2.2.0</span></p>
+            <h1><img src="art/wordmark.svg" alt="XP Orb Trails" width="91" height="10"></h1>
+            <p class="cover-intro">自定义经验球的外观和飞行尾迹，<wbr>为拾取瞬间配上独特的闪光。</p>
+            <div class="cover-actions">
+              <a class="primary" href="#make-your-first-file-profile">快速上手<svg class="ico i-right" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+              <a href="#advanced-parameters"><svg class="ico i-braces" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M9 3H7q-2 0-2 2v4q0 3-3 3 3 0 3 3v4q0 2 2 2h2M15 3h2q2 0 2 2v4q0 3 3 3-3 0-3 3v4q0 2-2 2h-2"/></svg>参数索引</a>
             </div>
-            <div class="plate-stage"><canvas width="360" height="116" aria-hidden="true"></canvas><span class="stage-fallback" aria-hidden="true"></span></div>
-            <figcaption class="plate-caption">
-              <div aria-live="polite"><strong class="plate-name">月蛾</strong><span class="plate-description">月蛾在飞行中振翅。</span></div>
-              <a class="plate-link" href="#orb-body"><span class="plate-link-label">本体参数</span> <span aria-hidden="true">→</span></a>
-            </figcaption>
-          </figure>
+          </div>
         </div>
-        <div class="catalogue"><h2>浏览指南</h2><div class="catalogue-grid"><section><h3>开始使用</h3><a href="#make-your-first-file-profile">制作第一个方案<span aria-hidden="true">↗</span></a><a href="#where-your-files-go">文件与目录<span aria-hidden="true">↗</span></a><a href="#effect-packs">安装效果包<span aria-hidden="true">↗</span></a><a href="#test-and-share-your-look">测试与分享<span aria-hidden="true">↗</span></a></section><section><h3>按效果查参数</h3><a href="#orb-body">经验球本体<span aria-hidden="true">↗</span></a><a href="#choose-how-a-trail-is-drawn">飞行尾迹<span aria-hidden="true">↗</span></a><a href="#write-a-pickup-effect">拾取效果<span aria-hidden="true">↗</span></a><a href="#advanced-parameters">参数索引<span aria-hidden="true">↗</span></a></section><section><h3>制作素材</h3><a href="#bring-your-own-sprite">PNG 与精灵图集<span aria-hidden="true">↗</span></a><a href="#animate-a-shape">形状与关键帧<span aria-hidden="true">↗</span></a><a href="#tune-the-emitter">粒子发射器<span aria-hidden="true">↗</span></a></section></div></div>
+        <section class="effects">
+          <div class="section-heading">
+            <h2>效果图鉴</h2>
+            <a href="#general"><svg class="ico i-settings" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg>通用设置与配色<svg class="ico i-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="m9 6 6 6-6 6"/></svg></a>
+          </div>
+          <div class="plates">
+            <div class="plate body" data-specimen="body">
+              <div class="stage"><canvas width="232" height="80" aria-hidden="true"></canvas></div>
+              <button class="replay" type="button" aria-label="重播 月蛾" title="重播 月蛾" hidden><svg class="ico i-replay" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
+              <a href="#orb-body"><h3>经验球本体<svg class="ico i-right" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></h3><p>原版材质、动态图案与粒子环绕</p></a>
+            </div>
+            <div class="plate trail" data-specimen="trail">
+              <div class="stage"><canvas width="232" height="80" aria-hidden="true"></canvas></div>
+              <button class="replay" type="button" aria-label="重播 彗尾飘带" title="重播 彗尾飘带" hidden><svg class="ico i-replay" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
+              <a href="#choose-how-a-trail-is-drawn"><h3>飞行尾迹<svg class="ico i-right" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></h3><p>渐变光带、截面形状与残影</p></a>
+            </div>
+            <div class="plate pickup" data-specimen="pickup">
+              <div class="stage"><canvas width="232" height="80" aria-hidden="true"></canvas></div>
+              <button class="replay" type="button" aria-label="重播 纸牡丹" title="重播 纸牡丹" hidden><svg class="ico i-replay" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
+              <a href="#write-a-pickup-effect"><h3>拾取效果<svg class="ico i-right" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></h3><p>闪光、扩散光环与粒子爆发</p></a>
+            </div>
+          </div>
+        </section>
+        <nav class="catalogue" aria-label="浏览指南">
+          <section><h3><img src="art/handbook.png" alt="" width="38" height="38">开始使用</h3>
+            <a href="#make-your-first-file-profile">制作第一个方案<svg class="ico i-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="m9 6 6 6-6 6"/></svg></a>
+            <a href="#where-your-files-go">文件与目录<svg class="ico i-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="m9 6 6 6-6 6"/></svg></a>
+            <a href="#effect-packs">安装效果包<svg class="ico i-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="m9 6 6 6-6 6"/></svg></a>
+            <a href="#test-and-share-your-look">测试与分享<svg class="ico i-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="m9 6 6 6-6 6"/></svg></a>
+          </section>
+          <section><h3><img src="art/prism.png" alt="" width="38" height="38">进阶效果</h3>
+            <a href="#advanced-workshop">组合工坊模块<svg class="ico i-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="m9 6 6 6-6 6"/></svg></a>
+            <a href="#advanced-scene">环境与交互<svg class="ico i-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="m9 6 6 6-6 6"/></svg></a>
+            <a href="#advanced-optics">光照与热折射<svg class="ico i-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="m9 6 6 6-6 6"/></svg></a>
+            <a href="#tune-the-emitter">粒子发射器<svg class="ico i-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="m9 6 6 6-6 6"/></svg></a>
+          </section>
+          <section><h3><img src="art/palette.png" alt="" width="38" height="38">制作素材</h3>
+            <a href="#bring-your-own-sprite">PNG 与精灵图集<svg class="ico i-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="m9 6 6 6-6 6"/></svg></a>
+            <a href="#animate-a-shape">形状与关键帧<svg class="ico i-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="m9 6 6 6-6 6"/></svg></a>
+            <a href="#localize-names">给方案添加译名<svg class="ico i-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="m9 6 6 6-6 6"/></svg></a>
+            <a href="https://github.com/GoldenEggOVO/xp_orb_trails/blob/26.3/examples/README.zh-CN.md">浏览示例包<svg class="ico i-next" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+          </section>
+        </nav>
       </div>
-      <nav class="article-nav" aria-label="阅读位置" hidden><a href="#guide">图鉴首页</a><span aria-hidden="true"> / </span><span class="article-category"></span></nav>
+      <nav class="article-nav" aria-label="阅读位置" hidden>
+        <a href="#guide">指南首页</a><svg class="ico i-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="m9 6 6 6-6 6"/></svg><span class="article-category"></span>
+        <details class="outline"><summary><svg class="ico i-list" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M8 5h13M8 12h13M8 19h13M3 5h.1M3 12h.1M3 19h.1"/></svg>本页目录</summary><div></div></details>
+      </nav>
       <section class="chapter" id="make-your-first-file-profile" aria-labelledby="title-make-your-first-file-profile">
-        <h2 id="title-make-your-first-file-profile">制作第一个方案</h2>
-        <p class="intro">给月蛾加一条由蓝色过渡到薄荷绿的尾迹，再让拾取时出现一个扩散的圆环。这个示例用到的素材均随模组提供。</p>
+        <div class="lead">
+          <div>
+            <h2 id="title-make-your-first-file-profile">制作第一个方案</h2>
+            <p class="intro">给月蛾加一条由蓝色过渡到薄荷绿的尾迹，再让拾取时出现一个扩散的圆环。这个示例用到的素材均随模组提供。</p>
+          </div>
+          <div class="vignette moonwake"><img src="art/moonwake.png" width="112" height="44" alt="Moonwake 示意图，月蛾拖着蓝色到薄荷绿的尾迹。"></div>
+        </div>
         <div class="recipe">
-        <ol class="steps"><li>按下绑定到 <strong>打开尾迹设置</strong>的按键，或在 Fabric 上使用 Mod Menu，在 Forge、NeoForge 上从模组列表进入设置。</li><li>选择 <strong>通用 → 打开配置文件夹</strong>。在这个目录下新建 <code>profiles/moonwake.json</code>，粘贴下方示例。</li><li>选择 <strong>方案 → 文件方案 → 重新加载文件</strong>，然后点选 <strong>Moonwake</strong> 应用这个方案。</li><li>打开 <strong>效果预览 → 重播动画</strong>。也可以在世界里拾取经验球，换个角度观察星形尾迹。</li></ol>
+        <div class="instructions">
+          <ol class="steps"><li>按下绑定到 <strong>打开尾迹设置</strong>的按键，或在 Fabric 上使用 Mod Menu，在 Forge、NeoForge 上从模组列表进入设置。</li><li>选择 <strong>通用 → 打开配置文件夹</strong>。在这个目录下新建 <code>profiles/moonwake.json</code>，粘贴示例中的 JSON。</li><li>选择 <strong>方案 → 文件方案 → 重新加载文件</strong>，然后点选 <strong>Moonwake</strong> 应用这个方案。</li><li>打开 <strong>效果预览 → 重播动画</strong>。也可以在世界里拾取经验球，换个角度观察星形尾迹。</li></ol>
+          <div class="radius-demo" hidden>
+            <svg viewBox="-56 -56 112 112" aria-hidden="true">
+              <circle r="50" fill="none" stroke="#919dcc" stroke-dasharray="2 5"/>
+              <polygon fill="#4561a1" stroke="#8aebff" stroke-width="2" stroke-linejoin="round"/>
+              <circle r="2.8" fill="#e5fffb"/>
+            </svg>
+            <label>
+              <span>星形截面 · 内侧半径 <output>0.32</output></span>
+              <input type="range" min="0.1" max="1" step="0.01" value="0.32" aria-label="星形截面的内侧半径">
+            </label>
+            <button type="button">恢复 0.32</button>
+          </div>
+        </div>
         <figure class="sample"><figcaption>profiles/moonwake.json</figcaption>
 <pre><code>{
   "version": 1,
@@ -106,7 +175,7 @@
   "pickupFlashStyle": "file:pickup/ring"
 }</code></pre></figure>
         </div>
-        <p>每个较短的半径都会在两个尖角之间形成凹槽。把五处 <code>0.32</code> 都改为 <code>0.7</code>，重新加载文件并再次选择 Moonwake，观察轮廓如何变得圆润。</p>
+        <p>试着把内侧半径从 <code>0.32</code> 调到 <code>0.7</code>，看星形的凹槽如何变浅。复制更新后的 JSON，保存到文件中，重新加载并选择 Moonwake。</p>
       </section>
       <section class="chapter" id="where-your-files-go" aria-labelledby="title-where-your-files-go">
         <h2 id="title-where-your-files-go">文件与目录</h2>
@@ -138,8 +207,13 @@
         <p>已安装的 JSON 和 PNG 可以直接作为参考。连续贴图光带可参看 <code>profiles/comet-pennant.json</code>，轨道运动可参看 <code>orb/effects/twin-orbit.json</code>。拾取闪光的示例包括 <code>pickup/effects/soft.json</code>、 <code>ring.json</code> 和 <code>star.json</code>。星落方案将五角星尾迹和两个粒子发射器组合在一起。想比较改动前后的效果，可以复制模板，换一个文件名和显示名称，然后回到游戏里切换。</p>
       </section>
       <section class="chapter" id="effect-packs" aria-labelledby="title-effect-packs">
-        <h2 id="title-effect-packs">安装效果包</h2>
-        <p class="intro">一个方案包可以包含一个或多个方案及其使用的外观素材。2.1.0 的可选特效合集包含 24 个方案，例如「蝶群归形」「溪流鱼群」和「墨迹落印」。</p>
+        <div class="lead">
+          <div>
+            <h2 id="title-effect-packs">安装效果包</h2>
+            <p class="intro">一个方案包可以包含一个或多个方案及其使用的外观素材。2.1.0 的可选特效合集包含 24 个方案，例如「蝶群归形」「溪流鱼群」和「墨迹落印」。</p>
+          </div>
+          <div class="vignette pack"><img src="art/pack.png" width="48" height="32" alt=""><span>*.zip → packs/</span></div>
+        </div>
         <h3 id="install-a-pack">安装或更新 ZIP 方案包</h3>
         <ol class="steps"><li>从这里下载 ZIP 文件： <a href="https://github.com/GoldenEggOVO/xp_orb_trails/blob/26.3/examples/README.zh-CN.md">示例页面</a>。</li><li>选择 <strong>方案 → 打开方案包文件夹</strong>，将 ZIP 文件放入 <code>config/xp_orb_trails/packs/</code>。请保留 ZIP 压缩格式。</li><li>选择 <strong>文件方案 → 重新加载文件</strong>，然后选择带有该 ZIP 文件名的方案。更新时，用同名 ZIP 替换原文件，重新加载并再次应用方案。</li></ol>
         <h3>方案、收藏与重新关联</h3>
@@ -217,8 +291,16 @@
 </tbody></table></div>
       </section>
       <section class="chapter" id="orb-body" aria-labelledby="title-orb-body">
+        <div class="lead">
+          <div>
         <h2 id="title-orb-body">经验球本体</h2>
-        <p class="intro">可以保留原版经验球、叠加一层动画，也可以用循环图集或程序绘制的效果替换本体。</p>
+        <p class="intro">保留原版经验球并叠加动画，或用循环图集、程序特效替换本体。</p>
+          </div>
+          <div class="illustration body" data-specimen="body">
+              <div class="stage"><canvas width="232" height="80" aria-hidden="true"></canvas></div>
+              <button class="replay" type="button" aria-label="重播 月蛾" title="重播 月蛾" hidden><svg class="ico i-replay" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
+          </div>
+        </div>
 <div class="parameter-group"><h3 id="body-look"><span class="group-name">选择本体图案与大小</span> <code class="group-path">方案根层</code></h3>
 <div class="table-wrap"><table>
         <thead><tr><th scope="col">字段</th><th scope="col">可用值与默认值</th><th scope="col">作用</th></tr></thead>
@@ -327,8 +409,16 @@
 </tbody></table></div></div>
       </section>
       <section class="chapter" id="choose-how-a-trail-is-drawn" aria-labelledby="title-choose-how-a-trail-is-drawn">
+        <div class="lead">
+          <div>
         <h2 id="title-choose-how-a-trail-is-drawn">飞行尾迹</h2>
-        <p class="intro">可选择几何拖尾、连续的纹理飘带、逐个排列的印记，或由经验球本体留下的残影。</p>
+        <p class="intro">选择几何尾迹、连续的贴图飘带、间隔排列的印记或经验球残影。</p>
+          </div>
+          <div class="illustration trail" data-specimen="trail">
+              <div class="stage"><canvas width="232" height="80" aria-hidden="true"></canvas></div>
+              <button class="replay" type="button" aria-label="重播 彗尾飘带" title="重播 彗尾飘带" hidden><svg class="ico i-replay" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
+          </div>
+        </div>
 <div class="parameter-group"><h3 id="trail-geometry"><span class="group-name">宽度与截面</span> <code class="group-path">方案根层</code></h3>
 <div class="table-wrap"><table>
         <thead><tr><th scope="col">字段</th><th scope="col">可用值与默认值</th><th scope="col">作用</th></tr></thead>
@@ -480,8 +570,16 @@
 </tbody></table></div></div><p>要让飞行或拾取时发射的粒子碰撞后留下印记，参见<a href="#event-graphs">粒子事件链</a>。</p>
       </section>
       <section class="chapter" id="write-a-pickup-effect" aria-labelledby="title-write-a-pickup-effect">
+        <div class="lead">
+          <div>
         <h2 id="title-write-a-pickup-effect">拾取效果</h2>
-        <p class="intro">选择经验球被拾取瞬间的效果，例如柔光、圆环、星形碎片、精灵动画或迸发的粒子。</p>
+        <p class="intro">拾取经验球时，触发柔光、圆环、星形碎片、精灵动画或粒子爆发。</p>
+          </div>
+          <div class="illustration pickup" data-specimen="pickup">
+              <div class="stage"><canvas width="232" height="80" aria-hidden="true"></canvas></div>
+              <button class="replay" type="button" aria-label="重播 纸牡丹" title="重播 纸牡丹" hidden><svg class="ico i-replay" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
+          </div>
+        </div>
 <div class="parameter-group"><h3 id="pickup-look"><span class="group-name">选择拾取样式与时长</span> <code class="group-path">方案根层</code></h3>
 <div class="table-wrap"><table>
         <thead><tr><th scope="col">字段</th><th scope="col">可用值与默认值</th><th scope="col">作用</th></tr></thead>
@@ -699,6 +797,21 @@
         <h2 id="title-bring-your-own-sprite">PNG 与精灵图集</h2>
         <p class="intro">单张正方形 PNG 可作为静态精灵。若多个正方形帧横向或纵向排成一条，省略描述文件时，精灵将以 12 FPS 播放。</p>
         <p>每种素材使用一个独立文件夹，放在 <code>orb/sprites/</code>, <code>pickup/sprites/</code> 或 <code>trail/sprites/</code>下。若使用网格排帧或矩形帧，请在 PNG 旁添加 JSON 描述文件。本例的 48 × 32 图像含六个 16 × 16 帧，按从左到右、从上到下的顺序播放。</p>
+        <figure class="moth-demo">
+          <div class="film">
+            <div class="grid-sheet"><img src="art/moon_moth/sheet.png" width="48" height="32" alt="月蛾扇动翅膀的六帧图集，每行三帧。"></div>
+            <span aria-hidden="true">→</span>
+            <div class="playback" aria-hidden="true"></div>
+          </div>
+          <figcaption>
+            <strong>月蛾</strong>
+            <span>6 帧，每帧 16 × 16 像素</span>
+            <div>
+              <button type="button" hidden>播放 · 10 FPS</button>
+              <a href="art/moon_moth/sheet.png" download="sheet.png">下载 sheet.png ↓</a>
+            </div>
+          </figcaption>
+        </figure>
         <figure class="sample"><figcaption>orb/sprites/moon_moth/sheet.json</figcaption>
 <pre><code>{
   "image": "sheet.png",
@@ -793,6 +906,23 @@
         <h2 id="title-tune-the-emitter">粒子发射器</h2>
         <p class="intro">设置粒子的生成时机、不同粒子之间的差异，以及发射后的运动方式。</p>
         <p>至少启用一种发射方式。可以设置大于零的发射速率、按移动距离发射，或在指定时刻集中发射。将几种方式组合起来，可以先闪现一簇粒子，再持续发射。距离以方块为单位，Y 轴正方向朝上。</p>
+        <div class="emissions">
+          <a href="#emitter-rate">
+            <img width="112" height="44" src="art/rate.png" alt="">
+            <span><strong>按时间</strong><code>rate</code></span>
+            <span>球飞得越快，粒子间隔越大。</span>
+          </a>
+          <a href="#emitter-distance">
+            <img width="112" height="44" src="art/distance.png" alt="">
+            <span><strong>按距离</strong><code>distance</code></span>
+            <span>球加速时，粒子仍等距排列。</span>
+          </a>
+          <a href="#emitter-bursts">
+            <img width="112" height="44" src="art/bursts.png" alt="">
+            <span><strong>瞬间爆发</strong><code>bursts</code></span>
+            <span>到达指定时间，一次发射一簇。</span>
+          </a>
+        </div>
         <div class="table-wrap"><table>
         <thead><tr><th scope="col">字段</th><th scope="col">可用值</th><th scope="col">作用</th></tr></thead>
         <tbody>
@@ -858,13 +988,23 @@
 </tbody></table></div></div>
 
       </section>
+      <nav class="pager" aria-label="相邻章节" hidden>
+        <a href="#guide"><svg class="ico i-left" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span></span></a><a href="#guide"><span></span><svg class="ico i-right" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+      </nav>
     </div>
     <section id="results" hidden aria-labelledby="results-title">
-      <h1 id="results-title">搜索结果</h1>
-        <p id="count" role="status"></p><ul id="hits"></ul>
-      <button id="clear" type="button">清除搜索</button>
+      <div class="section-heading">
+        <h1 id="results-title">搜索结果</h1>
+        <button id="clear" type="button"><svg class="ico i-close" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M5 5l14 14M19 5 5 19"/></svg>清空搜索</button>
+      </div>
+      <p id="count" role="status"></p>
+      <ul id="hits"></ul>
     </section>
-    <footer><span class="scope">本指南以 XP Orb Trails 2.2.0 为准。</span><a href="#guide">图鉴首页 ↑</a><a href="https://github.com/GoldenEggOVO/xp_orb_trails/issues">反馈文档问题 ↗</a></footer>
+    <footer>
+      <span class="scope">本指南以 XP Orb Trails 2.2.0 为准。</span>
+      <a href="https://github.com/GoldenEggOVO/xp_orb_trails/issues">反馈问题<svg class="ico i-next" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+      <a href="#guide">指南首页</a>
+    </footer>
   </main>
 </div>
 </body>
