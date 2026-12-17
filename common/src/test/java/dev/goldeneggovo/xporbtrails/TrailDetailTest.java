@@ -9,6 +9,24 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 class TrailDetailTest {
+    @Test
+    void interpolationFadeUsesTheCurrentAgeAndLifetimeForEveryTrail() {
+        var samples = List.of(new TrailRenderer.Sample(Vec3.ZERO, 0),
+                new TrailRenderer.Sample(new Vec3(1, 0, 0), 200));
+        var config = new TrailConfig();
+        for (long lifetime : new long[]{500, 1000, 125, 500}) {
+            for (long now : new long[]{0, 250, 250, 501, 1500}) {
+                var alpha = new ArrayList<Integer>();
+                TrailRenderer.emitStyledTube((x, y, z, color) -> alpha.add(color >>> 24),
+                        samples, new Vec3(0, 0, 2), now, lifetime, config, 1, -1, false,
+                        new double[96], new double[96]);
+                int tail = (int) (255 * Math.pow(1 - TrailEffects.smooth((double) now / lifetime), .72) * .18);
+                int head = (int) (255 * Math.pow(1 - TrailEffects.smooth((now - 200.0) / lifetime), .72));
+                assertEquals(List.of(tail, head, head, tail), alpha);
+            }
+        }
+    }
+
     private static List<TrailRenderer.Sample> path(double z, boolean bend) {
         var samples = new ArrayList<TrailRenderer.Sample>();
         for (int i = 0; i <= 508; i++) {
