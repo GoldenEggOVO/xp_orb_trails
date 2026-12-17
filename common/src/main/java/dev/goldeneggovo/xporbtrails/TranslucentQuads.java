@@ -12,6 +12,8 @@ final class TranslucentQuads implements VertexConsumer {
     private int[] colors = new int[1024];
     private int[] materials = new int[256];
     private long[] order = new long[256];
+    private long[] scratch = new long[0];
+    private int[] offsets = new int[256];
 
     interface Run {
         void draw(int material, int start, int end);
@@ -60,31 +62,78 @@ final class TranslucentQuads implements VertexConsumer {
 
     void visit(int materialCount, Run visitor) {
         int quads = count / 4;
+        if (quads == 0) return;
+        boolean sorted = true;
         for (int i = 0; i < quads; i++) {
             int p = i * 20;
             float x = xyzuv[p] + xyzuv[p + 10], y = xyzuv[p + 1] + xyzuv[p + 11], z = xyzuv[p + 2] + xyzuv[p + 12];
-            order[i] = ((long) -Float.floatToIntBits(x * x + y * y + z * z) << 32) | i;
+            int depth = Integer.MAX_VALUE - Float.floatToIntBits(x * x + y * y + z * z);
+            order[i] = ((long) depth << 32) | i;
+            if (i > 0 && order[i] < order[i - 1]) sorted = false;
         }
-        Arrays.sort(order, 0, quads);
-        int runs = 0;
-        for (int i = 0; i < quads; i++) {
-            if (i == 0 || materialAt(i) != materialAt(i - 1)) runs++;
+        if (!sorted) sortDepth(quads);
+        if (materialCount == 1) {
+            visitor.draw(materialAt(0), 0, quads);
+            return;
         }
-        if (runs > MAX_RUNS) {
-            // A close swarm can alternate textures every quad. Group only within depth bands.
-            int bands = Math.max(1, MAX_RUNS / materialCount);
-            for (int i = 0; i < quads; i++) {
-                int band = (int) ((long) i * bands / quads);
-                order[i] = ((long) (band * materialCount + materialAt(i)) << 32) | (int) order[i];
+        int runs = 1;
+        for (int i = 1; i < quads; i++) {
+            if (materialAt(i) != materialAt(i - 1) && ++runs > MAX_RUNS) {
+                groupBands(quads, materialCount);
+                break;
             }
-            it.unimi.dsi.fastutil.longs.LongArrays.stableSort(order, 0, quads,
-                    (left, right) -> Long.compare(left >> 32, right >> 32));
         }
         for (int i = 0, end; i < quads; i = end) {
             int id = materialAt(i);
             end = i + 1;
             while (end < quads && materialAt(end) == id) end++;
             visitor.draw(id, i, end);
+        }
+    }
+
+    // A stable byte pass only needs the depth bits. Ties keep the original vertex order.
+    private void sortDepth(int quads) {
+        if (quads < 2048) {
+            Arrays.sort(order, 0, quads);
+            return;
+        }
+        if (scratch.length < quads) scratch = new long[order.length];
+        for (int shift = 32; shift < 64; shift += 8) {
+            Arrays.fill(offsets, 0, 256, 0);
+            for (int i = 0; i < quads; i++) offsets[(int) (order[i] >>> shift) & 255]++;
+            startOffsets(256, 0);
+            for (int i = 0; i < quads; i++) {
+                long key = order[i];
+                scratch[offsets[(int) (key >>> shift) & 255]++] = key;
+            }
+            long[] swap = order;
+            order = scratch;
+            scratch = swap;
+        }
+    }
+
+    // Group only within each original depth band, preserving order within a material.
+    private void groupBands(int quads, int materialCount) {
+        int bands = Math.max(1, MAX_RUNS / materialCount);
+        if (scratch.length < quads) scratch = new long[order.length];
+        if (offsets.length < materialCount) offsets = new int[materialCount];
+        int start = 0;
+        for (int band = 1; band <= bands; band++) {
+            int end = (int) Math.ceilDiv((long) band * quads, bands);
+            Arrays.fill(offsets, 0, materialCount, 0);
+            for (int i = start; i < end; i++) offsets[materialAt(i)]++;
+            startOffsets(materialCount, start);
+            for (int i = start; i < end; i++) scratch[offsets[materialAt(i)]++] = order[i];
+            start = end;
+        }
+        System.arraycopy(scratch, 0, order, 0, quads);
+    }
+
+    private void startOffsets(int buckets, int start) {
+        for (int i = 0; i < buckets; i++) {
+            int count = offsets[i];
+            offsets[i] = start;
+            start += count;
         }
     }
 

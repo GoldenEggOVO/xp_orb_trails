@@ -10,6 +10,25 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class TrailHistoryTest {
     @Test
+    void movingHeadNeverRewritesAnEarlierSnapshotAtShortOrFullLength() {
+        for (int n : new int[]{2, 3, 4, 128}) {
+            var trail = new TrailRenderer.Trail();
+            for (int i = 0; i < n; i++) trail.append(new Vec3(i, 1, 0), 100L * i, 1);
+            var first = trail.samples(null);
+            var expected = List.copyOf(first);
+            for (int i = 1; i <= 256; i++) {
+                var tip = new Vec3(n - 1, 1 + i / 256.0, 0);
+                var path = trail.samples(tip);
+                assertEquals((n - 1) * 4 + 1, path.size());
+                assertEquals(tip, path.getLast().position());
+                if (n > 3) assertSame(first.get(path.size() - 10), path.get(path.size() - 10));
+            }
+            assertEquals(expected, first);
+            assertEquals(expected, trail.samples(null));
+        }
+    }
+
+    @Test
     void interpolationReusesOnlyUnchangedSamplesAndKeepsPublishedFramesStable() {
         var cached = new TrailRenderer.Trail();
         var fresh = new TrailRenderer.Trail();

@@ -30,6 +30,7 @@ import org.joml.Vector3d;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
 
+import java.util.AbstractList;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -38,6 +39,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalDouble;
+import java.util.RandomAccess;
 
 public final class TrailRenderer {
     private static final int CURVE_STEPS = 4;
@@ -47,6 +49,7 @@ public final class TrailRenderer {
     // Only the render thread uses these buffers; adjacent rings are emitted immediately.
     private static final double[] RING_A = new double[32 * 3];
     private static final double[] RING_B = new double[32 * 3];
+    private static final ThreadLocal<AgeFade> AGE_FADE = ThreadLocal.withInitial(AgeFade::new);
     // The geometry shared with the GUI can be evaluated without initializing the world pipelines.
     private static final class WorldBuffers {
         static final RenderPipeline ALPHA = createPipeline("xp_orb_trails_alpha",
@@ -643,6 +646,24 @@ public final class TrailRenderer {
         void vertex(float x, float y, float z, int color);
     }
 
+    // Orbs sampled on the same ticks often share ages at the same distance from the head.
+    // Only reuse an exact match, including when the preview and world lifetimes differ.
+    private static final class AgeFade {
+        private final double[] ages = new double[MAX_POINTS * CURVE_STEPS];
+        private final double[] fades = new double[ages.length];
+
+        double at(int offset, double age) {
+            if (age <= 0) return 1;
+            if (age >= 1) return 0;
+            int slot = offset % ages.length;
+            if (ages[slot] != age) {
+                ages[slot] = age;
+                fades[slot] = Math.pow(1.0 - TrailEffects.smooth(age), 0.72);
+            }
+            return fades[slot];
+        }
+    }
+
     static void emitStyledTube(TubeVertexSink out, List<Sample> samples, Vec3 camera,
                                long now, long lifetime, TrailConfig config, double opacity,
                                double reflowProgress, boolean flightPulse, double[] previousRing, double[] ring) {
@@ -668,13 +689,13 @@ public final class TrailRenderer {
         int previousColor = 0;
         Vector3d normal = new Vector3d();
         Vector3d binormal = faces == 2 ? null : new Vector3d(0, 0, 1);
+        AgeFade fade = AGE_FADE.get();
 
         for (int step = 0; step <= segments; step++) {
-            int i = step * lastSample / segments;
+            int i = segments == lastSample ? step : step * lastSample / segments;
             Sample sample = samples.get(i);
             double progress = i / (double) lastSample;
-            double age = clamp((now - sample.time) / (double) lifetime);
-            double ageFade = Math.pow(1.0 - TrailEffects.smooth(age), 0.72);
+            double ageFade = fade.at(lastSample - i, (now - sample.time) / (double) lifetime);
             double headFade = TrailEffects.smooth(Math.min(1.0, progress * 1.25));
             double radius = config.width * 0.5 * widthScale(config, progress);
             int rgb;
@@ -720,15 +741,17 @@ public final class TrailRenderer {
             }
             if (i > 0 && (!reflow || progress > front)) {
                 // Cut the crossing segment at the moving light even on a two-point path.
-                int previous = (step - 1) * lastSample / segments;
-                double cut = reflow ? (front * lastSample - previous) / (i - previous) : 0;
-                if (cut > 0) {
-                    for (int k = 0; k < faces * 3; k++) previousRing[k] += (ring[k] - previousRing[k]) * cut;
-                    previousColor = color;
+                if (reflow) {
+                    int previous = (step - 1) * lastSample / segments;
+                    double cut = (front * lastSample - previous) / (i - previous);
+                    if (cut > 0) {
+                        for (int k = 0; k < faces * 3; k++) previousRing[k] += (ring[k] - previousRing[k]) * cut;
+                        previousColor = color;
+                    }
                 }
                 // A billboard is one double-sided quad, not two overlapping faces.
                 for (int face = 0; face < (faces == 2 ? 1 : faces); face++) {
-                    int next = (face + 1) % faces;
+                    int next = face + 1 == faces ? 0 : face + 1;
                     vertex(out, previousRing, face, previousColor);
                     vertex(out, ring, face, color);
                     vertex(out, ring, next, color);
@@ -852,28 +875,52 @@ public final class TrailRenderer {
 
     private static double clamp(double value) { return Math.max(0.0, Math.min(1.0, value)); }
 
-    private static List<Sample> sampleCurve(List<Point> originalPoints, Vec3 livePoint, List<Sample> previous) {
+    // Only the last two Catmull-Rom segments move between ticks. Share the other
+    // samples without retaining a chain of frames or rewriting a published head.
+    private static final class Curve extends AbstractList<Sample> implements RandomAccess {
+        final Sample[] prefix;
+        final Sample[] head;
+
+        Curve(int segments, Curve previous) {
+            int fixed = Math.max(0, segments - 2) * CURVE_STEPS;
+            prefix = previous == null ? new Sample[fixed] : previous.prefix;
+            head = new Sample[segments * CURVE_STEPS + 1 - fixed];
+        }
+
+        @Override public int size() { return prefix.length + head.length; }
+
+        @Override public Sample get(int index) {
+            return index < prefix.length ? prefix[index] : head[index - prefix.length];
+        }
+    }
+
+    private static Curve sampleCurve(List<Point> originalPoints, Vec3 livePoint, Curve previous) {
         int lastIndex = originalPoints.size() - 1;
         Point last = originalPoints.get(lastIndex);
+        Vec3 tip = livePoint == null ? last.position : livePoint;
+        if (previous != null && tip.equals(previous.getLast().position)) return previous;
         if (livePoint != null) last = new Point(livePoint, last.time, last.birthDistance);
-        if (previous != null && last.position.equals(previous.getLast().position)) return previous;
-        List<Sample> result = new ArrayList<>(lastIndex * CURVE_STEPS + 1);
-        // Only the final two Catmull-Rom segments depend on the interpolated head.
-        int firstSegment = previous == null ? 0 : Math.max(0, lastIndex - 2);
-        for (int i = 0; i < firstSegment * CURVE_STEPS; i++) result.add(previous.get(i));
+        Curve result = new Curve(lastIndex, previous);
+        int fixedSegments = result.prefix.length / CURVE_STEPS;
+        int firstSegment = previous == null ? 0 : fixedSegments;
         for (int i = firstSegment; i < lastIndex; i++) {
             Point p0 = originalPoints.get(Math.max(0, i - 1));
             Point p1 = originalPoints.get(i);
             Point p2 = i + 1 == lastIndex ? last : originalPoints.get(i + 1);
             Point p3 = i + 2 >= lastIndex ? last : originalPoints.get(i + 2);
-            for (int step = 0; step < CURVE_STEPS; step++) {
+            Sample[] target = i < fixedSegments ? result.prefix : result.head;
+            int offset = (i < fixedSegments ? i : i - fixedSegments) * CURVE_STEPS;
+            target[offset] = previous == null
+                    ? new Sample(p1.position, p1.time, p1.birthDistance, 1.0 / CURVE_STEPS)
+                    : previous.head[offset];
+            for (int step = 1; step < CURVE_STEPS; step++) {
                 double t = step / (double) CURVE_STEPS;
-                result.add(new Sample(catmull(p0.position, p1.position, p2.position, p3.position, t),
+                target[offset + step] = new Sample(catmull(p0.position, p1.position, p2.position, p3.position, t),
                         (long) (p1.time + (p2.time - p1.time) * t),
-                        p1.birthDistance + (p2.birthDistance - p1.birthDistance) * t, 1.0 / CURVE_STEPS));
+                        p1.birthDistance + (p2.birthDistance - p1.birthDistance) * t, 1.0 / CURVE_STEPS);
             }
         }
-        result.add(new Sample(last.position, last.time, last.birthDistance, 1.0 / CURVE_STEPS));
+        result.head[result.head.length - 1] = new Sample(last.position, last.time, last.birthDistance, 1.0 / CURVE_STEPS);
         return result;
     }
 
@@ -949,7 +996,7 @@ public final class TrailRenderer {
         final TrailDetail detail = new TrailDetail();
         AdvancedTrails.State advancedState;
         final List<Point> points = new ArrayList<>();
-        private List<Sample> cachedSamples;
+        private Curve cachedSamples;
         final FixedStampHistory fixed = new FixedStampHistory();
         FixedStampHistory.Source fixedSource;
         List<FixedStampHistory.Mark> pickupMarks = List.of();
