@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "nameKey": "screen.xporbtrails.profile.lab_hoops",
+  "startColor": "#282C67",
+  "endColor": "#B8FDFB",
+  "colorMode": "gradient",
+  "additiveGlow": false,
+  "width": 0.044,
+  "lifetimeSeconds": 2.38,
+  "pickupFlashStyle": "file:pickup/xot-hoops",
+  "advanced": {
+    "workshop": [
+      {
+        "type": "hoops",
+        "spacing": 0.44,
+        "order": "reverse",
+        "sprite": "none",
+        "maxRings": 11,
+        "radius": 0.262,
+        "width": 0.017,
+        "replayTicks": 19,
+        "expandTicks": 16,
+        "expansion": 1.41,
+        "color": "#62BBEF",
+        "litColor": "#FFF6A9"
+      }
+    ],
+    "trail": {
+      "geometry": "ribbon",
+      "roll": 90,
+      "period": 2.2,
+      "orientation": 30,
+      "widthCurve": [
+        [0, 0.02],
+        [0.19, 0.53],
+        [0.55, 1.02],
+        [0.86, 0.87],
+        [1, 0.22]
+      ],
+      "opacityCurve": [
+        [0, 0],
+        [0.29, 0.74],
+        [0.82, 1],
+        [1, 0.74]
+      ],
+      "strands": [
+        {"phase": 0, "radius": 0.039, "depth": 0.03, "width": 0.72},
+        {"phase": 180, "radius": 0.039, "depth": 0.03, "width": 0.27, "color": "#A7F9FF"}
+      ]
+    }
+  },
+  "gradientStops": ["#416BEF", "#63B8F2"],
+  "effectStrength": 0.97,
+  "tailWidthScale": 0.035,
+  "middleWidthScale": 0.84,
+  "headWidthScale": 0.38,
+  "pickupFadeSeconds": 0.32,
+  "motionShift": 0,
+  "cameraPush": 0,
+  "flightEffect": "file:orb/xot-hoops",
+  "orbScale": 0.75,
+  "pulseSpeed": 0.48,
+  "showVanillaOrb": false,
+  "pickupFlash": true,
+  "pickupFlashSize": 0.68,
+  "pickupFlashSeconds": 0.58,
+  "pickupFlashStrength": 0.96
+}

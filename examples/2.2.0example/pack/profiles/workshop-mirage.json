@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "nameKey": "screen.xporbtrails.profile.atlas_mirage",
+  "showVanillaOrb": false,
+  "colorMode": "gradient",
+  "startColor": "#661642",
+  "endColor": "#FFF4B0",
+  "width": 0.135,
+  "lifetimeSeconds": 0.89,
+  "effectStrength": 0.97,
+  "additiveGlow": false,
+  "pickupFlashStyle": "file:pickup/xot-mirage",
+  "pickupFlashSize": 0.95,
+  "pickupFlashSeconds": 0.46,
+  "pickupFlashStrength": 0.96,
+  "advanced": {
+    "body": {"type": "droplet", "size": 0.132, "stretchGain": 7.1, "spring": 0.36, "damping": 0.71, "color": "#FFAC30"},
+    "optics": {"type": "heat", "radius": 0.81, "strength": 3.18, "speed": 1.38, "maxOrbs": 3},
+    "trail": {
+      "geometry": "ribbon",
+      "roll": -172,
+      "period": 1.41,
+      "orientation": 13,
+      "widthCurve": [
+        [0, 0.01],
+        [0.19, 0.82],
+        [0.37, 0.18],
+        [0.55, 1.18],
+        [0.66, 0.35],
+        [0.75, 1.33],
+        [0.84, 0.91],
+        [1, 0.35]
+      ],
+      "opacityCurve": [
+        [0, 0],
+        [0.29, 0.74],
+        [0.82, 1],
+        [1, 0.74]
+      ],
+      "strands": [
+        {"phase": 0, "radius": 0.043, "depth": 0.024, "width": 1},
+        {"phase": 180, "radius": 0.049, "depth": 0.028, "width": 0.31, "color": "#FFD45A"}
+      ],
+      "particles": {
+        "birth": "distance",
+        "spacing": 0.126,
+        "burst": 1,
+        "lifetime": 0.85,
+        "size": 0.046,
+        "gravity": -2.11,
+        "drag": 1.15,
+        "scatter": 0.44,
+        "color": "#FFCC51",
+        "endColor": "#EF3024",
+        "turbulence": 0.65,
+        "frequency": 3.6
+      }
+    },
+    "pickup": {
+      "type": "fireworks",
+      "count": 4,
+      "children": 4,
+      "size": 0.047,
+      "speed": 0.077,
+      "gravity": 0.0041,
+      "lifetimeTicks": 7,
+      "childSpeed": 0.042,
+      "childLifetimeTicks": 16,
+      "color": "#FFBD30",
+      "accent": "#FF4D1C"
+    }
+  },
+  "gradientStops": ["#B12637", "#FD531A", "#FFBA40"],
+  "tailWidthScale": 0.035,
+  "middleWidthScale": 0.84,
+  "headWidthScale": 0.38,
+  "pickupFadeSeconds": 0.32,
+  "motionShift": 0,
+  "cameraPush": 0,
+  "pickupFlash": true,
+  "flightEffect": "file:orb/xot-mirage",
+  "orbScale": 0.774,
+  "pulseSpeed": 0.52
+}

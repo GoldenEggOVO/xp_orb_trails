@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "nameKey": "screen.xporbtrails.profile.lab_relief",
+  "flightEffect": "none",
+  "showVanillaOrb": false,
+  "additiveGlow": false,
+  "effectStrength": 0.97,
+  "width": 0.066,
+  "startColor": "#452F48",
+  "endColor": "#FFF4AB",
+  "advanced": {
+    "workshop": [
+      {
+        "type": "relief",
+        "sprite": "sprite:orb/winding_gear",
+        "depth": 0.226,
+        "size": 0.72,
+        "spin": 64,
+        "minResolution": 4,
+        "maxResolution": 24,
+        "pixelBudget": 624
+      }
+    ],
+    "trail": {
+      "geometry": "ribbon",
+      "roll": 118,
+      "period": 1.25,
+      "orientation": 13,
+      "widthCurve": [
+        [0, 0.02],
+        [0.19, 0.53],
+        [0.55, 1.02],
+        [0.86, 0.87],
+        [1, 0.22]
+      ],
+      "opacityCurve": [
+        [0, 0],
+        [0.29, 0.74],
+        [0.82, 1],
+        [1, 0.74]
+      ],
+      "strands": [
+        {"phase": 0, "radius": 0.078, "depth": 0.03, "width": 0.62, "color": "#F7B556"},
+        {"phase": 180, "radius": 0.078, "depth": 0.03, "width": 0.62, "color": "#55E4C9"}
+      ],
+      "particles": {
+        "birth": "distance",
+        "spacing": 0.235,
+        "burst": 1,
+        "lifetime": 0.45,
+        "size": 0.037,
+        "gravity": 0.8,
+        "drag": 1.15,
+        "scatter": 0.08,
+        "color": "#FFE09C",
+        "endColor": "#E14D1C"
+      }
+    }
+  },
+  "gradientStops": ["#A85528", "#EDA840", "#7FE6C5"],
+  "lifetimeSeconds": 1.52,
+  "pickupFlashStyle": "file:pickup/xot-relief",
+  "pickupFlashSize": 1.06,
+  "colorMode": "gradient",
+  "tailWidthScale": 0.035,
+  "middleWidthScale": 0.84,
+  "headWidthScale": 0.38,
+  "pickupFadeSeconds": 0.32,
+  "motionShift": 0,
+  "cameraPush": 0,
+  "pickupFlash": true,
+  "pickupFlashSeconds": 0.78,
+  "pickupFlashStrength": 0.96
+}

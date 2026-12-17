@@ -1,20 +1,46 @@
 {
   "version": 1,
-  "flightEffect": "sprite:orb/luna-moth",
-  "showVanillaOrb": false,
-  "orbScale": 0.85,
-  "pickupFlashStyle": "sprite:pickup/collect-burst",
-  "pickupFlashSize": 1.2,
-  "pickupFlashStrength": 1.0,
-  "width": 0.22,
-  "lifetimeSeconds": 1.45,
-  "effectStrength": 1,
-  "additiveGlow": false,
   "name": "Comet Pennant",
   "nameKey": "screen.xporbtrails.profile.comet-pennant",
+  "showVanillaOrb": false,
+  "flightEffect": "sprite:orb/luna-moth",
+  "orbScale": 0.78,
   "trailSprite": "sprite:trail/comet-pennant",
   "trailSpriteMode": "ribbon",
-  "ribbonRepeatLength": 0.48,
-  "tailWidthScale": 0.85,
-  "middleWidthScale": 1.0
+  "ribbonRepeatLength": 0.61,
+  "width": 0.19,
+  "tailWidthScale": 0.39,
+  "middleWidthScale": 1.12,
+  "headWidthScale": 0.56,
+  "lifetimeSeconds": 1.96,
+  "pickupFadeSeconds": 0.45,
+  "effectStrength": 0.98,
+  "additiveGlow": false,
+  "smoothFlow": 0.65,
+  "motionShift": 0.03,
+  "cameraPush": 0.02,
+  "pickupFlash": true,
+  "pickupFlashStyle": "sprite:pickup/collect-burst",
+  "pickupFlashSize": 0.93,
+  "pickupFlashStrength": 0.74,
+  "advanced": {
+    "workshop": [
+      {"type": "shed", "mode": "edge", "count": 2, "lifeTicks": 16},
+      {
+        "type": "assemble",
+        "sprite": "sprite:orb/luna-moth",
+        "mode": "fill",
+        "captureTrail": true,
+        "samples": 96,
+        "size": 0.64,
+        "formTicks": 10,
+        "holdTicks": 5,
+        "disperseTicks": 9
+      }
+    ],
+    "scene": [
+      {"type": "turn", "threshold": 36, "radius": 0.155, "duration": 0.3, "color": "#9AF9EA"},
+      {"type": "rain", "width": 0.016, "duration": 0.29, "color": "#91CEFF"}
+    ]
+  }
 }

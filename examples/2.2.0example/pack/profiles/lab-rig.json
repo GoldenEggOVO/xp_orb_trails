@@ -1,0 +1,413 @@
+{
+  "version": 1,
+  "nameKey": "screen.xporbtrails.profile.lab_rig",
+  "startColor": "#6D1A45",
+  "endColor": "#FFF5A3",
+  "colorMode": "gradient",
+  "additiveGlow": false,
+  "showVanillaOrb": false,
+  "width": 0.081,
+  "lifetimeSeconds": 1.41,
+  "advanced": {
+    "workshop": [
+      {
+        "type": "rig",
+        "scale": 1.18,
+        "joints": [
+          {
+            "id": "body",
+            "pivot": [0, 0, 0],
+            "axis": [0, 0, 1],
+            "swingDegrees": 8,
+            "periodTicks": 30,
+            "phaseDegrees": 0,
+            "color": "#A61F42",
+            "vertices": [
+              [-0.09, 0, 0],
+              [0, 0.085, 0],
+              [0.09, 0, 0],
+              [0, -0.085, 0],
+              [0, 0, -0.16],
+              [0, 0, 0.17]
+            ],
+            "faces": [
+              [0, 1, 5],
+              [1, 2, 5],
+              [2, 3, 5],
+              [3, 0, 5],
+              [1, 0, 4],
+              [2, 1, 4],
+              [3, 2, 4],
+              [0, 3, 4]
+            ]
+          },
+          {
+            "id": "head",
+            "parent": "body",
+            "pivot": [0, 0.045, 0.16],
+            "axis": [1, 0, 0],
+            "swingDegrees": 9,
+            "periodTicks": 24,
+            "phaseDegrees": 0,
+            "color": "#FFB623",
+            "vertices": [
+              [-0.08, 0, 0],
+              [0, 0.078, 0],
+              [0.08, 0, 0],
+              [0, -0.078, 0],
+              [0, 0, -0.065],
+              [0, 0, 0.13]
+            ],
+            "faces": [
+              [0, 1, 5],
+              [1, 2, 5],
+              [2, 3, 5],
+              [3, 0, 5],
+              [1, 0, 4],
+              [2, 1, 4],
+              [3, 2, 4],
+              [0, 3, 4]
+            ]
+          },
+          {
+            "id": "left_wing",
+            "parent": "body",
+            "pivot": [-0.062, 0.042, 0.038],
+            "axis": [0, 0, 1],
+            "swingDegrees": -48,
+            "periodTicks": 14,
+            "phaseDegrees": 0,
+            "color": "#F6431C",
+            "vertices": [
+              [0.0, 0, 0.0168],
+              [-0.168, 0.055, 0.1008],
+              [-0.2128, 0.02, -0.0392],
+              [-0.056, -0.022, -0.1456]
+            ],
+            "faces": [
+              [0, 1, 2],
+              [0, 2, 3]
+            ]
+          },
+          {
+            "id": "left_wingtip",
+            "parent": "left_wing",
+            "pivot": [-0.168, 0.055, 0.1008],
+            "axis": [0, 0, 1],
+            "swingDegrees": -29,
+            "periodTicks": 14,
+            "phaseDegrees": -72,
+            "color": "#FFAC28",
+            "vertices": [
+              [0.0, 0, 0.0],
+              [-0.2128, -0.004, -0.0672],
+              [-0.1456, -0.03, -0.2128],
+              [-0.0448, -0.035, -0.14]
+            ],
+            "faces": [
+              [0, 1, 2],
+              [0, 2, 3]
+            ]
+          },
+          {
+            "id": "left_horn",
+            "parent": "head",
+            "pivot": [-0.046, 0.046, 0.01],
+            "axis": [0, 1, 0],
+            "swingDegrees": 0,
+            "periodTicks": 18,
+            "phaseDegrees": 0,
+            "color": "#FFF7B1",
+            "vertices": [
+              [0, 0, 0.01],
+              [-0.022, -0.008, -0.018],
+              [-0.027, 0.073, -0.039]
+            ],
+            "faces": [
+              [0, 1, 2]
+            ]
+          },
+          {
+            "id": "right_wing",
+            "parent": "body",
+            "pivot": [0.062, 0.042, 0.038],
+            "axis": [0, 0, 1],
+            "swingDegrees": 48,
+            "periodTicks": 14,
+            "phaseDegrees": 0,
+            "color": "#F6431C",
+            "vertices": [
+              [0.0, 0, 0.0168],
+              [0.168, 0.055, 0.1008],
+              [0.2128, 0.02, -0.0392],
+              [0.056, -0.022, -0.1456]
+            ],
+            "faces": [
+              [0, 1, 2],
+              [0, 2, 3]
+            ]
+          },
+          {
+            "id": "right_wingtip",
+            "parent": "right_wing",
+            "pivot": [0.168, 0.055, 0.1008],
+            "axis": [0, 0, 1],
+            "swingDegrees": 29,
+            "periodTicks": 14,
+            "phaseDegrees": -72,
+            "color": "#FFAC28",
+            "vertices": [
+              [0.0, 0, 0.0],
+              [0.2128, -0.004, -0.0672],
+              [0.1456, -0.03, -0.2128],
+              [0.0448, -0.035, -0.14]
+            ],
+            "faces": [
+              [0, 1, 2],
+              [0, 2, 3]
+            ]
+          },
+          {
+            "id": "right_horn",
+            "parent": "head",
+            "pivot": [0.046, 0.046, 0.01],
+            "axis": [0, 1, 0],
+            "swingDegrees": 0,
+            "periodTicks": 18,
+            "phaseDegrees": 0,
+            "color": "#FFF7B1",
+            "vertices": [
+              [0, 0, 0.01],
+              [0.022, -0.008, -0.018],
+              [0.027, 0.073, -0.039]
+            ],
+            "faces": [
+              [0, 1, 2]
+            ]
+          },
+          {
+            "id": "tail",
+            "parent": "body",
+            "pivot": [0, 0.0, -0.13],
+            "axis": [0, 1, 0],
+            "swingDegrees": 25,
+            "periodTicks": 27,
+            "phaseDegrees": 0,
+            "color": "#D32E2D",
+            "vertices": [
+              [-0.052, 0, 0],
+              [0, 0.047, 0],
+              [0.052, 0, 0],
+              [0, -0.047, 0],
+              [0, 0, -0.18],
+              [0, 0, 0.035]
+            ],
+            "faces": [
+              [0, 1, 5],
+              [1, 2, 5],
+              [2, 3, 5],
+              [3, 0, 5],
+              [1, 0, 4],
+              [2, 1, 4],
+              [3, 2, 4],
+              [0, 3, 4]
+            ]
+          },
+          {
+            "id": "tail_tip",
+            "parent": "tail",
+            "pivot": [0, 0, -0.16],
+            "axis": [0, 1, 0],
+            "swingDegrees": 38,
+            "periodTicks": 27,
+            "phaseDegrees": -48,
+            "color": "#FFF091",
+            "vertices": [
+              [-0.032, 0, 0],
+              [0, 0.036, 0],
+              [0.032, 0, 0],
+              [0, -0.036, 0],
+              [0, 0, -0.17],
+              [0, 0, 0.025]
+            ],
+            "faces": [
+              [0, 1, 5],
+              [1, 2, 5],
+              [2, 3, 5],
+              [3, 0, 5],
+              [1, 0, 4],
+              [2, 1, 4],
+              [3, 2, 4],
+              [0, 3, 4]
+            ]
+          },
+          {
+            "id": "left_vane0",
+            "parent": "left_wingtip",
+            "color": "#FFE36A",
+            "pivot": [0, 0, 0],
+            "axis": [0, 0, 1],
+            "periodTicks": 14,
+            "swingDegrees": -16,
+            "phaseDegrees": -108,
+            "vertices": [
+              [-0.105, 0.004, -0.024],
+              [-0.172, 0.043, -0.015],
+              [-0.197, 0.067, -0.27],
+              [-0.105, 0.02, -0.126]
+            ],
+            "faces": [
+              [0, 1, 2, 3]
+            ]
+          },
+          {
+            "id": "left_vane1",
+            "parent": "left_wingtip",
+            "color": "#FF5D29",
+            "pivot": [0, 0, 0],
+            "axis": [0, 0, 1],
+            "periodTicks": 14,
+            "swingDegrees": -16,
+            "phaseDegrees": -108,
+            "vertices": [
+              [-0.136, 0.004, -0.024],
+              [-0.203, 0.043, -0.015],
+              [-0.28500000000000003, 0.067, -0.17500000000000002],
+              [-0.136, 0.02, -0.126]
+            ],
+            "faces": [
+              [0, 1, 2, 3]
+            ]
+          },
+          {
+            "id": "left_streamer",
+            "parent": "tail",
+            "color": "#FF892B",
+            "axis": [0, 1, 0],
+            "periodTicks": 26,
+            "phaseDegrees": -77,
+            "swingDegrees": 15,
+            "vertices": [
+              [0, 0, 0],
+              [-0.062, 0.032, -0.11],
+              [-0.145, 0.08, -0.445],
+              [-0.017, 0, -0.15]
+            ],
+            "faces": [
+              [0, 1, 2, 3]
+            ]
+          },
+          {
+            "id": "right_vane0",
+            "parent": "right_wingtip",
+            "color": "#FFE36A",
+            "pivot": [0, 0, 0],
+            "axis": [0, 0, 1],
+            "periodTicks": 14,
+            "swingDegrees": 16,
+            "phaseDegrees": -108,
+            "vertices": [
+              [0.105, 0.004, -0.024],
+              [0.172, 0.043, -0.015],
+              [0.197, 0.067, -0.27],
+              [0.105, 0.02, -0.126]
+            ],
+            "faces": [
+              [0, 1, 2, 3]
+            ]
+          },
+          {
+            "id": "right_vane1",
+            "parent": "right_wingtip",
+            "color": "#FF5D29",
+            "pivot": [0, 0, 0],
+            "axis": [0, 0, 1],
+            "periodTicks": 14,
+            "swingDegrees": 16,
+            "phaseDegrees": -108,
+            "vertices": [
+              [0.136, 0.004, -0.024],
+              [0.203, 0.043, -0.015],
+              [0.28500000000000003, 0.067, -0.17500000000000002],
+              [0.136, 0.02, -0.126]
+            ],
+            "faces": [
+              [0, 1, 2, 3]
+            ]
+          },
+          {
+            "id": "right_streamer",
+            "parent": "tail",
+            "color": "#FF892B",
+            "axis": [0, 1, 0],
+            "periodTicks": 26,
+            "phaseDegrees": -77,
+            "swingDegrees": 15,
+            "vertices": [
+              [0, 0, 0],
+              [0.062, 0.032, -0.11],
+              [0.145, 0.08, -0.445],
+              [0.017, 0, -0.15]
+            ],
+            "faces": [
+              [0, 1, 2, 3]
+            ]
+          }
+        ]
+      }
+    ],
+    "trail": {
+      "geometry": "ribbon",
+      "roll": 44,
+      "period": 2.2,
+      "orientation": 0,
+      "widthCurve": [
+        [0, 0.02],
+        [0.19, 0.53],
+        [0.55, 1.02],
+        [0.86, 0.87],
+        [1, 0.22]
+      ],
+      "opacityCurve": [
+        [0, 0],
+        [0.29, 0.74],
+        [0.82, 1],
+        [1, 0.74]
+      ],
+      "strands": [
+        {"phase": 0, "radius": 0.121, "depth": 0.055, "width": 0.42, "color": "#FFC245"},
+        {"phase": 180, "radius": 0.121, "depth": 0.055, "width": 0.42, "color": "#FF7C27"},
+        {"phase": 90, "radius": 0, "depth": 0, "width": 0.88}
+      ],
+      "particles": {
+        "birth": "distance",
+        "spacing": 0.166,
+        "burst": 1,
+        "lifetime": 0.68,
+        "size": 0.026,
+        "gravity": -0.71,
+        "drag": 1.15,
+        "scatter": 0.2,
+        "color": "#FFE384",
+        "endColor": "#E94A32",
+        "turbulence": 0.27,
+        "frequency": 3.6
+      }
+    }
+  },
+  "gradientStops": ["#B92C38", "#F8582B", "#FFBC36"],
+  "pickupFlashStyle": "file:pickup/xot-rig",
+  "shardCount": 4,
+  "pickupFlashSize": 1.02,
+  "effectStrength": 0.97,
+  "tailWidthScale": 0.035,
+  "middleWidthScale": 0.84,
+  "headWidthScale": 0.38,
+  "pickupFadeSeconds": 0.32,
+  "motionShift": 0,
+  "cameraPush": 0,
+  "pickupFlash": true,
+  "pickupFlashSeconds": 0.65,
+  "pickupFlashStrength": 0.96,
+  "orbScale": 1.08
+}

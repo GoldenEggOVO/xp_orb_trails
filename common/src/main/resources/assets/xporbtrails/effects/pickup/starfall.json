@@ -5,31 +5,42 @@
   "emitter": {
     "space": "world",
     "bursts": [
-      {"time": 0, "count": 18},
-      {"time": 0.18, "count": 11},
-      {"time": 0.36, "count": 7}
+      {"time": 0, "count": 12},
+      {"time": 0.13, "count": 8},
+      {"time": 0.32, "count": 5}
     ],
-    "lifetime": [0.56, 1.05],
+    "lifetime": [0.62, 1.03],
     "direction": [0, 1, 0],
-    "spread": 98,
-    "speed": [0.85, 2.35],
-    "size": [0.72, 1.35],
-    "rotation": [0, 180],
-    "spin": [-200, 200],
-    "gravity": 3.8,
-    "drag": 0.82,
-    "colors": ["#FF78C6", "#E29AFF", "#FFC878"]
+    "spread": 104,
+    "speed": [0.97, 2.52],
+    "size": [0.69, 1.29],
+    "rotation": [-36, 36],
+    "spin": [-174, 174],
+    "gravity": 3.88,
+    "drag": 0.79,
+    "colors": ["#FF74BE", "#FFA1CE", "#D288FF", "#FFBD72"]
   },
   "layers": [
     {
       "shape": "radial",
-      "radii": [1, 0.32, 1, 0.32, 1, 0.32, 1, 0.32, 1, 0.32],
+      "radii": [1, 0.37, 1, 0.37, 1, 0.37, 1, 0.37, 1, 0.37],
       "easing": "smooth",
       "frames": [
-        {"t": 0, "width": 0.34, "height": 0.34, "opacity": 1},
-        {"t": 0.22, "width": 0.94, "height": 0.94},
-        {"t": 0.7, "width": 0.39, "height": 0.39, "opacity": 0.9},
-        {"t": 1, "width": 0.14, "height": 0.14, "opacity": 0}
+        {"t": 0, "width": 0.25, "height": 0.26, "opacity": 1},
+        {"t": 0.16, "width": 0.94, "height": 0.94, "opacity": 1},
+        {"t": 0.55, "width": 0.6, "height": 0.6, "opacity": 0.92},
+        {"t": 0.78, "width": 0.35, "height": 0.35, "opacity": 0.74},
+        {"t": 1, "width": 0.055, "height": 0.055, "opacity": 0}
+      ]
+    },
+    {
+      "light": 0.92,
+      "frames": [
+        {"t": 0, "width": 0.14, "height": 0.14, "opacity": 0.93, "rotation": 45},
+        {"t": 0.14, "width": 0.28, "height": 0.28, "opacity": 1},
+        {"t": 0.5, "width": 0.1, "height": 0.1, "opacity": 0.57},
+        {"t": 0.83, "width": 0.04, "height": 0.04, "opacity": 0},
+        {"t": 1}
       ]
     }
   ]

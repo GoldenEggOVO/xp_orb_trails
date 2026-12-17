@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "nameKey": "screen.xporbtrails.profile.atlas_willow",
+  "showVanillaOrb": false,
+  "colorMode": "gradient",
+  "startColor": "#254461",
+  "endColor": "#FFD065",
+  "effectStrength": 0.97,
+  "additiveGlow": false,
+  "pickupFlashStyle": "file:pickup/xot-willow",
+  "pickupFlashSize": 0.82,
+  "pickupFlashSeconds": 0.72,
+  "pickupFlashStrength": 0.87,
+  "advanced": {
+    "body": {
+      "type": "firefly",
+      "count": 6,
+      "radius": 0.165,
+      "size": 0.15,
+      "lifetimeTicks": 44,
+      "launchSpeed": 0.038,
+      "attraction": 0.024,
+      "sprite": "sprite:orb/atlas-firefly",
+      "color": "#FFF9AC"
+    },
+    "trail": {
+      "geometry": "particles",
+      "particles": {
+        "birth": "distance",
+        "spacing": 0.097,
+        "burst": 1,
+        "lifetime": 1.53,
+        "size": 0.044,
+        "gravity": -0.83,
+        "drag": 1.15,
+        "scatter": 0.215,
+        "color": "#EEFF91",
+        "endColor": "#32988D",
+        "turbulence": 0.96,
+        "frequency": 3.6
+      }
+    },
+    "pickup": {
+      "type": "vortex",
+      "count": 13,
+      "perTick": 2,
+      "radius": 0.41,
+      "size": 0.034,
+      "speed": 0.012,
+      "attraction": 0.093,
+      "tangent": -0.143,
+      "lifetimeTicks": 28,
+      "color": "#FFDC63",
+      "accent": "#8CFFBB"
+    },
+    "scene": [
+      {
+        "type": "beat",
+        "sound": "minecraft:entity.experience_orb.pickup",
+        "range": 5.8,
+        "threshold": 0.23,
+        "radius": 0.39,
+        "duration": 0.43,
+        "color": "#E5CF82"
+      },
+      {"type": "capture", "range": 3.1, "radius": 0.37, "duration": 0.57, "width": 0.019, "color": "#B2EAC8"}
+    ],
+    "optics": {"type": "light", "radius": 1.62, "strength": 0.98, "color": "#D4FF51", "maxOrbs": 3}
+  },
+  "gradientStops": ["#2C956D", "#BAED77"],
+  "width": 0.047,
+  "lifetimeSeconds": 1.2,
+  "tailWidthScale": 0.035,
+  "middleWidthScale": 0.84,
+  "headWidthScale": 0.38,
+  "pickupFadeSeconds": 0.32,
+  "motionShift": 0,
+  "cameraPush": 0,
+  "pickupFlash": true
+}

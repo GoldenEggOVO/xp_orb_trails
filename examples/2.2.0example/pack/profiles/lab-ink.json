@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "nameKey": "screen.xporbtrails.profile.lab_ink",
+  "pickupFlashStyle": "file:pickup/xot-ink",
+  "advanced": {
+    "workshop": [
+      {
+        "type": "ink",
+        "trigger": "pickup",
+        "root": "drops",
+        "emitters": {
+          "drops": {
+            "count": 11,
+            "size": 0.069,
+            "lifetime": 48,
+            "velocity": [0, 0.116, 0],
+            "spread": 0.142,
+            "gravity": 0.019,
+            "drag": 0.99,
+            "color": "#514A97",
+            "collide": true,
+            "collideFluids": true,
+            "maxHits": 1,
+            "on": {
+              "collision": [
+                {"emit": "print", "surface": "solid"},
+                {"emit": "ripple", "surface": "water"}
+              ]
+            }
+          },
+          "print": {
+            "kind": "decal",
+            "sprite": "sprite:pickup/ink-drop",
+            "color": "#FFFFFF",
+            "size": 0.43,
+            "lifetime": 84,
+            "face": "any",
+            "fadeTicks": 27,
+            "count": 1
+          },
+          "ripple": {"kind": "ring", "color": "#BCADFF", "size": 0.86, "lifetime": 27, "fadeTicks": 16}
+        }
+      }
+    ],
+    "body": {"type": "droplet", "size": 0.134, "stretchGain": 5.7, "spring": 0.29, "damping": 0.74, "color": "#32275D"},
+    "trail": {
+      "geometry": "ribbon",
+      "roll": -82,
+      "period": 2.8,
+      "orientation": -12,
+      "widthCurve": [
+        [0, 0.01],
+        [0.31, 1.79],
+        [0.43, 0.64],
+        [0.7, 0.89],
+        [0.93, 0.48],
+        [1, 0.83]
+      ],
+      "opacityCurve": [
+        [0, 0],
+        [0.29, 0.74],
+        [0.82, 1],
+        [1, 0.74]
+      ],
+      "strands": [
+        {"phase": 0, "radius": 0, "depth": 0, "width": 1.1},
+        {"phase": 0, "radius": 0.055, "depth": 0.004, "width": 0.157, "color": "#C3A5FA"}
+      ]
+    }
+  },
+  "startColor": "#CCA2EE",
+  "gradientStops": ["#9563C9", "#6855CA", "#3D345D"],
+  "endColor": "#584687",
+  "width": 0.133,
+  "lifetimeSeconds": 1.27,
+  "colorMode": "gradient",
+  "additiveGlow": false,
+  "effectStrength": 0.97,
+  "tailWidthScale": 0.035,
+  "middleWidthScale": 0.84,
+  "headWidthScale": 0.38,
+  "pickupFadeSeconds": 0.32,
+  "motionShift": 0,
+  "cameraPush": 0,
+  "showVanillaOrb": false,
+  "flightEffect": "file:orb/xot-ink",
+  "pickupFlash": true,
+  "pickupFlashSize": 0.82,
+  "pickupFlashSeconds": 0.34,
+  "pickupFlashStrength": 0.96,
+  "orbScale": 0.78,
+  "pulseSpeed": 0.53
+}

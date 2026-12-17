@@ -1,0 +1,10 @@
+{
+  "image": "sheet.png",
+  "name": "Luna Moth",
+  "nameKey": "sprite.xporbtrails.luna-moth",
+  "frameWidth": 24,
+  "frameHeight": 20,
+  "frames": 8,
+  "fps": 10,
+  "loop": true
+}

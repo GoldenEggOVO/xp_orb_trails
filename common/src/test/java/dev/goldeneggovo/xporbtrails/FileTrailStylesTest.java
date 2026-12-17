@@ -169,29 +169,59 @@ class FileTrailStylesTest {
     }
 
     @Test
-    void bundledProfilesAreOrdinaryFilesWithTheOriginalAppearance() {
+    void bundledProfilesKeepDistinctFlightTrailAndPickupDesigns() {
         var library = new FileTrailStyles(directory.resolve("xp_orb_trails"), TrailConfig::new);
         assertEquals(0, library.reload());
         assertEquals(List.of("Comet Pennant", "rainbow", "standard", "Starfall"), library.styles().stream()
                 .map(FileTrailStyles.Style::name).toList());
 
-        var rainbow = new TrailConfig();
-        rainbow.colorMode = "rainbow";
-        rainbow.rainbowSpeed = 0.22;
-        rainbow.tailWidthScale = 0.1;
-        rainbow.middleWidthScale = 1.1;
-        rainbow.headWidthScale = 0.5;
-        rainbow.pickupFlashStyle = "file:pickup/ring";
-        rainbow.pickupFlashStrength = 0.7;
-
-        var expected = List.of(new TrailConfig(), rainbow);
-        Gson gson = new Gson();
-        for (int i = 0; i < expected.size(); i++) {
-            var style = style(library.styles(), List.of("standard", "rainbow").get(i));
-            assertEquals("screen.xporbtrails.profile." + style.name(), style.nameKey());
-            var active = new TrailConfig();
-            style.settings().applyTo(active);
-            assertEquals(gson.toJsonTree(expected.get(i)), gson.toJsonTree(active), style.name());
+        var active = new TrailConfig();
+        for (String name : List.of("rainbow", "Comet Pennant", "Starfall", "standard")) {
+            var profile = style(library.styles(), name);
+            profile.settings().applyTo(active);
+            assertEquals("screen.xporbtrails.profile." + name.toLowerCase(java.util.Locale.ROOT).replace(' ', '-'),
+                    profile.nameKey());
+            assertTrue(AdvancedSettings.warnings(active.advanced).isEmpty());
+            switch (name) {
+                case "standard" -> {
+                    assertTrue(active.showVanillaOrb && active.flightPulse);
+                    assertEquals(0.1, active.width);
+                    assertEquals(2, active.crossSectionSides);
+                    assertFalse(active.usesCustomCrossSection());
+                    assertTrue(active.advanced.isEmpty());
+                    assertEquals("none", active.trailSprite);
+                    assertEquals("none", active.flightEffect);
+                    assertEquals("file:pickup/soft", active.pickupFlashStyle);
+                    assertTrue(active.gradientStops.length >= 2);
+                }
+                case "rainbow" -> {
+                    assertEquals("rainbow", active.colorMode);
+                    assertEquals("file:orb/twin-orbit", active.flightEffect);
+                    assertEquals("file:pickup/ring", active.pickupFlashStyle);
+                    var trail = AdvancedTrails.style(active);
+                    assertEquals(3, trail.strands.size());
+                    assertTrue(trail.strands.stream().anyMatch(s -> s.color() < 0));
+                    assertNotNull(trail.particles);
+                }
+                case "Comet Pennant" -> {
+                    assertFalse(active.showVanillaOrb);
+                    assertEquals("sprite:orb/luna-moth", active.flightEffect);
+                    assertEquals("sprite:trail/comet-pennant", active.trailSprite);
+                    assertEquals("ribbon", active.trailSpriteMode);
+                    assertEquals("sprite:pickup/collect-burst", active.pickupFlashStyle);
+                    var effects = new MenuEffects(active);
+                    assertFalse(effects.replacesTrail());
+                    assertTrue(effects.pickup().contains("assemble"));
+                }
+                case "Starfall" -> {
+                    assertEquals("file:orb/starfall", active.flightEffect);
+                    assertEquals("file:pickup/starfall", active.pickupFlashStyle);
+                    assertTrue(active.usesCustomCrossSection());
+                    assertEquals(10, active.crossSectionRadii.length);
+                    assertFalse(new MenuEffects(active).replacesTrail());
+                    assertTrue(new MenuEffects(active).body().contains("planet"));
+                }
+            }
         }
     }
 

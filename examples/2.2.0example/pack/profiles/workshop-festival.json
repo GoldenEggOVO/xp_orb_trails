@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "nameKey": "screen.xporbtrails.profile.atlas_festival",
+  "showVanillaOrb": false,
+  "colorMode": "gradient",
+  "startColor": "#A94870",
+  "endColor": "#FFE8BE",
+  "width": 0.087,
+  "lifetimeSeconds": 1.63,
+  "effectStrength": 0.97,
+  "additiveGlow": false,
+  "pickupFlashStyle": "file:pickup/xot-festival",
+  "pickupFlashSize": 0.79,
+  "pickupFlashSeconds": 0.42,
+  "pickupFlashStrength": 0.82,
+  "advanced": {
+    "body": {
+      "type": "bird",
+      "size": 0.53,
+      "glideSpeed": 0.11,
+      "hoverSpeed": 0.052,
+      "hoverSprite": "sprite:orb/atlas-bird-hover",
+      "glideSprite": "sprite:orb/atlas-bird-glide",
+      "color": "#FFFFFF"
+    },
+    "trail": {
+      "geometry": "ribbon",
+      "roll": 94,
+      "period": 2.3,
+      "orientation": 11,
+      "widthCurve": [
+        [0, 0],
+        [0.28, 0.85],
+        [0.37, 0.33],
+        [0.58, 1.25],
+        [0.86, 0.63],
+        [1, 0.07]
+      ],
+      "opacityCurve": [
+        [0, 0],
+        [0.29, 0.74],
+        [0.82, 1],
+        [1, 0.74]
+      ],
+      "strands": [
+        {"phase": 0, "radius": 0.134, "depth": 0.037, "width": 1},
+        {"phase": 180, "radius": 0.134, "depth": 0.037, "width": 0.64, "color": "#FFBF99"},
+        {"phase": 70, "radius": 0.07, "depth": 0.063, "width": 0.21, "color": "#C5FFCB"}
+      ],
+      "particles": {
+        "birth": "distance",
+        "spacing": 0.27,
+        "burst": 1,
+        "lifetime": 0.97,
+        "size": 0.042,
+        "gravity": 0.91,
+        "drag": 1.15,
+        "scatter": 0.3,
+        "color": "#FFE8BD",
+        "endColor": "#EF7494",
+        "turbulence": 0.63,
+        "frequency": 3.6
+      }
+    },
+    "pickup": {
+      "type": "petals",
+      "sprite": "sprite:pickup/atlas-sakura",
+      "color": "#FFFFFF",
+      "count": 11,
+      "size": 0.145,
+      "speed": 0.099,
+      "gravity": 0.0056,
+      "flutter": 0.013,
+      "spinScale": 1.16,
+      "lifetimeTicks": 42
+    },
+    "scene": [
+      {"type": "combo", "threshold": 0.95, "count": 4, "radius": 0.34, "duration": 0.36, "color": "#FFBF99"},
+      {"type": "level", "count": 12, "width": 0.047, "duration": 0.95, "color": "#FF799D", "secondary": "#FFD789"}
+    ]
+  },
+  "gradientStops": ["#FF7792", "#FFA7BC"],
+  "tailWidthScale": 0.035,
+  "middleWidthScale": 0.84,
+  "headWidthScale": 0.38,
+  "pickupFadeSeconds": 0.32,
+  "motionShift": 0,
+  "cameraPush": 0,
+  "pickupFlash": true
+}

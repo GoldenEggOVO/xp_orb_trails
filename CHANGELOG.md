@@ -1,6 +1,9 @@
 # Changelog
 
-## 2.2.0 (unreleased)
+## 2.2.0 — Minecraft 26.3
+
+- Revisit Standard, Animated Rainbow, Comet Pennant and Starfall with new trails and pickups. Six standalone flash styles also have new animations. Existing local files stay intact.
+- Try all 24 redesigned profiles in the optional [Effect Collection](examples/2.2.0example/). Compare [in-game recordings](https://goldeneggovo.github.io/xp_orb_trails/wiki/gallery/) with the previous looks.
 
 - Search and favorite profiles, track local edits and apply just the appearance of a saved profile.
 - Export a profile with a list of required files or include artwork and licenses with permission. Packs can declare a stable ID in `pack.json`.

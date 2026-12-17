@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "nameKey": "screen.xporbtrails.profile.lab_morph",
+  "startColor": "#71418D",
+  "endColor": "#FFB478",
+  "colorMode": "gradient",
+  "additiveGlow": false,
+  "crossSectionSides": 24,
+  "lifetimeSeconds": 1.97,
+  "effectStrength": 0.97,
+  "advanced": {
+    "workshop": [
+      {"type": "morph", "radius": 0.124, "starPoints": 6, "innerRadius": 0.27, "starPosition": 0.53, "flatness": 0.13}
+    ]
+  },
+  "gradientStops": ["#9E69ED", "#55BEFF", "#56F0D3", "#FFEF91"],
+  "pickupFlashStyle": "file:pickup/xot-morph",
+  "pickupFlashSize": 0.99,
+  "width": 0.176,
+  "tailWidthScale": 0.035,
+  "middleWidthScale": 0.84,
+  "headWidthScale": 0.38,
+  "pickupFadeSeconds": 0.32,
+  "motionShift": 0,
+  "cameraPush": 0,
+  "flightEffect": "file:orb/xot-morph",
+  "orbScale": 1.19,
+  "pulseSpeed": 0.33,
+  "showVanillaOrb": false,
+  "pickupFlash": true,
+  "pickupFlashSeconds": 0.48,
+  "pickupFlashStrength": 0.96
+}

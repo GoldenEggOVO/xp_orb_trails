@@ -1,5 +1,6 @@
 package dev.goldeneggovo.xporbtrails;
 
+import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -45,13 +46,48 @@ class EffectLibraryTest {
     }
 
     @Test
+    void bothOrbitsStayVisibleAndMeetAtTheLoopBoundary() {
+        XpOrbTrailsClient.initialize(directory);
+        var effect = XpOrbTrailsClient.effect(AssetRole.PICKUP, "file:pickup/twin-orbit");
+        var start = new ArrayList<Vertex>();
+        var end = new ArrayList<Vertex>();
+        var config = new TrailConfig();
+        for (var vertices : List.of(start, end)) {
+            effect.draw(vertices == start ? 0 : Math.nextDown(1.0), 1, config, 1, 2,
+                    (x, y, z, world, color) -> vertices.add(new Vertex(x, y, z, world, color)));
+        }
+        assertEquals(List.of(1, 2), start.stream().map(v -> v.color & 0xffffff).distinct().toList());
+        assertEquals(start.size(), end.size());
+        for (int i = 0; i < start.size(); i++) {
+            assertEquals(start.get(i).x, end.get(i).x, 1e-9);
+            assertEquals(start.get(i).y, end.get(i).y, 1e-9);
+            assertEquals(start.get(i).color, end.get(i).color);
+        }
+    }
+
+    @Test
+    void starfallFitsAllThreeBurstsAndExpiresAfterTheLastSpark() {
+        XpOrbTrailsClient.initialize(directory);
+        var emitter = XpOrbTrailsClient.effect(AssetRole.PICKUP, "file:pickup/starfall").emitter;
+        var state = emitter.start(1234);
+        state.advance(0, Vec3.ZERO);
+        assertEquals(12, state.sample(0, Vec3.ZERO).size());
+        state.advance(0.15, Vec3.ZERO);
+        assertEquals(20, state.sample(0.15, Vec3.ZERO).size());
+        state.advance(0.35, Vec3.ZERO);
+        assertEquals(25, state.sample(0.35, Vec3.ZERO).size());
+        assertFalse(state.sample(0.6, Vec3.ZERO).isEmpty());
+        assertTrue(state.sample(1.65, Vec3.ZERO).isEmpty());
+    }
+
+    @Test
     void editedPickupFilesControlGeometryAndCopiedReflowEvenAfterRestart() throws Exception {
         Files.createDirectories(effects());
         Files.writeString(effects().resolve("star.json"), EFFECT);
         XpOrbTrailsClient.initialize(directory);
         assertEquals(4, vertices("star").size(), "An existing file must win on first installation");
         assertEquals(12, vertices("soft").size());
-        assertEquals(64, vertices("ring").size());
+        assertEquals(2 * 16 * 4, vertices("ring").size());
         assertEquals(24, vertices("shards").size());
         assertEquals(96, vertices("spiral").size());
         var ring = effects().resolve("ring.json");
@@ -65,7 +101,7 @@ class EffectLibraryTest {
             else XpOrbTrailsClient.initialize(directory);
             assertFalse(Files.exists(effects().resolve("soft.json")));
             assertNull(XpOrbTrailsClient.effect(AssetRole.PICKUP, "file:pickup/soft"));
-            assertEquals(20, vertices("ring").size());
+            assertEquals(2 * 5 * 4, vertices("ring").size());
             assertFalse(XpOrbTrailsClient.effect(AssetRole.PICKUP, "file:pickup/reflow").reflow);
             assertTrue(XpOrbTrailsClient.effect(AssetRole.PICKUP, "file:pickup/custom").reflow);
             assertEquals(vertices("reflow"), vertices("custom"));

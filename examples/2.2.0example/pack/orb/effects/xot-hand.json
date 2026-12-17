@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "nameKey": "screen.xporbtrails.profile.lab_hand",
+  "layers": [
+    {
+      "shape": "radial",
+      "color": "#EF9843",
+      "easing": "smooth",
+      "radii": [1, 0.49, 1, 0.49, 1, 0.49, 1, 0.49, 1, 0.49],
+      "frames": [
+        {"t": 0, "width": 1.36, "height": 1.36, "opacity": 1, "radius": 0, "rotation": 18},
+        {"t": 0.5, "width": 1.5368, "height": 1.5368, "opacity": 1, "radius": 0, "rotation": 198.0},
+        {"t": 1, "width": 1.36, "height": 1.36, "opacity": 1, "radius": 0, "rotation": 378}
+      ]
+    },
+    {
+      "shape": "radial",
+      "color": "#FFE66A",
+      "easing": "smooth",
+      "radii": [1, 0.42, 1, 0.42, 1, 0.42, 1, 0.42, 1, 0.42],
+      "frames": [
+        {"t": 0, "width": 1.13, "height": 1.13, "opacity": 1, "radius": 0, "rotation": 18},
+        {"t": 0.5, "width": 1.2769, "height": 1.2769, "opacity": 1, "radius": 0, "rotation": 198.0},
+        {"t": 1, "width": 1.13, "height": 1.13, "opacity": 1, "radius": 0, "rotation": 378}
+      ]
+    },
+    {
+      "shape": "radial",
+      "color": "#FFFADB",
+      "easing": "smooth",
+      "radii": [1, 0.23, 1, 0.23, 1, 0.23, 1, 0.23],
+      "frames": [
+        {"t": 0, "width": 0.47, "height": 0.74, "opacity": 1, "radius": 0, "rotation": 0},
+        {"t": 0.5, "width": 0.5311, "height": 0.8362, "opacity": 1, "radius": 0, "rotation": -180.0},
+        {"t": 1, "width": 0.47, "height": 0.74, "opacity": 1, "radius": 0, "rotation": -360}
+      ]
+    }
+  ]
+}

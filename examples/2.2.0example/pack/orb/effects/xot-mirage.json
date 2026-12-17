@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "nameKey": "screen.xporbtrails.profile.atlas_mirage",
+  "layers": [
+    {
+      "shape": "arc",
+      "color": "#FF631C",
+      "easing": "smooth",
+      "sweep": 74,
+      "startRadiusScale": 0.53,
+      "turns": 1,
+      "count": 4,
+      "segments": 8,
+      "startOpacity": 0.07,
+      "frames": [
+        {"t": 0, "width": 0.022, "height": 0.117, "opacity": 0.91, "radius": 0.636},
+        {"t": 0.5, "width": 0.03, "height": 0.147, "opacity": 1, "radius": 0.707},
+        {"t": 1, "width": 0.022, "height": 0.117, "opacity": 0.91, "radius": 0.636}
+      ]
+    },
+    {
+      "shape": "rectangle",
+      "color": "#FFDE64",
+      "easing": "smooth",
+      "count": 5,
+      "turns": 1,
+      "alternateColor": "#FF5C19",
+      "frames": [
+        {"t": 0, "width": 0.18, "height": 0.066, "opacity": 1, "radius": 0.724, "rotation": 45, "angle": 21},
+        {"t": 0.5, "width": 0.18, "height": 0.066, "opacity": 0.75, "radius": 0.6226, "rotation": 225, "angle": 21},
+        {"t": 1, "width": 0.18, "height": 0.066, "opacity": 1, "radius": 0.724, "rotation": 405, "angle": 21}
+      ]
+    }
+  ]
+}
